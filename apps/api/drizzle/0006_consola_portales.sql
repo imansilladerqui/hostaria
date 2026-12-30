@@ -1,0 +1,1 @@
+ALTER TYPE "public"."platform_action" ADD VALUE 'hotel_channel_connected' BEFORE 'hotel_reactivated';

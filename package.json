@@ -1,0 +1,25 @@
+{
+  "name": "hostaria",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @hostaria/api db:migrate",
+    "db:generate": "pnpm --filter @hostaria/api db:generate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "turbo": "2.11.17",
+    "typescript": "5.9.3"
+  }
+}

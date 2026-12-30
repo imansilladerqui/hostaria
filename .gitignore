@@ -1,0 +1,23 @@
+# Dependencias y compilados
+node_modules
+dist
+.next
+.turbo
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Secretos: solo se sube el ejemplo
+.env
+.env.*
+!.env.example
+
+# Correos de prueba guardados en local
+.correo
+
+# Sistema y registros
+.DS_Store
+*.log
+
+# Guías para el asistente de código: no son parte del producto
+.claude/skills/

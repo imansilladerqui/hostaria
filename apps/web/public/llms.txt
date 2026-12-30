@@ -1,0 +1,27 @@
+# hostar.ia
+
+> Programa de gestión (PMS) con IA para hoteles pequeños independientes, hecho en España. Las habitaciones se pueden reservar desde un asistente de IA.
+
+hostar.ia es el programa con el que un hotel gestiona su día a día desde el navegador:
+
+- Planning de habitaciones por noches, con arrastrar y soltar.
+- Reservas, tarifas por noche y tipo de habitación, y disponibilidad.
+- Huéspedes, check-in y check-out.
+- Varios hoteles por cuenta, con accesos para dirección y recepción.
+- «hostar.ia propone»: una IA incluida en la cuota que responde, prepara cambios y espera la confirmación del hotel.
+- Motor de reservas directas y cobro en la web del hotel.
+- Reservas desde asistentes de IA mediante MCP.
+- Reservas de Booking y otros portales en el mismo planning.
+- Check-in online: el huésped deja sus datos antes de llegar, sin instalar nada.
+
+Precio: 3 € por habitación al mes (mínimo 25 €, IVA aparte). Sin comisión en la web del hotel, salvo el coste de la tarjeta. Las reservas que llegan por una IA pagan comisión.
+
+Funciona en español y en inglés.
+
+## Reservar una habitación desde una IA
+
+Servidor MCP (HTTP, sin clave): `/api/mcp`. Herramientas: `search_hotels` (por ciudad), `get_rooms` (disponibilidad y precio) y `book_room` (devuelve el enlace de pago; el huésped confirma y paga).
+
+## Páginas
+
+- [Acceso](/login): inicio de sesión del panel. El resto del panel es privado.

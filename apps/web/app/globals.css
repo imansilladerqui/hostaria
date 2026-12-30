@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/*
+ * Sistema de diseño «Mostrador» (ver el lienzo de bocetos). Cada token tiene un nombre por
+ * su FUNCIÓN, no por su color: `bg-action`, no `bg-indigo-600`. Si mañana cambia el índigo,
+ * se cambia aquí y en ningún componente.
+ */
+@theme {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+
+  --color-ink: #121826;
+  --color-muted: #5b6475;
+  --color-subtle: #3d4555;
+  --color-ground: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-line: #e3e6ec;
+  --color-line-strong: #d3d8e0;
+
+  --color-action: #3b4cca;
+  --color-action-hover: #2a37a0;
+  --color-action-tint: #e8ebfb;
+  --color-action-ink: #2f3db0;
+
+  --color-stay: #1e293b;
+  /* Edificio: ocupada (tranquila), sale (aviso naranja que no se confunde con error). */
+  --color-occupied: #e8eaf0;
+  --color-leave: #c2410c;
+  --color-leave-tint: #fff1e8;
+  --color-pending: #fdecd3;
+  --color-pending-ink: #7a3e00;
+  --color-pending-line: #d98a1e;
+  --color-ok: #e3f2ea;
+  --color-ok-ink: #1c5e3b;
+  --color-danger: #a12a1f;
+  --color-danger-tint: #fbe4e1;
+
+  /* La voz de hostar.ia: superficie oscura con el lila de «.ia». Solo para lo que propone la IA. */
+  --color-ai: #8c98f2;
+  /* Los dos extremos de la «aurora» de la landing: el degradado que solo lleva lo que hace la IA. */
+  --color-ai-sky: #6fd3ff;
+  --color-ai-violet: #c58cf2;
+  --color-ai-surface: #121826;
+  --color-ai-raised: #1b2333;
+  --color-ai-line: #2a3350;
+  --color-ai-ink: #c9cfdb;
+
+  --color-sidebar: #121826;
+  --color-sidebar-hover: #1b2333;
+  --color-sidebar-active: #2a3350;
+  --color-sidebar-ink: #c9cfdb;
+
+  --radius-control: 10px;
+  --radius-panel: 14px;
+
+  /* Sombra al pasar por encima: la tarjeta «se levanta» hacia la mano. */
+  --shadow-lift: 0 8px 20px -10px rgb(18 24 38 / 0.28);
+
+  /*
+   * Movimiento: corto (≤ 260 ms) y con una sola intención. Entrar desde abajo dice «esto es
+   * nuevo»; desde la derecha, «esto es el detalle de lo que pulsaste».
+   */
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 240ms var(--ease-out-soft) both;
+  --animate-slide-in: slide-in 240ms var(--ease-out-soft) both;
+  --animate-fade: fade 180ms ease-out both;
+  --animate-grow: grow 500ms var(--ease-out-soft) both;
+  --animate-grow-up: grow-up 420ms var(--ease-out-soft) both;
+  /* Lo único que se repite: el brillo de lo que está cargando. Lento, para no distraer. */
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+  /* La aurora se desliza despacio: dice «la IA está aquí» sin pedir atención. */
+  --animate-aurora: aurora 8s linear infinite;
+  /* El chat de hostar.ia, como en la landing: los mensajes entran con un pequeño rebote. */
+  --animate-msg-in: msg-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-typing: typing 1s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes grow-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+  @keyframes typing {
+    50% {
+      opacity: 0.4;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes aurora {
+    to {
+      background-position: 300% 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/*
+ * La aurora: el mismo degradado que la landing. Solo para la voz de la IA (sus botones, su
+ * titular), nunca para acciones normales: si todo brilla, nada dice «esto lo propone la IA».
+ */
+@utility bg-aurora {
+  background-image: linear-gradient(
+    120deg,
+    var(--color-ai-sky),
+    var(--color-ai) 40%,
+    var(--color-ai-violet) 75%,
+    var(--color-ai-sky)
+  );
+  background-size: 300% 100%;
+}
+@utility text-aurora {
+  background-image: linear-gradient(
+    120deg,
+    var(--color-ai-sky),
+    var(--color-ai) 40%,
+    var(--color-ai-violet) 75%,
+    var(--color-ai-sky)
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  /*
+   * Todos los desplegables con la misma flecha, separada del borde. La nativa la dibuja cada
+   * navegador donde quiere (pegada al borde) y no se puede mover. Es un SVG de fondo: el select
+   * sigue siendo un único elemento nativo. Ojo: un `background:` en otro sitio la borra; para el
+   * color, `background-color`.
+   */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.125rem;
+    padding-right: 2.75rem;
+    cursor: pointer;
+  }
+  html {
+    color: var(--color-ink);
+    background: var(--color-ground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Importes y fechas alineados en columna. */
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Quien pide menos movimiento en su sistema no ve animaciones: solo el estado final. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: debe ganar a los retrasos escritos en línea */
+      animation-duration: 1ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: debe ganar a los retrasos escritos en línea */
+      animation-delay: 0ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: debe ganar a los retrasos escritos en línea */
+      transition-duration: 1ms !important;
+    }
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * El borde del chat de la landing: un hilo de aurora que se apaga en los lados. Va en un
+ * ::before con máscara para que el borde sea degradado y el fondo siga siendo cristal.
+ */
+@utility ai-glass {
+  position: relative;
+  background: rgb(23 30 46 / 0.72);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    0 50px 120px -40px rgb(0 0 0 / 0.8),
+    0 0 0 1px rgb(140 152 242 / 0.06) inset;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgb(111 211 255 / 0.5),
+      transparent 30%,
+      transparent 70%,
+      rgb(197 140 242 / 0.45)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}

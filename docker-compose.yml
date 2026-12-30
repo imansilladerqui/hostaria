@@ -1,0 +1,32 @@
+# Servicios de desarrollo local. Puertos no estándar para no chocar con
+# un Postgres o Redis que ya tengas instalado en la máquina. Solo escuchan en 127.0.0.1: sus
+# contraseñas son de juguete y nadie de la misma red debe poder entrar.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: hostaria
+      POSTGRES_PASSWORD: hostaria
+      POSTGRES_DB: hostaria
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hostaria"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
