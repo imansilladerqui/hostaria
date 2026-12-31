@@ -12,7 +12,7 @@ const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space
 
 export const generateMetadata = (): Metadata => ({
   metadataBase: new URL(siteUrl()),
-  title: { default: "hostar.ia", template: "%s · hostar.ia" },
+  title: { default: "Hostaria - Home", template: "Hostaria - %s" },
   description: DESCRIPTION,
   applicationName: "hostar.ia",
   openGraph: {

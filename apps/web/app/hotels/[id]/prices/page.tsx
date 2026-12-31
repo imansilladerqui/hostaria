@@ -59,10 +59,7 @@ const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
   }
 
   return (
-    <Panel
-      title="Default prices"
-      description="What a night costs in each category. A room can have a price of its own."
-    >
+    <Panel description="What a night costs in each category. A room can have a price of its own.">
       <Table
         caption="Default prices"
         columns={columns}

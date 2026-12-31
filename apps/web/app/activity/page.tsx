@@ -84,6 +84,8 @@ const Log = ({ user }: { user: User }) => {
           rows={entries}
           rowKey={(entry) => entry.id}
           empty="Nothing has happened yet."
+          // The server already sends it in parts: "Show older" adds to what is on screen.
+          pageSize={Number.MAX_SAFE_INTEGER}
         />
         {more ? (
           <p className="text-muted">Sorting and filters cover the entries loaded so far.</p>

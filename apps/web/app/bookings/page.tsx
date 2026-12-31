@@ -141,7 +141,6 @@ const Bookings = ({ data, busy, run, ask, hotelId }: Screen<Desk> & { hotelId: s
 
   return (
     <Panel
-      title="Bookings"
       action={
         ready ? (
           <Button variant="primary" onClick={() => edit()}>

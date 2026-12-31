@@ -65,7 +65,6 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
 
   return (
     <Panel
-      title="Guests"
       action={
         <Button variant="primary" onClick={() => edit()}>
           Add guest

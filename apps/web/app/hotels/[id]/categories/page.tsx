@@ -85,7 +85,6 @@ const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
 
   return (
     <Panel
-      title="Room categories"
       action={
         inventory.canManage ? (
           <Button variant="primary" onClick={() => edit()}>

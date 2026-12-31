@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HttpException, HttpStatus, Logger } from "@nestjs/common";
+import { WindowCounter } from "../windowCounter.js";
 
 export type Mail = {
   to: string;
@@ -14,9 +15,26 @@ export type Mail = {
 const fail = (status: HttpStatus, code: string, message: string) =>
   new HttpException({ code, message }, status);
 
+/** Enough for any real use: past this, somebody is filling another person's inbox. */
+export const MAX_MAILS_PER_ADDRESS_PER_HOUR = 10;
+
 /** The only thing the rest of the app knows about mail: another provider is another class. */
 export abstract class MailClient {
-  abstract send(mail: Mail): Promise<Delivery>;
+  private readonly sent = new WindowCounter(60 * 60 * 1000);
+
+  /** Every message goes through here, whatever asked for it, so the limit cannot be skipped. */
+  async send(mail: Mail): Promise<Delivery> {
+    if (this.sent.increment(mail.to.toLowerCase()) > MAX_MAILS_PER_ADDRESS_PER_HOUR) {
+      throw fail(
+        HttpStatus.TOO_MANY_REQUESTS,
+        "tooManyMails",
+        "Too many emails to that address. Try again in an hour.",
+      );
+    }
+    return this.deliver(mail);
+  }
+
+  protected abstract deliver(mail: Mail): Promise<Delivery>;
 }
 
 /** `savedAs` is set when the message stayed on this machine instead of leaving. */
@@ -34,7 +52,7 @@ export class ResendMailClient extends MailClient {
     super();
   }
 
-  async send(mail: Mail): Promise<Delivery> {
+  protected async deliver(mail: Mail): Promise<Delivery> {
     const response = await fetch(`${this.baseUrl}/emails`, {
       method: "POST",
       headers: {
@@ -71,7 +89,7 @@ export class LocalMailClient extends MailClient {
     super();
   }
 
-  async send(mail: Mail): Promise<Delivery> {
+  protected async deliver(mail: Mail): Promise<Delivery> {
     const recipient = mail.to.replace(/[^a-z0-9@._-]/gi, "_");
     const name = `${new Date().toISOString().replace(/[:.]/g, "-")}-${recipient}.html`;
     await mkdir(this.folder, { recursive: true, mode: 0o700 });
@@ -83,7 +101,7 @@ export class LocalMailClient extends MailClient {
 
 /** A public site with no mail service: sending fails and says why. */
 export class MissingMailClient extends MailClient {
-  async send(): Promise<Delivery> {
+  protected async deliver(): Promise<Delivery> {
     throw fail(
       HttpStatus.SERVICE_UNAVAILABLE,
       "mailNotSetUp",

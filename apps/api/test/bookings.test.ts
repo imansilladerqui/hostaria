@@ -1,6 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Mail, MailClient } from "../src/kernel/mail/mailClient.js";
+import { RetentionService } from "../src/modules/hotels/retention.service.js";
 import { ADMIN, authorize, Browser, resetData, startApp, URL_BASE } from "./harness.js";
 
 let app: INestApplication;
@@ -446,5 +447,33 @@ describe("guests and bookings", () => {
     const [proposal] = (await (await admin.request("/api/proposals")).json()) as { id: string }[];
     await admin.request(`/api/proposals/${proposal?.id}/confirm`, { method: "POST" });
     expect((await inventory(admin, hotel)).rooms).toHaveLength(1);
+  });
+});
+
+describe("keeping guest data", () => {
+  it("forgets the details after three years and the name after six", async () => {
+    const { admin, hotel, room } = await withRoom();
+    const guestId = await idFrom(await send(admin, "POST", `${hotel}/guests`, PAPERS));
+    await send(admin, "POST", `${hotel}/bookings`, { guestId, roomId: room, ...STAY });
+    const retention = app.get(RetentionService);
+    /** Some years and days after that stay ended. */
+    const later = (years: number, days: number) => {
+      const date = new Date(STAY.checkOut);
+      date.setUTCFullYear(date.getUTCFullYear() + years);
+      date.setUTCDate(date.getUTCDate() + days);
+      return date;
+    };
+    const guest = async () => {
+      const response = await admin.request(`/api/hotels/${hotel}/desk`);
+      const { guests } = (await response.json()) as { guests: { id: string }[] };
+      return guests.find((each) => each.id === guestId);
+    };
+
+    await retention.purge(later(3, -1));
+    expect(await guest()).toMatchObject({ ...PAPERS, email: "ana@example.com" });
+    await retention.purge(later(3, 1));
+    expect(await guest()).toMatchObject({ name: PAPERS.name, email: null, document: null });
+    await retention.purge(later(6, 1));
+    expect(await guest()).toMatchObject({ name: "Removed guest" });
   });
 });

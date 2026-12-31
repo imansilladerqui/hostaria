@@ -200,12 +200,13 @@ const AdminsPage = () => {
           </span>
         </Panel>
       ) : null}
-      <Panel>
-        <div className="flex justify-end">
+      <Panel
+        action={
           <Button variant="primary" onClick={() => setAdding(true)}>
             Add administrator
           </Button>
-        </div>
+        }
+      >
         <Table
           caption="Administrators"
           columns={columns}
