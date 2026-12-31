@@ -28,9 +28,11 @@ export const ChoosePassword = ({ heading, path }: { heading: string; path: strin
   return (
     <AuthCard heading={done ? "Your password is ready" : heading}>
       {done ? (
-        <Button variant="primary" onClick={() => window.location.assign("/login")}>
-          Go to sign in
-        </Button>
+        <div className="flex justify-center">
+          <Button variant="primary" onClick={() => window.location.assign("/login")}>
+            Go to sign in
+          </Button>
+        </div>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <p className="text-muted">At least 14 characters. A few unrelated words work well.</p>

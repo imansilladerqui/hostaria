@@ -7,6 +7,7 @@ import HomePage from "@/app/page";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
 import { booked } from "@/modules/hotels/desk";
+import { set } from "./choose";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
@@ -64,8 +65,7 @@ const open = async (Page: () => React.ReactNode, over: object = {}) => {
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const last = (name: string) =>
   fireEvent.click(screen.getAllByRole("button", { name }).at(-1) as HTMLElement);
-const fill = (label: string | RegExp, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const fill = (label: string | RegExp, value: string) => set(screen.getByLabelText(label), value);
 const called = (sent: { call: string; body: unknown }[], call: string, body?: unknown) =>
   waitFor(() => expect(sent).toContainEqual({ call, body }));
 
@@ -335,9 +335,10 @@ describe("the dashboard", () => {
       me: { ...USER, isAdmin: false },
       today: "2027-03-01",
     });
-    const today = screen.getByRole("group", { name: "Today" });
-    expect(today).toBeDefined();
-    expect(screen.getByText("to arrive")).toBeDefined();
+    const figure = (name: string) => screen.getByRole("region", { name }).textContent;
+    expect(figure("Occupancy tonight")).toContain("%");
+    expect(figure("Arrivals today")).toContain("than yesterday");
+    expect(figure("Waiting to check in")).toBe("Waiting to check in1");
     click("Check in Ana Gil");
     expect(screen.getByLabelText("Passport or ID")).toBeDefined();
   });

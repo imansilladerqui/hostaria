@@ -43,7 +43,12 @@ const passwordStep = async () => {
 
 const usePasskey = async (browser: Browser, device: SoftwarePasskey) => {
   const options = await post(browser, "/api/session/passkey/options");
-  const { challenge } = await json<{ challenge: string }>(options);
+  const { challenge, allowCredentials } = await json<{
+    challenge: string;
+    allowCredentials: { transports: string[] }[];
+  }>(options);
+  // Without this the browser offers phones and security keys before the fingerprint.
+  expect(allowCredentials[0]?.transports).toEqual(["internal", "hybrid"]);
   return post(browser, "/api/session/passkey", { response: device.assert(challenge) });
 };
 

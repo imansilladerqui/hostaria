@@ -25,6 +25,16 @@ const MAX_FACTORS = 10;
 /** Anyone can ask to sign in with a passkey, so how often is limited per address. */
 const MAX_PASSKEY_STARTS = 60;
 
+/**
+ * Passkeys are made on the person's own device (see the registration). Saying so lets the browser
+ * ask for the fingerprint at once, instead of first offering phones and security keys. `hybrid`
+ * keeps a synced passkey usable from a phone.
+ */
+const localPasskey = (passkey: { externalId: string }) => ({
+  id: passkey.externalId,
+  transports: ["internal" as const, "hybrid" as const],
+});
+
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 const expired = () =>
@@ -189,7 +199,7 @@ export class FactorsService {
       await generateAuthenticationOptions({
         rpID: this.relyingParty(),
         userVerification: "required",
-        allowCredentials: passkeys.map((passkey) => ({ id: passkey.externalId })),
+        allowCredentials: passkeys.map(localPasskey),
       }),
     );
     const token = await this.open({
@@ -273,7 +283,7 @@ export class FactorsService {
       await generateAuthenticationOptions({
         rpID: this.relyingParty(),
         userVerification: "required",
-        allowCredentials: passkeys.map((passkey) => ({ id: passkey.externalId })),
+        allowCredentials: passkeys.map(localPasskey),
       }),
     );
     await this.save(challenge, { webauthn: options.challenge });

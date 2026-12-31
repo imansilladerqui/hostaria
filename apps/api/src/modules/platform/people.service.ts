@@ -85,6 +85,21 @@ export class PeopleService {
     return { userId: user.id, token };
   }
 
+  /**
+   * A one-time link to choose a new password, for someone who already has an account. It is only
+   * ever mailed to them: whoever holds it can take the account over.
+   */
+  async passwordLink(executor: Executor, userId: string) {
+    const token = randomBytes(32).toString("base64url");
+    await executor.insert(challenges).values({
+      userId,
+      purpose: "reset",
+      tokenHash: hashToken(token),
+      expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+    });
+    return `${this.env.PUBLIC_URL}/reset#${token}`;
+  }
+
   newToken() {
     return randomBytes(32).toString("base64url");
   }

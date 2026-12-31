@@ -27,10 +27,12 @@ export const bookingConfirmationMail = (input: {
       preheader: `${stay} from ${day(input.checkIn)}.`,
       title: "Your booking is confirmed",
       paragraphs: [`Hi ${input.name},`, `${input.hotel}, ${input.city}, is expecting you.`],
+      period: [
+        ["Check-in", day(input.checkIn)],
+        ["Check-out", day(input.checkOut)],
+      ],
       details: {
         rows: [
-          ["Check-in", day(input.checkIn)],
-          ["Check-out", day(input.checkOut)],
           ["Room", `${input.room} (${input.category})`],
           ["Stay", stay],
           ...(input.price === null

@@ -126,7 +126,12 @@ export class StaffService implements OnModuleInit {
     };
     const message: Mail = url
       ? staffInvitationMail({ ...content, link: url })
-      : staffAddedMail({ ...content, link: this.env.PUBLIC_URL });
+      : staffAddedMail({
+          ...content,
+          signIn: `${this.env.PUBLIC_URL}/login`,
+          // Mailed only: unlike `url`, it is never shown to whoever invites.
+          link: await this.people.passwordLink(executor, userId),
+        });
     return { url, send: () => this.mail.send(message) };
   }
 

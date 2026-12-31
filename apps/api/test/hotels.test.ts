@@ -153,8 +153,17 @@ describe("the team", () => {
     const added = await json<{ url?: string }>(await invite(admin, other, CLERK));
     expect(added.url).toBeUndefined();
     expect(sent.at(-1)?.subject).toContain("You were added");
+    // The email leads to a page to choose a password; whoever invited never sees that link.
+    const token = /reset#([\w-]+)/.exec(sent.at(-1)?.text ?? "")?.[1];
+    expect(token).toBeDefined();
+    const chosen = await new Browser().request("/api/password/reset", {
+      method: "POST",
+      body: { token, password: "silver-anchor-maple-cloud-58" },
+    });
+    expect(chosen.ok).toBe(true);
+    await signedIn(CLERK.email, "silver-anchor-maple-cloud-58");
     expect((await invite(admin, other, CLERK)).status).toBe(409);
-    const clerk = await signedIn(CLERK.email, PASSWORD);
+    const clerk = await signedIn(CLERK.email, "silver-anchor-maple-cloud-58");
     expect(await json<unknown[]>(await clerk.request("/api/hotels"))).toHaveLength(2);
   });
 

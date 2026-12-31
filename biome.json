@@ -69,6 +69,8 @@
       "includes": [
         "apps/web/app/**/page.tsx",
         "apps/web/app/**/layout.tsx",
+        "apps/web/app/robots.ts",
+        "apps/web/app/sitemap.ts",
         "**/*.config.ts",
         "**/*.config.mts"
       ],

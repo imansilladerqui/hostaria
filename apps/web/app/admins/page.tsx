@@ -200,14 +200,12 @@ const AdminsPage = () => {
           </span>
         </Panel>
       ) : null}
-      <Panel
-        title="Who can administer hostar.ia"
-        action={
+      <Panel>
+        <div className="flex justify-end">
           <Button variant="primary" onClick={() => setAdding(true)}>
             Add administrator
           </Button>
-        }
-      >
+        </div>
         <Table
           caption="Administrators"
           columns={columns}

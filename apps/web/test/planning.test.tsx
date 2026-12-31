@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import PlanningPage from "@/app/planning/page";
 import { fits, floorOf, roomOnDay } from "@/modules/hotels/building";
 import type { Booking, Desk } from "@/modules/hotels/desk";
+import { set } from "./choose";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
@@ -89,7 +90,7 @@ describe("the building", () => {
 
   it("chooses the hotel when there are several, and says when there is none", async () => {
     const sent = await open([HOTEL, { id: "h2", name: "Hotel Sol" }]);
-    fireEvent.change(screen.getByLabelText("Hotel"), { target: { value: "h2" } });
+    set(screen.getByLabelText("Hotel"), "h2");
     await waitFor(() =>
       expect(sent).toContainEqual({ call: "GET /api/hotels/h2/desk", body: undefined }),
     );
@@ -119,7 +120,7 @@ describe("the building", () => {
     await open();
     click("Room 201, Double, Free");
     click("New booking here");
-    expect(screen.getByLabelText<HTMLSelectElement>("Room").value).toBe("r3");
+    expect(screen.getByLabelText("Room").textContent).toBe("201");
     cleanup();
     await open();
     click("Room 101, Double, Arrives, Ana Gil");

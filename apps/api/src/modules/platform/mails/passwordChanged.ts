@@ -9,7 +9,7 @@ export const passwordChangedMail = (input: { to: string; name: string; link: str
     preheader: "If it was not you, choose a new one now.",
     title: "Your password was changed",
     paragraphs: [`Hi ${input.name},`, "The password of your account has just been changed."],
-    action: { link: input.link, button: "It was not me" },
+    action: { link: input.link, button: "It was not me", tone: "warning" },
     footnote: "If it was you, there is nothing else to do.",
   }),
 });

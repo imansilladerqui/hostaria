@@ -5,6 +5,7 @@ import PricesPage from "@/app/hotels/[id]/prices/page";
 import RoomsPage from "@/app/hotels/[id]/rooms/page";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
+import { set } from "./choose";
 import { fakeApi } from "./server";
 
 const push = vi.fn();
@@ -88,9 +89,7 @@ describe("with several hotels", () => {
       [`GET ${BASE}/inventory`]: INVENTORY,
     });
     render(<CategoriesPage />);
-    fireEvent.change(await screen.findByRole("combobox", { name: "Hotel" }), {
-      target: { value: "h2" },
-    });
+    set(await screen.findByRole("combobox", { name: "Hotel" }), "h2");
     expect(push).toHaveBeenCalledWith("/hotels/h2/rooms");
   });
 });
