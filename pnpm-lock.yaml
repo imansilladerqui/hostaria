@@ -91,8 +91,8 @@ importers:
         specifier: 1.16.32
         version: 1.16.32(@swc/helpers@0.5.24)
       '@testcontainers/postgresql':
-        specifier: 12.2.3
-        version: 12.2.3(bare-buffer@3.7.4)
+        specifier: 12.2.4
+        version: 12.2.4(bare-buffer@3.7.4)
       '@types/cookie-parser':
         specifier: 1.4.10
         version: 1.4.10(@types/express@5.0.6)
@@ -103,8 +103,8 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       '@types/oidc-provider':
-        specifier: 9.5.0
-        version: 9.5.0
+        specifier: 9.16.1
+        version: 9.16.1
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
@@ -1435,8 +1435,8 @@ packages:
   '@tailwindcss/turbopack@4.3.5':
     resolution: {integrity: sha512-0f0rOTyz4yGtPzpSiIP3ppAaYtMnQbGnEsHPGK4Yy8wNbE4xZWlNPjWtD6oyXvQZTg2N0XF4BZEhfsgvJe889g==}
 
-  '@testcontainers/postgresql@12.2.3':
-    resolution: {integrity: sha512-Tv1Vu9zK5oagQ9oszzS2qrsNsdmNvPoyVWGbe95U3bqw8aM+hRW86k9nn00JOQi2dZ/BjRC4NoFW774kLLWgWg==}
+  '@testcontainers/postgresql@12.2.4':
+    resolution: {integrity: sha512-EZSAxba3ATJxRI//al4Zh/lQl3C2zb24Z9xHC0hwylc6mNXKB6HJFem22yPJ2z6RRd5zC8GUydRk/C/oFIFLqA==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -1526,8 +1526,8 @@ packages:
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
-  '@types/oidc-provider@9.5.0':
-    resolution: {integrity: sha512-eEzCRVTSqIHD9Bo/qRJ4XQWQ5Z/zBcG+Z2cGJluRsSuWx1RJihqRyPxhIEpMXTwPzHYRTQkVp7hwisQOwzzSAg==}
+  '@types/oidc-provider@9.16.1':
+    resolution: {integrity: sha512-MgtYh2L3vlMUxgYSGSYBEz5P9/zJtJg2JTdC4gD+hNhzXtgDGgqT2BjJTQD2pj1Lexwss+ItBNu8+HKOEDffgQ==}
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
@@ -4196,7 +4196,7 @@ snapshots:
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
 
-  '@testcontainers/postgresql@12.2.3(bare-buffer@3.7.4)':
+  '@testcontainers/postgresql@12.2.4(bare-buffer@3.7.4)':
     dependencies:
       testcontainers: 12.2.4(bare-buffer@3.7.4)
     transitivePeerDependencies:
@@ -4323,7 +4323,7 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/oidc-provider@9.5.0':
+  '@types/oidc-provider@9.16.1':
     dependencies:
       '@types/keygrip': 1.0.6
       '@types/koa': 3.0.6
