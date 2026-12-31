@@ -61,6 +61,8 @@ changes arrive only after packing a new version.
 A platform administrator creates each hotel in "Hotels" and invites its manager. Managers edit the
 details and invite their team (_Manager_ or _Reception_). Each person sees only their own hotels.
 
+A hotel has its own tabs: **Overview**, **Team**, **Rooms**, **Categories** and **Prices**.
+
 Each hotel has its room **categories**, a default price per night for each, and its **rooms**. A room
 may have a price of its own, which replaces its category's. Managers and administrators change them;
 reception only looks. A connected AI assistant can read them and propose a default price, which

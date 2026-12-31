@@ -14,6 +14,7 @@ export const HotelTabs = ({ id }: { id: string }) => {
       linkComponent={Link}
       tabs={[
         { href: base, label: "Overview" },
+        { href: `${base}/team`, label: "Team" },
         { href: `${base}/rooms`, label: "Rooms" },
         { href: `${base}/categories`, label: "Categories" },
         { href: `${base}/prices`, label: "Prices" },
