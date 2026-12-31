@@ -10,7 +10,7 @@ const passkey = vi.hoisted(() => ({
 vi.mock("@simplewebauthn/browser", () => passkey);
 vi.mock("next/navigation", () => ({ usePathname: () => "/account" }));
 
-const USER = { id: "1", name: "Jane", email: "jane@example.com", isAdmin: true };
+const USER = { id: "1", name: "Jane", email: "jane@example.com", isAdmin: false };
 const WHEN = "2026-12-31T10:00:00Z";
 const factor = (id: string, label: string) => ({ id, label, createdAt: WHEN });
 
@@ -59,6 +59,25 @@ describe("two-step verification", () => {
     fill("Your password", "secret-password");
     click("Continue");
     await called(sent, "POST /api/factors/passkey/options", { password: "secret-password" });
+  });
+
+  it("shows only the second step to an administrator who has none", async () => {
+    await open({ "GET /api/me": { ...USER, isAdmin: true, secondFactorMissing: true } });
+    expect(screen.getByRole("status").textContent).toContain("Administrators need");
+    expect(screen.queryByText("Jane")).toBeDefined();
+    expect(screen.queryByText("Your password")).toBeNull();
+  });
+
+  it("does not let an administrator turn it off", async () => {
+    await open({
+      "GET /api/me": { ...USER, isAdmin: true },
+      "GET /api/factors": { factors: [factor("a", "Mac")], recentSignIn: false },
+    });
+    const off = screen.getByRole("switch") as HTMLButtonElement;
+    expect(off.disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Remove" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 
   it("confirms with the passkey to turn it off", async () => {

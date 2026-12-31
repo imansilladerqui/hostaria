@@ -8,6 +8,7 @@ import { Access, bearerToken } from "../../../kernel/http/access.js";
 import type { Actor } from "../../../kernel/http/actor.js";
 import { McpRegistry } from "../../../kernel/mcp/registry.js";
 import { OAuthService, resources } from "../oauth.service.js";
+import { SecondFactorRule } from "../secondFactor/rule.js";
 
 /**
  * The administration MCP. Every request carries a person's token: tools do what that person can do,
@@ -18,6 +19,7 @@ export class McpController {
   constructor(
     private readonly oauth: OAuthService,
     private readonly registry: McpRegistry,
+    private readonly secondFactor: SecondFactorRule,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -57,6 +59,8 @@ export class McpController {
         .json({ error: "invalid_token" });
       return;
     }
+    // An assistant is no way around it: it may have been authorized before.
+    await this.secondFactor.assertMet(access.user.id);
     const server = this.server({ ...access, channel: "ai" });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

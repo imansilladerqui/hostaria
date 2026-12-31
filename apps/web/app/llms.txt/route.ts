@@ -21,6 +21,7 @@ export const GET = () =>
 
 ## Pages
 
+- [What it is](${siteUrl()}/): features and an example.
 - [Sign in](${siteUrl()}/login)
 `,
     { headers: { "content-type": "text/plain; charset=utf-8" } },

@@ -13,6 +13,7 @@ import { ENV } from "../../kernel/db/tokens.js";
 import {
   ACCESS,
   type AccessKind,
+  BEFORE_SECOND_FACTOR,
   bearerToken,
   SESSION_COOKIE,
   unauthorized,
@@ -20,6 +21,7 @@ import {
 import type { Actor } from "../../kernel/http/actor.js";
 import { AccountsService } from "./accounts.service.js";
 import { OAuthService, resources } from "./oauth.service.js";
+import { SecondFactorRule } from "./secondFactor/rule.js";
 
 /** Everything is closed unless marked: forgetting the decorator leaves a route web-only. */
 @Injectable()
@@ -28,6 +30,7 @@ export class AccessGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly accounts: AccountsService,
     private readonly oauth: OAuthService,
+    private readonly secondFactor: SecondFactorRule,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -46,6 +49,7 @@ export class AccessGuard implements CanActivate {
       const access = await this.oauth.verifyAccessToken(token, resources(this.env.PUBLIC_URL).api);
       if (!access) throw unauthorized();
       request.actor = { ...access, channel: "cli" };
+      await this.assertSecondFactor(context, access.user.id);
       return true;
     }
 
@@ -66,6 +70,15 @@ export class AccessGuard implements CanActivate {
     if (!session) throw unauthorized();
     const { sessionId, ...user } = session;
     request.actor = { user, channel: "ui", sessionId };
+    await this.assertSecondFactor(context, user.id);
     return true;
+  }
+
+  private async assertSecondFactor(context: ExecutionContext, userId: string) {
+    const allowed = this.reflector.getAllAndOverride<boolean>(BEFORE_SECOND_FACTOR, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (!allowed) await this.secondFactor.assertMet(userId);
   }
 }

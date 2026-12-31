@@ -19,6 +19,11 @@ export const useData = <T>(path: string) => {
       setError(undefined);
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) return toLogin();
+      // Nothing else opens until the passkey is added, which is done there.
+      const mustAdd = cause instanceof ApiError && cause.code === "secondFactorRequired";
+      if (mustAdd && window.location.pathname !== "/account") {
+        return window.location.assign("/account");
+      }
       setError(cause instanceof Error ? cause.message : "Something went wrong");
     }
   }, [path]);

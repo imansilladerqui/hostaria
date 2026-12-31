@@ -20,6 +20,7 @@ import { OAuthService } from "./oauth.service.js";
 import { PasswordsService } from "./passwords.service.js";
 import { PeopleService } from "./people.service.js";
 import { FactorsService } from "./secondFactor/factors.service.js";
+import { SecondFactorRule } from "./secondFactor/rule.js";
 
 @Module({
   imports: [ActivityModule],
@@ -42,6 +43,7 @@ import { FactorsService } from "./secondFactor/factors.service.js";
     CleanupService,
     AvatarsService,
     FactorsService,
+    SecondFactorRule,
     PlatformMcpTools,
     { provide: LoginThrottle, useFactory: () => new LoginThrottle() },
     { provide: APP_GUARD, useClass: AccessGuard },

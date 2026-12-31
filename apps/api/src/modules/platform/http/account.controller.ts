@@ -19,7 +19,12 @@ import { z } from "zod";
 import type { Env } from "../../../kernel/config/env.js";
 import type { Database } from "../../../kernel/db/client.js";
 import { DB, ENV } from "../../../kernel/db/tokens.js";
-import { Access, CurrentActor, SESSION_COOKIE } from "../../../kernel/http/access.js";
+import {
+  Access,
+  BeforeSecondFactor,
+  CurrentActor,
+  SESSION_COOKIE,
+} from "../../../kernel/http/access.js";
 import type { Actor } from "../../../kernel/http/actor.js";
 import { ZodPipe } from "../../../kernel/http/zodPipe.js";
 import { ActivityService } from "../../activity/index.js";
@@ -29,6 +34,7 @@ import { AvatarsService } from "../avatars.service.js";
 import { NameChange } from "../nameChange.js";
 import { OAuthService } from "../oauth.service.js";
 import { FactorsService } from "../secondFactor/factors.service.js";
+import { SecondFactorRule } from "../secondFactor/rule.js";
 import { emailSchema, nameSchema, PASSWORD_MAX_LENGTH } from "../user.js";
 import { CHALLENGE_COOKIE, challengeCookieOptions, cookieOptions, openSession } from "./cookies.js";
 
@@ -48,6 +54,7 @@ export class AccountController {
     private readonly oauth: OAuthService,
     private readonly nameChange: NameChange,
     private readonly factors: FactorsService,
+    private readonly secondFactor: SecondFactorRule,
     private readonly admins: AdminsService,
     private readonly avatars: AvatarsService,
     private readonly activity: ActivityService,
@@ -85,6 +92,7 @@ export class AccountController {
     return { secondFactor };
   }
 
+  @BeforeSecondFactor()
   @Delete("session")
   @HttpCode(204)
   async logout(@CurrentActor() actor: Actor, @Res({ passthrough: true }) response: Response) {
@@ -93,12 +101,14 @@ export class AccountController {
   }
 
   @Access("webOrCli")
+  @BeforeSecondFactor()
   @Get("me")
   async me(@CurrentActor() actor: Actor) {
     return {
       ...actor.user,
       isAdmin: await this.admins.isAdmin(actor.user.id),
       avatarUrl: await this.avatars.urlOf(actor.user.id),
+      secondFactorMissing: await this.secondFactor.missing(actor.user.id),
     };
   }
 

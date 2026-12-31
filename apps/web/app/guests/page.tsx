@@ -6,6 +6,7 @@ import {
   ConfirmModal,
   IconButton,
   Panel,
+  Stats,
   Table,
 } from "@hostaria/design-system";
 import { useState } from "react";
@@ -63,35 +64,51 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
     },
   ];
 
+  const staying = data.bookings.filter((each) => each.status === "checked_in");
+  const arriving = data.bookings.filter(
+    (each) => each.status === "confirmed" && each.checkIn === data.today,
+  );
+  const people = (stays: typeof staying) => new Set(stays.map((each) => each.guestId)).size;
+
   return (
-    <Panel
-      action={
-        <Button variant="primary" onClick={() => edit()}>
-          Add guest
-        </Button>
-      }
-    >
-      <Table
-        caption="Guests"
-        columns={columns}
-        rows={data.guests}
-        rowKey={(row) => row.id}
-        pageSize={20}
-        empty="No guests yet."
+    <>
+      <Stats
+        label="Guests today"
+        items={[
+          { label: "guests", value: data.guests.length },
+          { label: "in the house", value: people(staying) },
+          { label: "arrive today", value: people(arriving), tone: "action" },
+        ]}
       />
-      {removing ? (
-        <ConfirmModal
-          title={`Remove ${removing.name}?`}
-          description="Their details are deleted. A guest with bookings cannot be removed."
-          confirm="Remove guest"
-          onClose={() => setRemoving(undefined)}
-          onConfirm={() => {
-            setRemoving(undefined);
-            run({ path: `guests/${removing.id}`, method: "DELETE", done: "Guest removed" });
-          }}
+      <Panel
+        action={
+          <Button variant="primary" onClick={() => edit()}>
+            Add guest
+          </Button>
+        }
+      >
+        <Table
+          caption="Guests"
+          columns={columns}
+          rows={data.guests}
+          rowKey={(row) => row.id}
+          pageSize={20}
+          empty="No guests yet."
         />
-      ) : null}
-    </Panel>
+        {removing ? (
+          <ConfirmModal
+            title={`Remove ${removing.name}?`}
+            description="Their details are deleted. A guest with bookings cannot be removed."
+            confirm="Remove guest"
+            onClose={() => setRemoving(undefined)}
+            onConfirm={() => {
+              setRemoving(undefined);
+              run({ path: `guests/${removing.id}`, method: "DELETE", done: "Guest removed" });
+            }}
+          />
+        ) : null}
+      </Panel>
+    </>
   );
 };
 

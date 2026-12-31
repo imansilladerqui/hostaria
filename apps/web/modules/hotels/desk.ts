@@ -78,6 +78,15 @@ export const STATUS = {
   no_show: "No-show",
 } as const;
 
+/** The color of each state: the same everywhere a stay is shown. */
+export const STATUS_TONE = {
+  confirmed: "action",
+  checked_in: "occupied",
+  checked_out: "neutral",
+  cancelled: "danger",
+  no_show: "leave",
+} as const;
+
 /** Booked or in the house: only these keep a room. */
 export const isLive = (status: Booking["status"]) =>
   status === "confirmed" || status === "checked_in";

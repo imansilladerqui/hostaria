@@ -71,6 +71,7 @@
         "apps/web/app/**/layout.tsx",
         "apps/web/app/robots.ts",
         "apps/web/app/sitemap.ts",
+        "apps/web/app/opengraph-image.tsx",
         "**/*.config.ts",
         "**/*.config.mts"
       ],

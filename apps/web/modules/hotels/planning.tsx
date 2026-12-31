@@ -8,6 +8,7 @@ import {
   IconButton,
   Panel,
   RoomTile,
+  Segmented,
   Stats,
 } from "@hostaria/design-system";
 import Link from "next/link";
@@ -15,7 +16,7 @@ import { useMemo, useState } from "react";
 import { BookingForm } from "./bookingForm";
 import { addDays, fits, floorOf, floors, isTaken, roomOnDay, stripDays } from "./building";
 import { askCheckIn } from "./checkInForm";
-import { type Booking, booked, type Desk, day, isLive, isOff, STATUS } from "./desk";
+import { type Booking, booked, type Desk, day, isLive, isOff, STATUS, STATUS_TONE } from "./desk";
 import type { Screen } from "./hotelScreen";
 
 const FILTERS = { all: "All", taken: "Taken", free: "Free" } as const;
@@ -109,20 +110,15 @@ export const Planning = ({
       />
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-3">
-          <fieldset className="flex w-fit gap-1 rounded-control border border-line bg-surface p-1">
-            <legend className="sr-only">Rooms shown</legend>
-            {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={filter === key}
-                onClick={() => setFilter(key)}
-                className={`h-9 cursor-pointer rounded-lg px-3.5 text-[13px] font-semibold ${filter === key ? "bg-ink text-white" : "text-subtle hover:bg-ground"}`}
-              >
-                {FILTERS[key]}
-              </button>
-            ))}
-          </fieldset>
+          <Segmented
+            label="Rooms shown"
+            value={filter}
+            onChange={setFilter}
+            options={Object.entries(FILTERS).map(([value, label]) => ({
+              value: value as keyof typeof FILTERS,
+              label,
+            }))}
+          />
           {moving ? (
             <div
               role="status"
@@ -186,7 +182,7 @@ export const Planning = ({
                     <li key={stay.id} className="flex flex-col gap-2 rounded-control bg-ground p-3">
                       <span className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold">{who}</span>
-                        <Badge tone="action">{STATUS[stay.status]}</Badge>
+                        <Badge tone={STATUS_TONE[stay.status]}>{STATUS[stay.status]}</Badge>
                       </span>
                       <span className="text-[13px] text-muted">
                         {day(stay.checkIn)} to {day(stay.checkOut)}

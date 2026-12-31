@@ -31,9 +31,12 @@ const addPasskey = async (proof: object) => {
 /** The switch for two-step verification. Passwords are only for accounts without a passkey. */
 export const TwoStep = ({
   data,
+  compulsory,
   onChange,
 }: {
   data: Factors;
+  /** Administrators cannot turn it off, only change devices. */
+  compulsory?: boolean;
   onChange: (action: () => Promise<unknown>, done: string) => Promise<boolean>;
 }) => {
   const [pending, setPending] = useState<Pending>();
@@ -86,7 +89,7 @@ export const TwoStep = ({
         <Switch
           label="Two-step verification"
           checked={on}
-          disabled={busy}
+          disabled={busy || (compulsory && on)}
           onChange={(wanted) => start({ kind: wanted ? "add" : "off" })}
         />
       }
@@ -105,7 +108,7 @@ export const TwoStep = ({
               </span>
               <Button
                 variant="danger"
-                disabled={busy}
+                disabled={busy || (compulsory && data.factors.length === 1)}
                 onClick={() =>
                   start(
                     data.factors.length === 1

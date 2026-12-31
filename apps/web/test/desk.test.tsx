@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AccountPage from "@/app/bookings/[hotelId]/[bookingId]/page";
 import BookingsPage from "@/app/bookings/page";
 import GuestsPage from "@/app/guests/page";
-import HomePage from "@/app/page";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
 import { booked } from "@/modules/hotels/desk";
+import { Home as HomePage } from "@/modules/hotels/home";
 import { set } from "./choose";
 import { fakeApi } from "./server";
 

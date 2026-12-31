@@ -6,10 +6,10 @@ import ConnectPage from "@/app/connect/[uid]/page";
 import ForgotPage from "@/app/forgot/page";
 import InvitationPage from "@/app/invitation/page";
 import LoginPage from "@/app/login/page";
-import HomePage from "@/app/page";
 import ResetPage from "@/app/reset/page";
 import { problem } from "@/lib/notice";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
+import { Home as HomePage } from "@/modules/hotels/home";
 import { LoginForm } from "@/modules/platform/loginForm";
 import { fakeApi } from "./server";
 
