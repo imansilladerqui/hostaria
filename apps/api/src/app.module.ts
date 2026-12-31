@@ -1,54 +1,34 @@
-import { Module } from "@nestjs/common";
-import { APP_FILTER } from "@nestjs/core";
-import { AiModule } from "./ai/ai.module.js";
-import { AuthModule } from "./auth/auth.module.js";
-import { BookingModule } from "./booking/booking.module.js";
-import { ChannelModule } from "./channels/channel.module.js";
-import { ChannelOutboxModule } from "./channels/channelOutbox.js";
-import { CheckinModule } from "./checkin/checkin.module.js";
-import { DatabaseErrorFilter } from "./common/databaseError.filter.js";
-import { ConfigModule } from "./config/config.module.js";
-import { DbModule } from "./db/db.module.js";
-import { GuestsModule } from "./guests/guests.module.js";
-import { HealthController } from "./health/health.controller.js";
-import { HotelsModule } from "./hotels/hotels.module.js";
-import { InventoryModule } from "./inventory/inventory.module.js";
-import { InvoicesModule } from "./invoices/invoices.module.js";
-import { MailModule } from "./mail/mailClient.js";
-import { OnboardingModule } from "./onboarding/onboarding.module.js";
-import { OpenApiController } from "./openapi/openapi.controller.js";
-import { PlatformModule } from "./platform/platform.module.js";
-import { PlatformSettingsModule } from "./platform/platformSettings.service.js";
-import { RatesModule } from "./rates/rates.module.js";
-import { ReservationsModule } from "./reservations/reservations.module.js";
-import { TeamModule } from "./team/team.module.js";
-import { TranslationsModule } from "./translations/translations.module.js";
+import { Global, Inject, Module, type OnApplicationShutdown } from "@nestjs/common";
+import type pg from "pg";
+import { type Env, loadEnv } from "./kernel/config/env.js";
+import { createDatabase, createPool } from "./kernel/db/client.js";
+import { DB, DB_POOL, ENV } from "./kernel/db/tokens.js";
+import { HealthController } from "./kernel/http/health.controller.js";
+import { McpRegistry } from "./kernel/mcp/registry.js";
+import { ActivityModule } from "./modules/activity/index.js";
+import { PlatformModule } from "./modules/platform/index.js";
 
-/** Un módulo por área del negocio. Cada fase añade los suyos: rooms, rates, reservations... */
+/** What every module can count on: configuration, the database and the MCP tool registry. */
+@Global()
 @Module({
-  imports: [
-    ConfigModule,
-    DbModule,
-    MailModule,
-    PlatformSettingsModule,
-    ChannelOutboxModule,
-    AuthModule,
-    HotelsModule,
-    InventoryModule,
-    RatesModule,
-    ReservationsModule,
-    GuestsModule,
-    CheckinModule,
-    BookingModule,
-    InvoicesModule,
-    ChannelModule,
-    AiModule,
-    OnboardingModule,
-    TeamModule,
-    TranslationsModule,
-    PlatformModule,
+  providers: [
+    { provide: ENV, useFactory: loadEnv },
+    { provide: DB_POOL, inject: [ENV], useFactory: (env: Env) => createPool(env.DATABASE_URL) },
+    { provide: DB, inject: [DB_POOL], useFactory: createDatabase },
+    McpRegistry,
   ],
-  controllers: [HealthController, OpenApiController],
-  providers: [{ provide: APP_FILTER, useClass: DatabaseErrorFilter }],
+  exports: [ENV, DB, McpRegistry],
+})
+class KernelModule implements OnApplicationShutdown {
+  constructor(@Inject(DB_POOL) private readonly pool: pg.Pool) {}
+
+  async onApplicationShutdown() {
+    await this.pool.end();
+  }
+}
+
+@Module({
+  imports: [KernelModule, ActivityModule, PlatformModule],
+  controllers: [HealthController],
 })
 export class AppModule {}

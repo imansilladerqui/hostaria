@@ -1,30 +1,19 @@
-import { JsonLd } from "@/components/jsonLd";
-import { pageMetadata } from "@/lib/locale";
-import { SITE_URL } from "@/lib/site";
-import { LoginForm } from "./loginForm";
+"use client";
 
-export const generateMetadata = pageMetadata("title.login");
+import { AuthCard } from "@hostaria/design-system";
+import { LoginForm } from "@/modules/platform/loginForm";
 
-/** Qué es hostar.ia, dicho en el idioma de los buscadores: una aplicación de negocio gratuita. */
-const SOFTWARE = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "hostar.ia",
-  url: SITE_URL,
-  applicationCategory: "BusinessApplication",
-  applicationSubCategory: "Property Management System",
-  operatingSystem: "Web",
-  inLanguage: ["es", "en"],
-  description:
-    "La IA que te ayuda con tu hotel: planning, reservas, tarifas, huéspedes y check-in.",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+/** Routes of this site only: `?next=` cannot lead anywhere else. */
+const safeNext = () => {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "/";
+  const url = new URL(next, window.location.origin);
+  return url.origin === window.location.origin ? `${url.pathname}${url.search}` : "/";
 };
 
 const LoginPage = () => (
-  <>
-    <JsonLd data={SOFTWARE} />
-    <LoginForm />
-  </>
+  <AuthCard heading="Sign in to hostar.ia">
+    <LoginForm onDone={() => window.location.assign(safeNext())} />
+  </AuthCard>
 );
 
 export default LoginPage;

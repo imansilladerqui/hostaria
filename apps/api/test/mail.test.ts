@@ -1,0 +1,75 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  createMailClient,
+  LocalMailClient,
+  MissingMailClient,
+  ResendMailClient,
+} from "../src/kernel/mail/mailClient.js";
+import { adminInvitationMail } from "../src/modules/platform/mails/adminInvitation.js";
+
+/** A local server standing in for Resend: what really goes over the network. */
+let status = 200;
+let received: { path?: string; authorization?: string; body: Record<string, unknown> } | undefined;
+const server = createServer((request, response) => {
+  let raw = "";
+  request.on("data", (chunk) => {
+    raw += chunk;
+  });
+  request.on("end", () => {
+    const { authorization } = request.headers;
+    received = { path: request.url, authorization, body: JSON.parse(raw) };
+    response.writeHead(status).end("{}");
+  });
+});
+let client: ResendMailClient;
+
+beforeAll(async () => {
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  client = new ResendMailClient("test-key", "hello@example.com", `http://127.0.0.1:${port}`);
+});
+afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+
+const mail = adminInvitationMail({
+  to: "john@example.com",
+  name: "<script>John</script>",
+  inviterName: "Jane",
+  link: "https://example.com/invitation#abc",
+});
+
+describe("mail through Resend", () => {
+  it("sends the message with the key", async () => {
+    await client.send(mail);
+    expect(received).toMatchObject({
+      path: "/emails",
+      authorization: "Bearer test-key",
+      body: { from: "hostar.ia <hello@example.com>", to: ["john@example.com"] },
+    });
+  });
+
+  it("escapes what people typed", () => {
+    expect(mail.html).not.toContain("<script>");
+    expect(mail.html).toContain("&lt;script&gt;");
+  });
+
+  it("fails without giving away the provider's reason", async () => {
+    status = 403;
+    await expect(client.send(mail)).rejects.toMatchObject({ status: 502 });
+  });
+});
+
+describe("which mail service is used", () => {
+  const key = { RESEND_API_KEY: "test-key", MAIL_FROM: "hello@example.com" };
+
+  it.each([
+    [{ ...key, PUBLIC_URL: "https://hostar.example" }, ResendMailClient],
+    [{ PUBLIC_URL: "http://hostaria.localhost:3100" }, LocalMailClient],
+    [{ RESEND_API_KEY: "test-key", PUBLIC_URL: "http://localhost:3100" }, LocalMailClient],
+    [{ PUBLIC_URL: "https://hostar.example" }, MissingMailClient],
+    [{ PUBLIC_URL: "https://localhost.example" }, MissingMailClient],
+  ])("%o", (env, expected) => {
+    expect(createMailClient(env)).toBeInstanceOf(expected);
+  });
+});

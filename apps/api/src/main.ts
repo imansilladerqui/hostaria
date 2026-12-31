@@ -2,9 +2,8 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
 import { setupApp } from "./app.setup.js";
-import { loadEnv } from "./config/env.js";
 
-const env = loadEnv();
-const app = setupApp(await NestFactory.create(AppModule));
-await app.listen(env.PORT);
-console.log(`hostar.ia API escuchando en http://localhost:${env.PORT}/api`);
+const app = await NestFactory.create(AppModule, { bodyParser: false });
+const env = await setupApp(app);
+await app.listen(env.API_PORT);
+console.log(`hostaria listening; sign in at ${env.PUBLIC_URL}`);

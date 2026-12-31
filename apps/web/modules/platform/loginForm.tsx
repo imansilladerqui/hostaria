@@ -1,0 +1,72 @@
+"use client";
+
+import { Button, PasswordField, TextField } from "@hostaria/design-system";
+import { startAuthentication } from "@simplewebauthn/browser";
+import Link from "next/link";
+import { type FormEvent, useState } from "react";
+import { api } from "@/lib/api";
+import { problem } from "@/lib/notice";
+import { SecondStep } from "./secondStep";
+
+export const LoginForm = ({ onDone }: { onDone: () => void }) => {
+  const [busy, setBusy] = useState(false);
+  const [needsPasskey, setNeedsPasskey] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    try {
+      const result = await api<{ secondFactor?: string[] }>("session", "POST", {
+        email: form.get("email"),
+        password: form.get("password"),
+      });
+      if (!result.secondFactor) return onDone();
+      setNeedsPasskey(true);
+      setBusy(false);
+    } catch (cause) {
+      problem(cause);
+      setBusy(false);
+    }
+  };
+
+  const signInWithPasskey = async () => {
+    setBusy(true);
+    try {
+      const optionsJSON = await api<Parameters<typeof startAuthentication>[0]["optionsJSON"]>(
+        "session/passwordless/options",
+        "POST",
+      );
+      const response = await startAuthentication({ optionsJSON });
+      await api("session/passwordless", "POST", { response });
+      onDone();
+    } catch (cause) {
+      problem(cause);
+      setBusy(false);
+    }
+  };
+
+  if (needsPasskey) {
+    return <SecondStep onDone={onDone} onStartAgain={() => setNeedsPasskey(false)} />;
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <Button variant="primary" disabled={busy} onClick={signInWithPasskey}>
+        Sign in with a passkey
+      </Button>
+      <p className="flex items-center gap-3 text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        or with your password
+      </p>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <TextField label="Email" name="email" type="email" autoComplete="username" required />
+        <PasswordField label="Password" name="password" autoComplete="current-password" required />
+        <Button type="submit" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
+        </Button>
+        <Link href="/forgot" className="text-center text-muted underline">
+          Forgot your password?
+        </Link>
+      </form>
+    </div>
+  );
+};

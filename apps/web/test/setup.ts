@@ -1,5 +1,30 @@
-import { createTranslator, setActiveTranslator } from "@/lib/i18n";
-import { testMessages } from "./messages";
+import { Toaster } from "@hostaria/design-system";
+import { cleanup, render } from "@testing-library/react";
+import { createElement } from "react";
+import { afterEach, beforeEach, vi } from "vitest";
 
-// Lo que se pinta sin I18nProvider (hooks probados a solas) usa el castellano de la migración.
-setActiveTranslator(createTranslator("es", testMessages.es));
+// Some tests run without a browser.
+const inBrowser = typeof window !== "undefined";
+
+if (inBrowser) {
+  // Sonner asks for it, and jsdom does not have it.
+  window.matchMedia ??= (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    }) as unknown as MediaQueryList;
+}
+
+// The app's layout shows the toasts; a screen on its own needs them too.
+beforeEach(() => {
+  if (inBrowser) render(createElement(Toaster));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});

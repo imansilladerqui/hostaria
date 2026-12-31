@@ -1,33 +1,35 @@
 import { type NextRequest, NextResponse } from "next/server";
-/**
- * Comprobación optimista: sin cookie de sesión, ni siquiera pintamos el panel.
- * No es la seguridad de verdad (eso lo decide la API con cada petición); solo evita
- * enseñar un panel vacío a quien no ha iniciado sesión.
+
+/*
+ * Only scripts carrying this page's nonce run, so markup injected by someone else cannot. Styles
+ * stay inline: the toasts write their own at runtime.
  */
+const policy = (nonce: string, isDev: boolean) =>
+  [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    `connect-src 'self'${isDev ? " ws:" : ""}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+
 export const proxy = (request: NextRequest) => {
-  if (!request.cookies.has("hostaria_session")) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-  return NextResponse.next();
+  const nonce = btoa(crypto.randomUUID());
+  const csp = policy(nonce, process.env.NODE_ENV !== "production");
+  // Next reads the nonce from the request and puts it on its own scripts.
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("content-security-policy", csp);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 };
 
+/** Screens only: what goes to the API is untouched. */
 export const config = {
-  // Todas las pantallas del panel. Una pantalla nueva sin añadir aquí sigue protegida por la
-  // API (devolvería 401), pero pintaría su esqueleto vacío antes de mandar al login.
-  matcher: [
-    "/bienvenida/:path*",
-    "/plataforma/:path*",
-    "/resumen/:path*",
-    "/planning/:path*",
-    "/llegadas/:path*",
-    "/reservas/:path*",
-    "/huespedes/:path*",
-    "/facturas/:path*",
-    "/propuestas/:path*",
-    "/hostaria/:path*",
-    "/tarifas/:path*",
-    "/ajustes/:path*",
-    "/mis-hoteles/:path*",
-    "/mi-cuenta/:path*",
-  ],
+  matcher: ["/((?!api/|oauth/|mcp|\\.well-known/|_next/static|_next/image|icon.svg).*)"],
 };

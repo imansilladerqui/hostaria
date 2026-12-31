@@ -1,57 +1,27 @@
+import { Toaster } from "@hostaria/design-system";
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { Analytics } from "@/components/analytics";
-import { BRAND } from "@/components/brand";
-import { panelMessages } from "@/lib/i18n";
-import { getLocale, getTranslator } from "@/lib/locale";
-import { getMessages } from "@/lib/messages";
-import { SITE_URL } from "@/lib/site";
-import { Providers } from "./providers";
 import "./globals.css";
 
-// next/font descarga las fuentes al compilar y las sirve desde la propia web: sin peticiones a Google.
+// next/font downloads the fonts at build time and serves them from this site: no calls to Google.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
 
-/**
- * La pestaña dice en qué pantalla estás: cada página pone su nombre y la plantilla añade la
- * marca («Reservas · hostar.ia»). Con varias pestañas abiertas, se distinguen de un vistazo.
- */
-export const generateMetadata = async (): Promise<Metadata> => {
-  const t = await getTranslator();
-  const locale = await getLocale();
-  return {
-    // Base para convertir rutas en URLs absolutas (Open Graph, canonical).
-    metadataBase: new URL(SITE_URL),
-    applicationName: t("app.name"),
-    title: { default: t("app.name"), template: `%s · ${t("app.name")}` },
-    description: t("app.description"),
-    // Cómo se ve un enlace compartido. La imagen la pone app/opengraph-image.tsx.
-    openGraph: {
-      type: "website",
-      siteName: t("app.name"),
-      description: t("app.description"),
-      locale: locale === "es" ? "es_ES" : "en_GB",
-    },
-    twitter: { card: "summary_large_image" },
-  };
+export const metadata: Metadata = {
+  title: { default: "hostar.ia", template: "%s · hostar.ia" },
 };
-
-/** Color de la barra del navegador en móvil: el mismo azul tinta que la barra lateral. */
-export const viewport: Viewport = { themeColor: BRAND.ink };
+export const viewport: Viewport = { themeColor: "#121826" };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
-  // El idioma se decide en el servidor: el HTML llega ya traducido y con su `lang` correcto.
-  const locale = await getLocale();
-  const messages = panelMessages(await getMessages(locale));
+  // Each page is built per request: its scripts carry that request's nonce (see `proxy.ts`).
+  await connection();
   return (
-    <html lang={locale} className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
-        <Providers locale={locale} messages={messages}>
-          {children}
-        </Providers>
-        <Analytics />
+        {children}
+        <Toaster />
       </body>
     </html>
   );

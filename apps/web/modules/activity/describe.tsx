@@ -1,0 +1,66 @@
+export type Entry = {
+  id: string;
+  actorName: string;
+  channel: "ui" | "ai" | "cli";
+  clientName: string | null;
+  action: string;
+  detail: Record<string, string>;
+  createdAt: string;
+};
+
+export const describeEntry = ({ action, detail }: Entry) => {
+  switch (action) {
+    case "change_name":
+      return (
+        <>
+          Changed name from {detail.from} to <b>{detail.to}</b>
+        </>
+      );
+    case "session.started":
+      return "Signed in";
+    case "session.failed":
+      return "Failed sign-in: wrong password";
+    case "password.changed":
+      return "Changed the password";
+    case "password.reset":
+      return "Reset a forgotten password";
+    case "admin.removed":
+      return (
+        <>
+          Removed <b>{detail.email}</b> as administrator
+        </>
+      );
+    case "secondFactor.added":
+      return "Added a passkey";
+    case "secondFactor.removed":
+      return "Removed a passkey";
+    case "avatar.changed":
+      return "Changed the profile photo";
+    case "avatar.removed":
+      return "Removed the profile photo";
+    case "access.revoked":
+      return detail.kind === "app" ? "Revoked an application" : "Closed a browser session";
+    case "admin.invited":
+      return (
+        <>
+          Invited <b>{detail.email}</b> as administrator
+        </>
+      );
+    case "admin.invitationSent":
+      return (
+        <>
+          Sent the invitation to <b>{detail.email}</b>
+        </>
+      );
+    case "admin.invitationCancelled":
+      return (
+        <>
+          Cancelled the invitation for <b>{detail.email}</b>
+        </>
+      );
+    case "admin.joined":
+      return "Accepted the invitation and set a password";
+    default:
+      return action;
+  }
+};

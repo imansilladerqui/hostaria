@@ -1,0 +1,45 @@
+"use client";
+
+import { AuthCard, Button, TextField } from "@hostaria/design-system";
+import Link from "next/link";
+import { type FormEvent, useState } from "react";
+import { api } from "@/lib/api";
+import { problem } from "@/lib/notice";
+
+const ForgotPage = () => {
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const email = new FormData(event.currentTarget).get("email");
+    setBusy(true);
+    try {
+      await api("password/forgot", "POST", { email });
+      setSent(true);
+    } catch (cause) {
+      problem(cause);
+    }
+    setBusy(false);
+  };
+
+  return (
+    <AuthCard heading={sent ? "Check your email" : "Forgot your password?"}>
+      {sent ? (
+        <p>If there is an account with that email, a link is on its way. It works for one hour.</p>
+      ) : (
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <TextField label="Email" name="email" type="email" autoComplete="username" required />
+          <Button type="submit" variant="primary" disabled={busy}>
+            Send me a link
+          </Button>
+        </form>
+      )}
+      <Link href="/login" className="text-muted underline">
+        Back to sign in
+      </Link>
+    </AuthCard>
+  );
+};
+
+export default ForgotPage;

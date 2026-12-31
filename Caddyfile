@@ -1,0 +1,6 @@
+# Terminates HTTPS. It replaces any X-Forwarded-For a caller sends with the real address, which is
+# what the login limits count.
+{$PUBLIC_URL} {
+	encode zstd gzip
+	reverse_proxy web:3100
+}
