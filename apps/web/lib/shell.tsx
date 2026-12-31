@@ -9,7 +9,6 @@ import { api, type User } from "./api";
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/hotels", label: "Hotels" },
-  { href: "/account", label: "My account" },
   { href: "/activity", label: "Activity log" },
 ];
 const ADMIN_LINKS = [{ href: "/admins", label: "Administrators" }];
@@ -34,6 +33,7 @@ export const Shell = ({
     currentPath={usePathname()}
     userName={user.name}
     userImage={user.avatarUrl}
+    userHref="/account"
     onSignOut={logout}
     title={title}
     linkComponent={Link}

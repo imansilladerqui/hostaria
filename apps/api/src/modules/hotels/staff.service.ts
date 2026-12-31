@@ -1,4 +1,4 @@
-import { HttpStatus, Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import { HttpException, HttpStatus, Inject, Injectable, type OnModuleInit } from "@nestjs/common";
 import { and, asc, eq } from "drizzle-orm";
 import type { Env } from "../../kernel/config/env.js";
 import type { Database, Executor } from "../../kernel/db/client.js";
@@ -43,8 +43,9 @@ export class StaffService implements OnModuleInit {
     this.activity.onConfirm(INVITE_STAFF, async (tx, actor, payload) => {
       const hotel = await this.hotels.assertCanManage(actor, String(payload.hotelId));
       const { send } = await this.add(tx, actor, hotel, staffSchema.parse(payload));
-      // Inside the transaction: if it cannot be sent, the proposal stays pending.
-      await send();
+      return async () => {
+        await send();
+      };
     });
   }
 
@@ -65,13 +66,21 @@ export class StaffService implements OnModuleInit {
 
   /**
    * Adds someone to the team and mails them. The link to choose a password is returned to
-   * administrators only: a manager holding it could open an account under anyone's email.
+   * administrators on screen only: whoever holds it can open an account under that email.
    */
   async invite(actor: Actor, hotelId: string, input: StaffInput) {
     const hotel = await this.hotels.assertCanManage(actor, hotelId);
     const added = await this.db.transaction((tx) => this.add(tx, actor, hotel, input));
-    const delivery = await added.send();
-    const showLink = added.url && (await this.people.isAdmin(actor.user.id));
+    const delivery = await added.send().catch((error: unknown) => {
+      if (!(error instanceof HttpException)) throw error;
+      throw fail(
+        HttpStatus.BAD_GATEWAY,
+        "mailFailed",
+        `${input.email} is on the team, but the email could not be sent. Use Resend.`,
+      );
+    });
+    const showLink =
+      added.url && actor.channel === "ui" && (await this.people.isAdmin(actor.user.id));
     return { ...delivery, email: input.email, ...(showLink ? { url: added.url } : {}) };
   }
 

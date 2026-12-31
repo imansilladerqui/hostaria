@@ -4,11 +4,15 @@ import {
   Avatar,
   Badge,
   Button,
+  type Column,
+  ConfirmModal,
   CopyField,
+  IconButton,
   Loading,
+  Modal,
   Panel,
   PasswordField,
-  Row,
+  Table,
   TextField,
   toast,
 } from "@hostaria/design-system";
@@ -30,6 +34,11 @@ const AdminsPage = () => {
   const [link, setLink] = useState<Link>();
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Admin>();
+  const [adding, setAdding] = useState(false);
+  const [cancelling, setCancelling] = useState<Admin>();
+  const [resending, setResending] = useState<Admin>();
+  const [removeError, setRemoveError] = useState<string>();
+  const [addError, setAddError] = useState<string>();
 
   if (!me.data || !admins.data || !factors.data) {
     return <Loading error={me.error ?? admins.error ?? factors.error} />;
@@ -65,27 +74,111 @@ const AdminsPage = () => {
   const resend = ({ id, email }: Admin) =>
     run(async () => delivered(email, await api(`admins/${id}/invitation/resend`, "POST")));
 
-  const remove = (event: FormEvent<HTMLFormElement>, admin: Admin) => {
-    event.preventDefault();
-    const form = Object.fromEntries(new FormData(event.currentTarget));
-    void run(async () => {
-      const proof = hasPasskey ? await confirmWithPasskey() : form;
-      await api(`admins/${admin.id}/remove`, "POST", proof);
-      setRemoving(undefined);
-      success(`${admin.email} is no longer an administrator`);
-    });
+  const remove = (admin: Admin, fields: object) => {
+    setBusy(true);
+    setRemoveError(undefined);
+    void (async () => {
+      try {
+        const proof = hasPasskey ? await confirmWithPasskey() : fields;
+        await api(`admins/${admin.id}/remove`, "POST", proof);
+        setRemoving(undefined);
+        success(`${admin.email} is no longer an administrator`);
+        await admins.reload();
+      } catch (cause) {
+        setRemoveError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      }
+      setBusy(false);
+    })();
   };
 
   const invite = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const element = event.currentTarget;
-    const form = Object.fromEntries(new FormData(element));
-    void run(async () => {
-      const proof = hasPasskey ? await confirmWithPasskey() : {};
-      setLink(await api<Link>("admins", "POST", { ...form, ...proof }));
-      element.reset();
-    });
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setAddError(undefined);
+    void (async () => {
+      try {
+        const proof = hasPasskey ? await confirmWithPasskey() : {};
+        setLink(await api<Link>("admins", "POST", { ...form, ...proof }));
+        setAdding(false);
+        await admins.reload();
+      } catch (cause) {
+        // Inside the modal, where it can be read and acted on.
+        setAddError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      }
+      setBusy(false);
+    })();
   };
+
+  const myId = me.data.id;
+  const columns: Column<Admin>[] = [
+    {
+      key: "name",
+      header: "Name",
+      value: (admin) => admin.name,
+      render: (admin) => (
+        <span className="flex min-w-0 items-center gap-3">
+          <Avatar name={admin.name} />
+          <span className="min-w-0 wrap-anywhere">
+            <b className="mr-2">{admin.name}</b>
+            {admin.id === myId ? <Badge tone="ok">You</Badge> : null}
+          </span>
+        </span>
+      ),
+      sortable: true,
+      filter: "text",
+    },
+    {
+      key: "email",
+      header: "Email",
+      value: (admin) => admin.email,
+      sortable: true,
+      filter: "text",
+    },
+    {
+      key: "status",
+      header: "Status",
+      value: (admin) => (admin.invited ? "Invited" : "Active"),
+      render: (admin) => (
+        <Badge tone={admin.invited ? "neutral" : "ok"}>
+          {admin.invited ? "Invited" : "Active"}
+        </Badge>
+      ),
+      sortable: true,
+      filter: "select",
+    },
+    {
+      key: "actions",
+      header: "Actions",
+      value: () => "",
+      render: (admin) =>
+        admin.invited ? (
+          <span className="flex gap-2">
+            <IconButton
+              icon="resend"
+              label={`Resend the invitation to ${admin.name}`}
+              disabled={busy}
+              onClick={() => setResending(admin)}
+            />
+            <IconButton
+              icon="cancel"
+              tone="danger"
+              label={`Cancel the invitation of ${admin.name}`}
+              disabled={busy}
+              onClick={() => setCancelling(admin)}
+            />
+          </span>
+        ) : admin.id === myId ? null : (
+          <IconButton
+            icon="remove"
+            tone="danger"
+            label={`Remove ${admin.name}`}
+            disabled={busy}
+            onClick={() => setRemoving(admin)}
+          />
+        ),
+    },
+  ];
 
   return (
     <Shell user={me.data} title="Administrators">
@@ -107,76 +200,84 @@ const AdminsPage = () => {
           </span>
         </Panel>
       ) : null}
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Panel title="Who can administer hostar.ia">
-          <div>
-            {admins.data.map((admin) => (
-              <Row key={admin.id}>
-                <span className="flex min-w-0 items-center gap-3">
-                  <Avatar name={admin.name} />
-                  <span className="min-w-0 wrap-anywhere">
-                    <b className="mr-2">{admin.name}</b>
-                    {admin.invited ? <Badge>Invited</Badge> : null}
-                    {admin.id === me.data?.id ? <Badge tone="ok">You</Badge> : null}
-                    <span className="block text-muted">{admin.email}</span>
-                  </span>
-                </span>
-                {admin.invited ? (
-                  <span className="flex flex-wrap gap-2">
-                    <Button disabled={busy} onClick={() => resend(admin)}>
-                      Resend
-                    </Button>
-                    <Button
-                      variant="danger"
-                      disabled={busy}
-                      onClick={() => run(() => api(`admins/${admin.id}/invitation`, "DELETE"))}
-                    >
-                      Cancel invitation
-                    </Button>
-                  </span>
-                ) : admin.id === me.data?.id ? null : (
-                  <Button variant="danger" disabled={busy} onClick={() => setRemoving(admin)}>
-                    Remove
-                  </Button>
-                )}
-              </Row>
-            ))}
-          </div>
-          {removing ? (
-            <form
-              key={removing.id}
-              onSubmit={(event) => remove(event, removing)}
-              className="flex animate-rise flex-col gap-4 rounded-panel bg-ground p-4"
-            >
-              <p className="font-semibold wrap-anywhere">
-                Remove {removing.name}? Their account is deleted and they are signed out at once.
-              </p>
-              {hasPasskey ? null : (
-                <PasswordField
-                  label="Confirm with your password"
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  autoFocus
-                  className="max-w-sm"
-                />
-              )}
-              <div className="flex gap-2">
-                <Button type="submit" variant="primary" disabled={busy}>
-                  Remove administrator
-                </Button>
-                <Button disabled={busy} onClick={() => setRemoving(undefined)}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          ) : null}
-        </Panel>
-        <Panel
+      <Panel
+        title="Who can administer hostar.ia"
+        action={
+          <Button variant="primary" onClick={() => setAdding(true)}>
+            Add administrator
+          </Button>
+        }
+      >
+        <Table
+          caption="Administrators"
+          columns={columns}
+          rows={admins.data}
+          rowKey={(admin) => admin.id}
+          pageSize={20}
+        />
+      </Panel>
+      {resending ? (
+        <ConfirmModal
+          title={`Resend the invitation to ${resending.name}?`}
+          description={`A new link goes to ${resending.email}. The previous one stops working.`}
+          confirm="Resend invitation"
+          tone="primary"
+          onClose={() => setResending(undefined)}
+          onConfirm={() => {
+            setResending(undefined);
+            void resend(resending);
+          }}
+        />
+      ) : null}
+      {cancelling ? (
+        <ConfirmModal
+          title={`Cancel the invitation of ${cancelling.name}?`}
+          description="The link stops working and the account is deleted."
+          confirm="Cancel invitation"
+          onClose={() => setCancelling(undefined)}
+          onConfirm={() => {
+            setCancelling(undefined);
+            void run(() => api(`admins/${cancelling.id}/invitation`, "DELETE"));
+          }}
+        />
+      ) : null}
+      {removing ? (
+        <ConfirmModal
+          title={`Remove ${removing.name}?`}
+          description="Their account is deleted and they are signed out at once."
+          confirm="Remove administrator"
+          busy={busy}
+          error={removeError}
+          onClose={() => {
+            setRemoving(undefined);
+            setRemoveError(undefined);
+          }}
+          onConfirm={(fields) => remove(removing, fields)}
+        >
+          {hasPasskey ? (
+            <p className="text-muted">You will confirm it with your passkey.</p>
+          ) : (
+            <PasswordField
+              label="Confirm with your password"
+              name="password"
+              autoComplete="current-password"
+              required
+              autoFocus
+            />
+          )}
+        </ConfirmModal>
+      ) : null}
+      {adding ? (
+        <Modal
           title="Add an administrator"
           description="They will be able to do everything you can."
+          error={addError}
+          onClose={() => {
+            setAdding(false);
+            setAddError(undefined);
+          }}
         >
-          <form className="flex flex-col gap-4" onSubmit={invite}>
+          <form className="grid items-start gap-4 sm:grid-cols-2" onSubmit={invite}>
             <TextField
               label="Name"
               name="name"
@@ -194,7 +295,7 @@ const AdminsPage = () => {
               spellCheck={false}
             />
             {hasPasskey ? (
-              <p className="text-muted">You will confirm it with your passkey.</p>
+              <p className="text-muted sm:col-span-2">You will confirm it with your passkey.</p>
             ) : (
               <PasswordField
                 label="Your password"
@@ -203,12 +304,17 @@ const AdminsPage = () => {
                 required
               />
             )}
-            <Button type="submit" variant="primary" disabled={busy}>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={busy}
+              className="mt-3 justify-self-end sm:col-span-2"
+            >
               Create invitation link
             </Button>
           </form>
-        </Panel>
-      </div>
+        </Modal>
+      ) : null}
     </Shell>
   );
 };

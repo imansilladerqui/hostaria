@@ -1,51 +1,19 @@
 "use client";
 
-import { Button, TextField } from "@hostaria/design-system";
-import { type FormEvent, useId } from "react";
+import { Button, SelectField, TextField } from "@hostaria/design-system";
+import type { FormEvent } from "react";
 
 export type HotelFields = { name: string; city: string; timezone: string; currency: string };
 
 const DEFAULTS: HotelFields = { name: "", city: "", timezone: "Europe/Madrid", currency: "EUR" };
 
-/** A native list, dressed like the text fields next to it. */
-export const SelectField = ({
-  label,
-  name,
-  options,
-  defaultValue,
-}: {
-  label: string;
-  name: string;
-  options: { value: string; label: string }[];
-  defaultValue?: string;
-}) => {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-subtle">
-        {label}
-      </label>
-      <select
-        id={id}
-        name={name}
-        defaultValue={defaultValue}
-        className="h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-ink"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-};
-
 /** What the server knows of a list, plus the current value in case it is not in it. */
-const values = (kind: "timeZone" | "currency", current: string) =>
-  [...new Set([...Intl.supportedValuesOf(kind), current])]
-    .sort()
-    .map((value) => ({ value, label: value }));
+const options = (kind: "timeZone" | "currency", current: string) =>
+  [...new Set([...Intl.supportedValuesOf(kind), current])].sort().map((value) => (
+    <option key={value} value={value}>
+      {value}
+    </option>
+  ));
 
 export const HotelForm = ({
   hotel = DEFAULTS,
@@ -63,7 +31,7 @@ export const HotelForm = ({
     onSubmit(Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget);
   };
   return (
-    <form onSubmit={send} className="flex flex-col gap-4">
+    <form onSubmit={send} className="grid items-start gap-4 sm:grid-cols-2">
       <TextField
         label="Hotel name"
         name="name"
@@ -82,19 +50,18 @@ export const HotelForm = ({
         maxLength={120}
         required
       />
-      <SelectField
-        label="Time zone"
-        name="timezone"
-        defaultValue={hotel.timezone}
-        options={values("timeZone", hotel.timezone)}
-      />
-      <SelectField
-        label="Currency"
-        name="currency"
-        defaultValue={hotel.currency}
-        options={values("currency", hotel.currency)}
-      />
-      <Button type="submit" variant="primary" disabled={busy}>
+      <SelectField label="Time zone" name="timezone" defaultValue={hotel.timezone}>
+        {options("timeZone", hotel.timezone)}
+      </SelectField>
+      <SelectField label="Currency" name="currency" defaultValue={hotel.currency}>
+        {options("currency", hotel.currency)}
+      </SelectField>
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={busy}
+        className="mt-3 justify-self-end sm:col-span-2"
+      >
         {submit}
       </Button>
     </form>

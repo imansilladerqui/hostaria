@@ -76,6 +76,7 @@ describe("removing an administrator", () => {
 
 describe("passwords", () => {
   it("changes with the current one, and signs other browsers out", async () => {
+    const sent = caught();
     const here = await signedIn();
     const elsewhere = await signedIn();
     const change = (body: object) => post(here, "/api/password", body);
@@ -87,6 +88,11 @@ describe("passwords", () => {
     expect((await elsewhere.request("/api/me")).status).toBe(401);
     expect((await here.request("/api/me")).status).toBe(200);
     await signedIn(ADMIN.email, NEW_PASSWORD);
+    // One notice, for the change that happened and none for the refused ones.
+    expect(sent.map((mail) => [mail.to, mail.subject])).toEqual([
+      [ADMIN.email, "Your hostar.ia password was changed"],
+    ]);
+    vi.restoreAllMocks();
   });
 
   it("is recovered by a link that works once", async () => {
@@ -101,6 +107,8 @@ describe("passwords", () => {
       post(new Browser(), "/api/password/reset", { token: linkIn(sent[0]), password });
     expect((await reset(NEW_PASSWORD)).status).toBe(204);
     expect((await reset("another-long-password-91")).status).toBe(410);
+    await vi.waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]?.subject).toBe("Your hostar.ia password was changed");
     expect((await old.request("/api/me")).status).toBe(401);
     await signedIn(ADMIN.email, NEW_PASSWORD);
     vi.restoreAllMocks();

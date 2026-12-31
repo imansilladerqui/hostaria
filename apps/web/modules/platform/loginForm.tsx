@@ -8,6 +8,23 @@ import { api } from "@/lib/api";
 import { problem } from "@/lib/notice";
 import { SecondStep } from "./secondStep";
 
+const KeyIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="7.5" cy="15.5" r="4.5" />
+    <path d="M10.7 12.3 21 2M16 7l3 3" />
+  </svg>
+);
+
 export const LoginForm = ({ onDone }: { onDone: () => void }) => {
   const [busy, setBusy] = useState(false);
   const [needsPasskey, setNeedsPasskey] = useState(false);
@@ -51,7 +68,8 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Button variant="primary" disabled={busy} onClick={signInWithPasskey}>
+      <Button variant="primary" className="self-center" disabled={busy} onClick={signInWithPasskey}>
+        <KeyIcon />
         Sign in with a passkey
       </Button>
       <p className="flex items-center gap-3 text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
@@ -60,12 +78,14 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <TextField label="Email" name="email" type="email" autoComplete="username" required />
         <PasswordField label="Password" name="password" autoComplete="current-password" required />
-        <Button type="submit" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
-        </Button>
-        <Link href="/forgot" className="text-center text-muted underline">
-          Forgot your password?
-        </Link>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/forgot" className="text-muted underline">
+            Forgot your password?
+          </Link>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </Button>
+        </div>
       </form>
     </div>
   );

@@ -292,9 +292,9 @@ describe("administrators with a passkey", () => {
   it("confirms with it, and reports mail kept locally", async () => {
     const sent = fakeApi(routes);
     render(<AdminsPage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
-    click("Cancel");
-    click("Remove");
+    fireEvent.click(await screen.findByRole("button", { name: "Remove John" }));
+    click("Go back");
+    click("Remove John");
     click("Remove administrator");
     await waitFor(() =>
       expect(sent).toContainEqual({
@@ -306,20 +306,26 @@ describe("administrators with a passkey", () => {
       waitFor(() =>
         expect(screen.getByRole<HTMLButtonElement>("button", { name }).disabled).toBe(false),
       );
-    await ready("Resend");
-    click("Resend");
+    await ready("Resend the invitation to Ann");
+    click("Resend the invitation to Ann");
+    click("Resend invitation");
     expect(await screen.findByText("Mail is down")).toBeDefined();
-    await ready("Cancel invitation");
+    await ready("Cancel the invitation of Ann");
+    click("Cancel the invitation of Ann");
+    click("Go back");
+    click("Cancel the invitation of Ann");
     click("Cancel invitation");
     await waitFor(() => expect(calls(sent)).toContain("DELETE /api/admins/3/invitation"));
-    await ready("Create invitation link");
+    await ready("Add administrator");
+    click("Add administrator");
     fill("Name", "New");
     fill("Email", "new@example.com");
     click("Create invitation link");
     await screen.findByText("Invitation link");
     click("Done");
     expect(screen.queryByText("Invitation link")).toBeNull();
-    await ready("Create invitation link");
+    await ready("Add administrator");
+    click("Add administrator");
     fill("Name", "New");
     fill("Email", "new@example.com");
     click("Create invitation link");

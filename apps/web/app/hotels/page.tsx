@@ -1,10 +1,19 @@
 "use client";
 
-import { Badge, Loading, Panel, Row } from "@hostaria/design-system";
+import {
+  Badge,
+  Button,
+  type Column,
+  IconButton,
+  Loading,
+  Modal,
+  Panel,
+  Table,
+} from "@hostaria/design-system";
 import Link from "next/link";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
-import { problem, success } from "@/lib/notice";
+import { success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { HotelForm } from "@/modules/hotels/hotelForm";
@@ -12,51 +21,92 @@ import { ROLES, type Role } from "@/modules/hotels/team";
 
 type Listed = { id: string; name: string; city: string; role: Role | null };
 
+const COLUMNS: Column<Listed>[] = [
+  {
+    key: "hotel",
+    header: "Hotel",
+    value: (hotel) => hotel.name,
+    render: (hotel) => (
+      <Link href={`/hotels/${hotel.id}`} className="font-semibold underline">
+        {hotel.name}
+      </Link>
+    ),
+    sortable: true,
+    filter: "text",
+  },
+  { key: "city", header: "City", value: (hotel) => hotel.city, sortable: true, filter: "text" },
+  {
+    key: "role",
+    header: "Your role",
+    value: (hotel) => (hotel.role ? ROLES[hotel.role] : ""),
+    render: (hotel) => (hotel.role ? <Badge>{ROLES[hotel.role]}</Badge> : null),
+  },
+  {
+    key: "actions",
+    header: "Actions",
+    value: () => "",
+    render: (hotel) => (
+      <IconButton as={Link} href={`/hotels/${hotel.id}`} icon="open" label={`Open ${hotel.name}`} />
+    ),
+  },
+];
+
 const HotelsPage = () => {
   const me = useData<User>("me");
   const hotels = useData<Listed[]>("hotels");
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string>();
 
   if (!me.data || !hotels.data) return <Loading error={me.error ?? hotels.error} />;
 
-  const create = async (hotel: object, form: HTMLFormElement) => {
+  const create = async (hotel: object) => {
     setBusy(true);
+    setError(undefined);
     try {
       await api("hotels", "POST", hotel);
-      form.reset();
+      setAdding(false);
       success("Hotel created");
+      await hotels.reload();
     } catch (cause) {
-      problem(cause);
+      setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
     }
-    await hotels.reload();
     setBusy(false);
   };
 
   return (
     <Shell user={me.data} title="Hotels">
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Panel title={me.data.isAdmin ? "All hotels" : "Your hotels"}>
-          {hotels.data.length === 0 ? <p className="text-muted">There are no hotels yet.</p> : null}
-          <div>
-            {hotels.data.map((hotel) => (
-              <Row key={hotel.id}>
-                <span className="min-w-0 wrap-anywhere">
-                  <Link href={`/hotels/${hotel.id}`} className="font-semibold underline">
-                    {hotel.name}
-                  </Link>
-                  <span className="block text-muted">{hotel.city}</span>
-                </span>
-                {hotel.role ? <Badge>{ROLES[hotel.role]}</Badge> : null}
-              </Row>
-            ))}
-          </div>
-        </Panel>
-        {me.data.isAdmin ? (
-          <Panel title="Add a hotel">
-            <HotelForm submit="Create hotel" busy={busy} onSubmit={create} />
-          </Panel>
-        ) : null}
-      </div>
+      <Panel
+        title={me.data.isAdmin ? "All hotels" : "Your hotels"}
+        action={
+          me.data.isAdmin ? (
+            <Button variant="primary" onClick={() => setAdding(true)}>
+              Add hotel
+            </Button>
+          ) : null
+        }
+      >
+        <Table
+          caption="Hotels"
+          columns={COLUMNS}
+          rows={hotels.data}
+          rowKey={(hotel) => hotel.id}
+          pageSize={20}
+          empty="There are no hotels yet."
+        />
+      </Panel>
+      {adding ? (
+        <Modal
+          title="Add a hotel"
+          error={error}
+          onClose={() => {
+            setAdding(false);
+            setError(undefined);
+          }}
+        >
+          <HotelForm submit="Create hotel" busy={busy} onSubmit={create} />
+        </Modal>
+      ) : null}
     </Shell>
   );
 };
