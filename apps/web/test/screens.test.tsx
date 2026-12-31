@@ -107,7 +107,7 @@ describe("administrators", () => {
     });
     render(<AdminsPage />);
     // Only one button: nobody removes themselves.
-    fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove John" }));
     fill("Confirm with your password", "my-password");
     click("Remove administrator");
     await waitFor(() =>
@@ -128,7 +128,8 @@ describe("administrators", () => {
       "POST /api/admins/2/invitation/resend": {},
     });
     render(<AdminsPage />);
-    await screen.findByRole("button", { name: "Cancel invitation" });
+    await screen.findByRole("button", { name: "Cancel the invitation of John" });
+    click("Add administrator");
     fill("Name", "John");
     fill("Email", "john@example.com");
     fill("Your password", "my-password");
@@ -136,11 +137,12 @@ describe("administrators", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Send by email" }));
     await waitFor(() => expect(screen.queryByText("Invitation link")).toBeNull());
     await waitFor(() =>
-      expect(screen.getByRole<HTMLButtonElement>("button", { name: "Resend" }).disabled).toBe(
-        false,
-      ),
+      expect(
+        screen.getByRole<HTMLButtonElement>("button", { name: "Resend the invitation to John" })
+          .disabled,
+      ).toBe(false),
     );
-    click("Resend");
+    click("Resend the invitation to John");
     await waitFor(() =>
       expect(sent.map((request) => request.call)).toContain("POST /api/admins/2/invitation/resend"),
     );

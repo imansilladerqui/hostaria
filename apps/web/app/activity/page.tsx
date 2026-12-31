@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Loading, Panel } from "@hostaria/design-system";
+import { Badge, Button, type Column, Loading, Panel, Table } from "@hostaria/design-system";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
 import { problem } from "@/lib/notice";
@@ -10,6 +10,44 @@ import { describeEntry, type Entry } from "@/modules/activity/describe";
 
 const PAGE = 50;
 const CHANNELS = { ui: "Screen", ai: "AI", cli: "Terminal" };
+
+const COLUMNS: Column<Entry>[] = [
+  {
+    key: "when",
+    header: "When",
+    value: (entry) => new Date(entry.createdAt),
+    render: (entry) => (
+      <span className="whitespace-nowrap text-muted">
+        {new Date(entry.createdAt).toLocaleString("en-GB")}
+      </span>
+    ),
+    sortable: true,
+    filter: "range",
+  },
+  {
+    key: "who",
+    header: "Who",
+    value: (entry) => entry.actorName,
+    render: (entry) => <b>{entry.actorName}</b>,
+    sortable: true,
+    filter: "text",
+  },
+  { key: "what", header: "What", value: (entry) => entry.action, render: describeEntry },
+  {
+    key: "channel",
+    header: "Channel",
+    value: (entry) => CHANNELS[entry.channel],
+    render: (entry) => (
+      <>
+        <Badge tone={entry.channel === "ai" ? "action" : "neutral"}>
+          {CHANNELS[entry.channel]}
+        </Badge>
+        {entry.clientName ? <span className="block text-muted">{entry.clientName}</span> : null}
+      </>
+    ),
+    filter: "select",
+  },
+];
 
 /** Administrators read everyone's actions; anyone else, their own. */
 const Log = ({ user }: { user: User }) => {
@@ -37,44 +75,15 @@ const Log = ({ user }: { user: User }) => {
   return (
     <Shell user={user} title="Activity log">
       <Panel title={user.isAdmin ? "Everything everyone has done" : "What you have done"}>
-        {entries.length === 0 ? <p className="text-muted">Nothing has happened yet.</p> : null}
-        {entries.length > 0 ? (
-          <div>
-            <table className="w-full border-collapse text-left">
-              <thead className="max-md:sr-only">
-                <tr className="border-b border-line text-muted">
-                  <th className="py-2 pr-4 font-medium">When</th>
-                  <th className="py-2 pr-4 font-medium">Who</th>
-                  <th className="py-2 pr-4 font-medium">What</th>
-                  <th className="py-2 font-medium">From</th>
-                </tr>
-              </thead>
-              <tbody>
-                {entries.map((entry) => (
-                  <tr
-                    key={entry.id}
-                    className="border-b border-line align-top last:border-b-0 max-md:flex max-md:flex-col max-md:gap-1 max-md:py-3"
-                  >
-                    <td className="md:py-3 md:pr-4 whitespace-nowrap text-muted">
-                      {new Date(entry.createdAt).toLocaleString("en-GB")}
-                    </td>
-                    <td className="md:py-3 md:pr-4 font-semibold wrap-anywhere">
-                      {entry.actorName}
-                    </td>
-                    <td className="md:py-3 md:pr-4 wrap-anywhere">{describeEntry(entry)}</td>
-                    <td className="md:py-3">
-                      <Badge tone={entry.channel === "ai" ? "action" : "neutral"}>
-                        {CHANNELS[entry.channel]}
-                      </Badge>
-                      {entry.clientName ? (
-                        <span className="block text-muted">{entry.clientName}</span>
-                      ) : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <Table
+          caption="Activity"
+          columns={COLUMNS}
+          rows={entries}
+          rowKey={(entry) => entry.id}
+          empty="Nothing has happened yet."
+        />
+        {more ? (
+          <p className="text-muted">Sorting and filters cover the entries loaded so far.</p>
         ) : null}
         {more ? (
           <span>

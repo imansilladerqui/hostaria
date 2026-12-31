@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, CopyField, Loading, Panel, toast } from "@hostaria/design-system";
+import { Button, CopyField, Loading, Modal, Panel, toast } from "@hostaria/design-system";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
@@ -21,6 +21,8 @@ const HotelPage = () => {
   const hotel = useData<Hotel>(path);
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<Invited>();
+  const [inviting, setInviting] = useState(false);
+  const [inviteError, setInviteError] = useState<string>();
 
   if (!me.data || !hotel.data) return <Loading error={me.error ?? hotel.error} />;
   const { canManage, team } = hotel.data;
@@ -43,6 +45,21 @@ const HotelPage = () => {
     });
   };
 
+  const invite = async (person: object) => {
+    setBusy(true);
+    setInviteError(undefined);
+    try {
+      const invited = await api<Invited>(`${path}/staff`, "POST", person);
+      setInviting(false);
+      setLink(invited);
+      told(invited);
+    } catch (cause) {
+      setInviteError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+    }
+    await hotel.reload();
+    setBusy(false);
+  };
+
   return (
     <Shell user={me.data} title={hotel.data.name}>
       {link?.url ? (
@@ -60,37 +77,29 @@ const HotelPage = () => {
           </span>
         </Panel>
       ) : null}
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="grid gap-5">
-          <Team
-            people={team}
-            you={me.data.id}
-            canManage={canManage}
-            busy={busy}
-            onResend={(person) =>
-              run(async () => told(await api(`${path}/staff/${person.id}/resend`, "POST")))
-            }
-            onRemove={(person) =>
-              run(async () => {
-                await api(`${path}/staff/${person.id}`, "DELETE");
-                success(`${person.name} is no longer on the team`);
-              })
-            }
-          />
-          {canManage ? (
-            <InviteForm
-              busy={busy}
-              onInvite={(person, form) =>
-                run(async () => {
-                  const invited = await api<Invited>(`${path}/staff`, "POST", person);
-                  form.reset();
-                  setLink(invited);
-                  told(invited);
-                })
-              }
-            />
-          ) : null}
-        </div>
+      <div className="grid items-start gap-5">
+        <Team
+          action={
+            canManage ? (
+              <Button variant="primary" onClick={() => setInviting(true)}>
+                Invite someone
+              </Button>
+            ) : null
+          }
+          people={team}
+          you={me.data.id}
+          canManage={canManage}
+          busy={busy}
+          onResend={(person) =>
+            run(async () => told(await api(`${path}/staff/${person.id}/resend`, "POST")))
+          }
+          onRemove={(person) =>
+            run(async () => {
+              await api(`${path}/staff/${person.id}`, "DELETE");
+              success(`${person.name} is no longer on the team`);
+            })
+          }
+        />
         <Panel title="Details">
           {canManage ? (
             <HotelForm
@@ -117,6 +126,19 @@ const HotelPage = () => {
           )}
         </Panel>
       </div>
+      {inviting ? (
+        <Modal
+          title="Invite someone"
+          description="They get an email with what they need to get in."
+          error={inviteError}
+          onClose={() => {
+            setInviting(false);
+            setInviteError(undefined);
+          }}
+        >
+          <InviteForm busy={busy} onInvite={invite} />
+        </Modal>
+      ) : null}
     </Shell>
   );
 };

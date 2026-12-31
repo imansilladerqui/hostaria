@@ -52,7 +52,7 @@ changes arrive only after packing a new version.
 - An administrator invites another from "Administrators", with a one-time link (24 hours) that can
   be copied or sent by email, and sent again while pending. They choose their own password.
 - An administrator can remove another one, never themselves.
-- Anyone can change their password in "My account" (it signs out their other browsers) or ask for a
+- Anyone can change their password in "My account", opened from your name at the foot of the menu (it signs out their other browsers) or ask for a
   link from the sign-in screen.
 - "Activity log" shows an administrator what everyone did, and anyone else their own actions.
 
