@@ -9,8 +9,7 @@ export const passwordResetMail = (input: { to: string; name: string; link: strin
     preheader: "The link works for one hour.",
     title: "Choose a new password",
     paragraphs: [`Hi ${input.name},`, "Someone asked to reset the password of your account."],
-    link: input.link,
-    button: "Choose a new password",
+    action: { link: input.link, button: "Choose a new password" },
     footnote:
       "This link works once, for one hour. If it was not you, ignore this message: nothing changes.",
   }),

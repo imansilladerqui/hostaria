@@ -49,24 +49,24 @@ const COLUMNS: Column<Entry>[] = [
   },
 ];
 
-/** Administrators read everyone's actions; anyone else, their own. */
+/** Administrators read everything; a manager, their hotels too; anyone else, their own. */
 const Log = ({ user }: { user: User }) => {
-  const first = useData<Entry[]>(user.isAdmin ? "activity/all" : "activity");
+  const source = user.isAdmin ? "activity/all" : "activity";
+  const first = useData<Entry[]>(source);
   const [older, setOlder] = useState<Entry[]>([]);
   const [ended, setEnded] = useState(false);
   const [loading, setLoading] = useState(false);
 
   if (!first.data) return <Loading error={first.error} />;
   const entries = [...first.data, ...older];
-  // Only the full log comes in pages.
-  const more = user.isAdmin && !ended && first.data.length === PAGE;
+  const more = !ended && first.data.length === PAGE;
 
   const loadOlder = async () => {
     const last = entries.at(-1);
     if (!last) return;
     setLoading(true);
     try {
-      const next = await api<Entry[]>(`activity/all?before=${encodeURIComponent(last.createdAt)}`);
+      const next = await api<Entry[]>(`${source}?before=${encodeURIComponent(last.createdAt)}`);
       setOlder((current) => [...current, ...next]);
       setEnded(next.length < PAGE);
     } catch (cause) {
@@ -76,8 +76,8 @@ const Log = ({ user }: { user: User }) => {
   };
 
   return (
-    <Shell user={user} title="Activity">
-      <Panel title={user.isAdmin ? "Everything everyone has done" : "What you have done"}>
+    <Shell user={user} title="Activity" wide>
+      <Panel>
         <Table
           caption="Activity"
           columns={COLUMNS}

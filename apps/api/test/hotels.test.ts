@@ -106,14 +106,32 @@ describe("the wall between hotels", () => {
     expect(gone.status).toBe(404);
   });
 
-  it("lets reception look but not change", async () => {
+  it("keeps the settings and the team from reception", async () => {
     const { clerk, manager, hotel } = await staffed();
-    expect(await show(clerk, hotel)).toMatchObject({ canManage: false, role: "reception" });
+    expect((await clerk.request(`/api/hotels/${hotel}`)).status).toBe(403);
     expect((await invite(clerk, hotel, { ...CLERK, email: "x@example.com" })).status).toBe(403);
     const patch = { method: "PATCH", body: { ...HOTEL, name: "Hotel Mar Azul" } };
     expect((await clerk.request(`/api/hotels/${hotel}`, patch)).status).toBe(403);
     expect((await manager.request(`/api/hotels/${hotel}`, patch)).status).toBe(204);
-    expect((await show(clerk, hotel)).name).toBe("Hotel Mar Azul");
+    expect((await show(manager, hotel)).name).toBe("Hotel Mar Azul");
+  });
+
+  it("shows a manager everything done in their hotel, and reception only their own", async () => {
+    const { clerk, manager, hotel } = await staffed();
+    const guest = { name: "Ana Gil", email: "ana@example.com" };
+    const added = await clerk.request(`/api/hotels/${hotel}/guests`, {
+      method: "POST",
+      body: guest,
+    });
+    expect(added.status).toBe(201);
+    type Entry = { action: string; actorName: string };
+    const log = async (browser: Browser) => json<Entry[]>(await browser.request("/api/activity"));
+    expect((await log(manager)).map((entry) => entry.action)).toEqual(
+      expect.arrayContaining(["guest.created", "staff.invited", "hotel.created"]),
+    );
+    const own = await log(clerk);
+    expect(own.map((entry) => entry.action)).toContain("guest.created");
+    expect(own.every((entry) => entry.actorName === CLERK.name)).toBe(true);
   });
 });
 

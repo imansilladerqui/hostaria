@@ -18,6 +18,13 @@ const describe = ({ kind, payload }: Proposal, currentName: string) => {
         : `${payload.category}: no price`,
     };
   }
+  if (kind === "add_records") {
+    return {
+      title: `Add records to ${payload.hotel}`,
+      from: "Not in the hotel yet",
+      to: payload.summary ?? "",
+    };
+  }
   return kind === "invite_staff"
     ? {
         title: `Invite someone to ${payload.hotel}`,

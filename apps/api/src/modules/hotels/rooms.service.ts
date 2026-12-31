@@ -8,16 +8,9 @@ import { fail, HotelsService } from "./hotels.service.js";
 import { type CategoryInput, type NewCategoryInput, priceSchema, type RoomInput } from "./room.js";
 import { categories, hotels, rooms } from "./schema.js";
 import { HotelsDb } from "./scope.js";
+import { brokenRule, FOREIGN_KEY, logAction, notFound, UNIQUE } from "./shared.js";
 
 export const SET_PRICE = "set_category_price";
-
-const notFound = () => fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
-
-/** Postgres says which rule was broken; the driver's error sits under Drizzle's. */
-const brokenRule = (error: unknown) =>
-  (error as { cause?: { code?: string } } | undefined)?.cause?.code;
-const UNIQUE = "23505";
-const FOREIGN_KEY = "23503";
 
 /** The categories of a hotel, its rooms and what a night costs in each. */
 @Injectable()
@@ -39,13 +32,13 @@ export class RoomsService implements OnModuleInit {
     });
   }
 
-  /** Everyone at the hotel may look; `canManage` says who may change it. */
+  /** The hotel's settings: its managers'. Reception works from the desk. */
   async inventory(actor: Actor, hotelId: string) {
-    const { hotel, canManage } = await this.hotels.access(actor, hotelId);
+    const hotel = await this.hotels.assertCanManage(actor, hotelId);
     return this.db.run({ hotelId }, async (tx) => ({
       name: hotel.name,
       currency: hotel.currency,
-      canManage,
+      canManage: true,
       categories: await tx
         .select({
           id: categories.id,
@@ -61,6 +54,7 @@ export class RoomsService implements OnModuleInit {
           number: rooms.number,
           categoryId: rooms.categoryId,
           price: rooms.price,
+          floor: rooms.floor,
         })
         .from(rooms)
         .where(eq(rooms.hotelId, hotelId))
@@ -169,7 +163,11 @@ export class RoomsService implements OnModuleInit {
       return await this.db.transaction(async (tx) => {
         const done = await this.db.run({ hotelId }, write, tx);
         if (!done) throw notFound();
-        await this.log(tx, actor, action, { hotel: hotel.name, item: item ?? done.name ?? "" });
+        await logAction(this.activity, tx, actor, action, {
+          hotelId,
+          hotel: hotel.name,
+          item: item ?? done.name ?? "",
+        });
         return done.id ? { id: done.id } : undefined;
       });
     } catch (error) {
@@ -177,9 +175,13 @@ export class RoomsService implements OnModuleInit {
         throw fail(HttpStatus.CONFLICT, "taken", `${item} already exists in this hotel`);
       }
       if (brokenRule(error) === FOREIGN_KEY) {
-        throw action === "category.removed"
-          ? fail(HttpStatus.CONFLICT, "inUse", "Move or remove its rooms first")
-          : notFound();
+        if (action === "category.removed") {
+          throw fail(HttpStatus.CONFLICT, "inUse", "Move or remove its rooms first");
+        }
+        if (action === "room.removed") {
+          throw fail(HttpStatus.CONFLICT, "inUse", "A room with bookings stays on record");
+        }
+        throw notFound();
       }
       throw error;
     }
@@ -203,26 +205,11 @@ export class RoomsService implements OnModuleInit {
       executor,
     );
     if (!done) throw notFound();
-    await this.log(executor, actor, "price.changed", {
+    await logAction(this.activity, executor, actor, "price.changed", {
+      hotelId: hotel.id,
       hotel: hotel.name,
       item: done.name,
       price: price === null ? "none" : `${price} ${hotel.currency}`,
-    });
-  }
-
-  private async log(
-    executor: Executor,
-    actor: Actor,
-    action: string,
-    detail: Record<string, string>,
-  ) {
-    await this.activity.record(executor, {
-      userId: actor.user.id,
-      actorName: actor.user.name,
-      channel: actor.channel,
-      clientName: actor.clientName,
-      action,
-      detail,
     });
   }
 }

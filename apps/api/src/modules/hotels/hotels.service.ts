@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable, type OnModuleInit } from "@nestjs/common";
 import { and, asc, eq } from "drizzle-orm";
 import type { Actor } from "../../kernel/http/actor.js";
 import { ActivityService } from "../activity/index.js";
@@ -15,12 +15,25 @@ export const fail = (status: HttpStatus, code: string, message: string) =>
  * `access`: that is the wall between hotels.
  */
 @Injectable()
-export class HotelsService {
+export class HotelsService implements OnModuleInit {
   constructor(
     private readonly db: HotelsDb,
     private readonly people: PeopleService,
     private readonly activity: ActivityService,
   ) {}
+
+  onModuleInit() {
+    // A manager's log shows what was done in their hotels, not only by them.
+    this.activity.onManagedHotels(async (userId) => {
+      const managed = await this.db.run({ userId }, (tx) =>
+        tx
+          .select({ hotelId: members.hotelId })
+          .from(members)
+          .where(and(eq(members.userId, userId), eq(members.role, "manager"))),
+      );
+      return managed.map((row) => row.hotelId);
+    });
+  }
 
   /** Administrators reach every hotel from the screen; from a terminal, only their own. */
   private async platformWide(actor: Actor) {
@@ -88,7 +101,7 @@ export class HotelsService {
         channel: actor.channel,
         clientName: actor.clientName,
         action: "hotel.created",
-        detail: { hotel: input.name },
+        detail: { hotelId: (hotel as { id: string }).id, hotel: input.name },
       });
       return hotel;
     });
@@ -108,7 +121,7 @@ export class HotelsService {
         channel: actor.channel,
         clientName: actor.clientName,
         action: "hotel.updated",
-        detail: { hotel: input.name },
+        detail: { hotelId, hotel: input.name },
       });
     });
   }

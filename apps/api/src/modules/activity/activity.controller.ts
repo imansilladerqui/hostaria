@@ -1,7 +1,11 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from "@nestjs/common";
+import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from "@nestjs/common";
+import { z } from "zod";
 import { CurrentActor } from "../../kernel/http/access.js";
 import type { Actor } from "../../kernel/http/actor.js";
+import { ZodPipe } from "../../kernel/http/zodPipe.js";
 import { ActivityService } from "./activity.service.js";
+
+const pageSchema = z.object({ before: z.iso.datetime().optional() });
 
 // Proposals are only seen and decided on screen: no token reaches these routes.
 @Controller("api")
@@ -26,7 +30,10 @@ export class ActivityController {
   }
 
   @Get("activity")
-  recent(@CurrentActor() actor: Actor) {
-    return this.activity.recent(actor.user.id);
+  recent(
+    @CurrentActor() actor: Actor,
+    @Query(new ZodPipe(pageSchema)) { before }: z.infer<typeof pageSchema>,
+  ) {
+    return this.activity.recent(actor.user.id, before ? new Date(before) : undefined);
   }
 }

@@ -15,7 +15,7 @@ In development, not yet deployed. The first version of this repository is kept u
 | Accounts, passkeys, administrators, activity log, email | Done    |
 | Hotels and staff                                        | Done    |
 | Rooms and default prices                                | Done    |
-| Bookings                                                | Next    |
+| Bookings                                                | Done    |
 | Invoices and front-desk check-in                        | Pending |
 
 **Design requirement:** most hotels will arrive by importing from their current PMS; typing things in
@@ -65,7 +65,35 @@ changes arrive only after packing a new version.
 A platform administrator creates each hotel in "Hotels" and invites its manager. Managers edit the
 details and invite their team (_Manager_ or _Reception_). Each person sees only their own hotels.
 
-A hotel has its own tabs: **Overview**, **Team**, **Rooms**, **Categories** and **Prices**.
+A hotel has its own tabs: **Overview**, **Bookings**, **Guests**, **Team**, **Rooms**, **Categories**
+and **Prices**.
+
+**Bookings** put a guest in a room from check-in to check-out, at a price per night agreed then. The
+database refuses two stays in one room on the same night. A cancelled booking frees the room and
+stays on record. Everyone at the hotel works with guests and bookings.
+The price starts as the room's own or its category's. By hand, a check-in cannot be before today at
+the hotel; imported bookings keep their dates.
+A booking made by hand emails the guest a confirmation, if there is an email; imports send nothing.
+
+The daily work, **Planning**, **Bookings** and **Guests**, is in the main menu and uses the whole
+screen; a hotel under **Hotels** holds its settings: details, team, rooms, categories and prices.
+
+**Home** sums up the day: for a hotel's team, who arrives, who leaves and the free rooms; for an
+administrator, the money collected and the new guests and bookings day by day, the platform's totals
+and every hotel.
+
+**Planning** shows a hotel as a building: two weeks of occupancy, every room by floor on the day
+picked, and from a room, book it, check in, open the account or move the stay to another free room.
+
+At the desk, **check-in** completes the guest's details (all of them are required) and starts the
+stay. Each booking has an **account**: its nights, extra charges and the payments received. Payments
+are only recorded: nothing is charged to anyone, and a card payment needs the terminal's ticket number. From check-in on, the booking can no longer be edited, but it can be cancelled at any time before
+check-out, and a guest leaving early ends the stay today. Both free the room; money paid over is
+recorded as a refund. **Check-out** needs the account settled, and closes it.
+
+An assistant can add categories, rooms, guests and bookings together with `add_records`, the way
+another system's files have them: records name each other, what exists is skipped, and nothing is
+written until you confirm it.
 
 Each hotel has its room **categories**, a default price per night for each, and its **rooms**. A new
 category can create its rooms at once, numbered after the highest. A room
@@ -202,3 +230,23 @@ Passkeys belong to the domain: changing it means adding them again.
 - Make the second factor compulsory for administrators (today each user chooses it).
 - Move the token signing key out of the database into a secrets manager.
 - Copy the database backups off the server.
+
+## Roles
+
+Enforced on the server; the menu only follows. Administrators see the hotel's screens once inside a
+hotel, as support.
+
+| What                                                     | Administrator | Manager | Reception |
+| -------------------------------------------------------- | ------------- | ------- | --------- |
+| Home                                                     | Platform      | Hotel   | Hotel     |
+| Planning, bookings, guests, check-in and out, charges    | Support       | Yes     | Yes       |
+| Cancel before check-in, no-show, extend, change room     | Support       | Yes     | Yes       |
+| Take back a check-in, check-out, cancellation or no-show | Yes           | Yes     | No        |
+| Money given back, lines taken off an account             | Support       | Yes     | No        |
+| Hotel settings: details, rooms, categories, prices, team | Yes           | Yes     | No        |
+| Activity                                                 | Everything    | Hotel   | Own       |
+| Add hotels and administrators                            | Yes           | No      | No        |
+
+A booking goes from confirmed to checked in and checked out. Before check-in it can instead be
+cancelled, or marked as a no-show from its arrival day; neither owes nights, only what is charged.
+With the guest in the house it can be extended or ended early, not cancelled.

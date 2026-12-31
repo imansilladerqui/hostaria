@@ -68,7 +68,7 @@ describe("hotels", () => {
     fill("Hotel name", "Hotel Sol");
     fill("City", "Cadiz");
     click("Create hotel");
-    expect((await screen.findByRole("alert")).textContent).toBe("Check the data");
+    expect(await screen.findByText("Check the data")).toBeDefined();
     fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

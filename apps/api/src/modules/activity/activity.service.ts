@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
-import { and, desc, eq, gt, lt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import type { Database, Executor } from "../../kernel/db/client.js";
 import { DB } from "../../kernel/db/tokens.js";
 import type { Actor } from "../../kernel/http/actor.js";
@@ -21,6 +21,7 @@ type AfterCommit = void | (() => Promise<void>);
 @Injectable()
 export class ActivityService {
   private readonly handlers = new Map<string, ConfirmHandler>();
+  private hotelsOf: (userId: string) => Promise<string[]> = async () => [];
 
   constructor(@Inject(DB) private readonly db: Database) {}
 
@@ -28,13 +29,24 @@ export class ActivityService {
     await executor.insert(entries).values(entry);
   }
 
-  recent(userId: string) {
+  /** Registers whose hotels a person answers for: their log shows everything done in them. */
+  onManagedHotels(hotelsOf: (userId: string) => Promise<string[]>) {
+    this.hotelsOf = hotelsOf;
+  }
+
+  /** A person's own actions and their hotels', a page at a time. */
+  async recent(userId: string, before?: Date) {
+    const managed = await this.hotelsOf(userId);
+    const mine = eq(entries.userId, userId);
+    const theirs = managed.length
+      ? or(mine, inArray(sql`${entries.detail} ->> 'hotelId'`, managed))
+      : mine;
     return this.db
       .select()
       .from(entries)
-      .where(eq(entries.userId, userId))
+      .where(and(theirs, before ? lt(entries.createdAt, before) : undefined))
       .orderBy(desc(entries.createdAt))
-      .limit(20);
+      .limit(50);
   }
 
   /** Everyone's actions, a page at a time. Who may read it is decided by the caller. */
@@ -71,6 +83,11 @@ export class ActivityService {
     kind: string;
     payload: Record<string, string>;
   }) {
+    // Requests nobody answered may carry personal data: they do not stay.
+    await this.db.delete(proposals).where(
+      // Whoever's they were.
+      and(eq(proposals.status, "pending"), lt(proposals.expiresAt, new Date())),
+    );
     if ((await this.pending(input.userId)).length >= MAX_PENDING) return undefined;
     const [proposal] = await this.db
       .insert(proposals)
@@ -97,6 +114,9 @@ export class ActivityService {
           HttpStatus.CONFLICT,
         );
       }
+      // Once decided, only the summary is kept.
+      const { records: _, ...kept } = proposal.payload;
+      await tx.update(proposals).set({ payload: kept }).where(eq(proposals.id, id));
       if (status === "rejected") return;
       const handler = this.handlers.get(proposal.kind);
       if (!handler) throw new Error(`No module handles the proposal kind ${proposal.kind}`);

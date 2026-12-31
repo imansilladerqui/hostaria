@@ -7,12 +7,18 @@ import { api, type User } from "@/lib/api";
 import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
+import { HotelCrumbs } from "./hotelCrumbs";
 import { HotelTabs } from "./hotelTabs";
-import type { Inventory } from "./inventory";
 
-export type Change = { path: string; method: string; body?: unknown; done: string };
-export type Screen = {
-  inventory: Inventory;
+export type Change = {
+  path: string;
+  method: string;
+  body?: unknown;
+  /** What to say once done, which may depend on what the server answered. */
+  done: string | ((answer: unknown) => string);
+};
+export type Screen<T> = {
+  data: T;
   busy: boolean;
   /** A change asked for from a table: what went wrong shows as a notice. */
   run: (change: Change) => Promise<void>;
@@ -20,19 +26,29 @@ export type Screen = {
   ask: (form: { title: string; fields: (send: (change: Change) => void) => ReactNode }) => void;
 };
 
-type Form = Parameters<Screen["ask"]>[0];
+type Form = Parameters<Screen<unknown>["ask"]>[0];
 
-/** What the three screens of a hotel's rooms share: the data, the frame and how to change it. */
-export const InventoryScreen = ({ children }: { children: (screen: Screen) => ReactNode }) => {
-  const { id } = useParams<{ id: string }>();
+/** What the hotel's screens share: the data, the frame and how to change it. */
+export const HotelScreen = <T extends { name: string }>({
+  source,
+  outside,
+  children,
+}: {
+  source: "inventory" | "desk" | `bookings/${string}/account`;
+  /** A screen of the main menu: the hotel is chosen there instead of being part of the address. */
+  outside?: { hotelId: string; title: string; top: (data: T) => ReactNode };
+  children: (screen: Screen<T>) => ReactNode;
+}) => {
+  const params = useParams<{ id: string }>();
+  const id = outside?.hotelId ?? params.id;
   const path = `hotels/${encodeURIComponent(id)}`;
   const me = useData<User>("me");
-  const inventory = useData<Inventory>(`${path}/inventory`);
+  const loaded = useData<T>(`${path}/${source}`);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<Form>();
   const [error, setError] = useState<string>();
 
-  if (!me.data || !inventory.data) return <Loading error={me.error ?? inventory.error} />;
+  if (!me.data || !loaded.data) return <Loading error={me.error ?? loaded.error} />;
 
   const close = () => {
     setForm(undefined);
@@ -42,21 +58,26 @@ export const InventoryScreen = ({ children }: { children: (screen: Screen) => Re
   const apply = async (change: Change, failed: (cause: unknown) => void) => {
     setBusy(true);
     try {
-      await api(`${path}/${change.path}`, change.method, change.body);
-      success(change.done);
+      const answer = await api(`${path}/${change.path}`, change.method, change.body);
+      success(typeof change.done === "string" ? change.done : change.done(answer));
       close();
     } catch (cause) {
       failed(cause);
     }
-    await inventory.reload();
+    await loaded.reload();
     setBusy(false);
   };
 
   return (
-    <Shell user={me.data} title={inventory.data.name}>
-      <HotelTabs id={id} />
+    <Shell
+      user={me.data}
+      title={outside?.title ?? loaded.data.name}
+      breadcrumbs={outside ? undefined : <HotelCrumbs id={id} hotel={loaded.data.name} />}
+      wide
+    >
+      {outside ? outside.top(loaded.data) : <HotelTabs id={id} />}
       {children({
-        inventory: inventory.data,
+        data: loaded.data,
         busy,
         run: (change) => apply(change, problem),
         ask: setForm,

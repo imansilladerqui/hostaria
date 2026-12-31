@@ -17,8 +17,7 @@ export const adminInvitationMail = (input: {
       `Hi ${input.name},`,
       `${input.inviterName} invited you to administer hostar.ia. Choose your password to get started.`,
     ],
-    link: input.link,
-    button: "Choose my password",
+    action: { link: input.link, button: "Choose my password" },
     footnote:
       "This link is personal and works once, for 24 hours. If you did not expect it, ignore this message.",
   }),

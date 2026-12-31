@@ -11,10 +11,10 @@ import {
 } from "@hostaria/design-system";
 import { useState } from "react";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
-import type { Category } from "@/modules/hotels/inventory";
-import { InventoryScreen, type Screen } from "@/modules/hotels/inventoryScreen";
+import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
+import type { Category, Inventory } from "@/modules/hotels/inventory";
 
-const Categories = ({ inventory, busy, run, ask }: Screen) => {
+const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
   const [removing, setRemoving] = useState<Category>();
   const count = (category: Category) =>
     inventory.rooms.filter((room) => room.categoryId === category.id).length;
@@ -119,7 +119,7 @@ const Categories = ({ inventory, busy, run, ask }: Screen) => {
 };
 
 const CategoriesPage = () => (
-  <InventoryScreen>{(screen) => <Categories {...screen} />}</InventoryScreen>
+  <HotelScreen<Inventory> source="inventory">{(screen) => <Categories {...screen} />}</HotelScreen>
 );
 
 export default CategoriesPage;

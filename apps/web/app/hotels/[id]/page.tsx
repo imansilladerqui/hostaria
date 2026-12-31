@@ -7,6 +7,7 @@ import { api, type User } from "@/lib/api";
 import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
+import { HotelCrumbs } from "@/modules/hotels/hotelCrumbs";
 import { type HotelFields, HotelForm } from "@/modules/hotels/hotelForm";
 import { HotelTabs } from "@/modules/hotels/hotelTabs";
 
@@ -34,7 +35,12 @@ const HotelPage = () => {
   };
 
   return (
-    <Shell user={me.data} title={hotel.data.name}>
+    <Shell
+      user={me.data}
+      title={hotel.data.name}
+      wide
+      breadcrumbs={<HotelCrumbs id={id} hotel={hotel.data.name} />}
+    >
       <HotelTabs id={id} />
       <Panel title="Details">
         {canManage ? (

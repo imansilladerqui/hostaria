@@ -1,6 +1,8 @@
 import {
+  date,
   foreignKey,
   index,
+  integer,
   numeric,
   pgSchema,
   primaryKey,
@@ -65,17 +67,117 @@ export const rooms = schema.table(
     hotelId: hotelId(),
     categoryId: uuid().notNull(),
     number: text().notNull(),
+    /** Which floor it is on. Without one, screens read it from the number. */
+    floor: integer(),
     /** Only when this room costs something other than its category. */
     price: money(),
     createdAt: createdAt(),
   },
   (table) => [
     unique().on(table.hotelId, table.number),
+    unique().on(table.hotelId, table.id),
     index().on(table.categoryId),
     // Both columns: foreign keys ignore row level security, and a room must not point elsewhere.
     foreignKey({
       columns: [table.hotelId, table.categoryId],
       foreignColumns: [categories.hotelId, categories.id],
+    }),
+  ],
+);
+
+export const guests = schema.table(
+  "guests",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    hotelId: hotelId(),
+    name: text().notNull(),
+    email: text(),
+    phone: text(),
+    country: text(),
+    /** Passport or identity card. */
+    document: text(),
+    createdAt: createdAt(),
+  },
+  (table) => [unique().on(table.hotelId, table.id), index().on(table.hotelId, table.email)],
+);
+
+export const BOOKING_STATUSES = [
+  "confirmed",
+  "checked_in",
+  "checked_out",
+  "cancelled",
+  "no_show",
+] as const;
+
+export const bookings = schema.table(
+  "bookings",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    hotelId: hotelId(),
+    guestId: uuid().notNull(),
+    roomId: uuid().notNull(),
+    checkIn: date({ mode: "string" }).notNull(),
+    checkOut: date({ mode: "string" }).notNull(),
+    /** Per night, as agreed when booking: later price changes do not touch it. */
+    price: money(),
+    status: text({ enum: BOOKING_STATUSES }).notNull().default("confirmed"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    unique().on(table.hotelId, table.id),
+    index().on(table.hotelId, table.checkIn),
+    index().on(table.guestId),
+    foreignKey({
+      columns: [table.hotelId, table.guestId],
+      foreignColumns: [guests.hotelId, guests.id],
+    }),
+    foreignKey({
+      columns: [table.hotelId, table.roomId],
+      foreignColumns: [rooms.hotelId, rooms.id],
+    }),
+  ],
+);
+
+/** What a stay owes besides its nights: breakfast, parking, a minibar. */
+export const charges = schema.table(
+  "charges",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    hotelId: hotelId(),
+    bookingId: uuid().notNull(),
+    description: text().notNull(),
+    amount: money().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.bookingId),
+    foreignKey({
+      columns: [table.hotelId, table.bookingId],
+      foreignColumns: [bookings.hotelId, bookings.id],
+    }),
+  ],
+);
+
+export const PAYMENT_METHODS = ["cash", "card", "transfer"] as const;
+
+/** Money the hotel says it received. Nothing is charged to anyone from here. */
+export const payments = schema.table(
+  "payments",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    hotelId: hotelId(),
+    bookingId: uuid().notNull(),
+    method: text({ enum: PAYMENT_METHODS }).notNull(),
+    amount: money().notNull(),
+    /** The terminal's ticket or a receipt: how the desk backs what it says it received. */
+    reference: text(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index().on(table.bookingId),
+    foreignKey({
+      columns: [table.hotelId, table.bookingId],
+      foreignColumns: [bookings.hotelId, bookings.id],
     }),
   ],
 );

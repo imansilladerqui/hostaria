@@ -121,10 +121,10 @@ describe("categories, prices and rooms", () => {
     expect((await send(admin, "DELETE", `${other}/categories/${double}`)).status).toBe(404);
   });
 
-  it("lets reception look but not change", async () => {
+  it("keeps the hotel's settings from reception", async () => {
     const { admin, hotel, double } = await setUp();
     const clerk = await clerkOf(admin, hotel);
-    expect((await inventory(clerk, hotel)).canManage).toBe(false);
+    expect((await clerk.request(`/api/hotels/${hotel}/inventory`)).status).toBe(403);
     const price = await send(clerk, "PUT", `${hotel}/categories/${double}/price`, { price: 1 });
     expect(price.status).toBe(403);
     const add = await send(clerk, "POST", `${hotel}/categories`, { name: "Suite" });

@@ -7,7 +7,9 @@ import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
 import { fakeApi } from "./server";
 
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
   usePathname: () => "/hotels/h1/rooms",
   useParams: () => ({ id: "h1" }),
 }));
@@ -19,8 +21,8 @@ const INVENTORY = {
   canManage: true,
   categories: [{ id: "c1", name: "Double", price: 90 }],
   rooms: [
-    { id: "r1", number: "101", categoryId: "c1", price: null },
-    { id: "r2", number: "102", categoryId: "c1", price: 120 },
+    { id: "r1", number: "101", categoryId: "c1", price: null, floor: null },
+    { id: "r2", number: "102", categoryId: "c1", price: 120, floor: null },
   ],
 };
 const BASE = "/api/hotels/h1";
@@ -58,7 +60,7 @@ describe("when something is missing or refused", () => {
       ),
     });
     last("Add category");
-    expect(await screen.findByRole("alert")).toBeDefined();
+    expect(await screen.findByText("Double already exists in this hotel")).toBeDefined();
   });
 
   it("asks for a category before rooms, and shows a price not set", async () => {
@@ -75,6 +77,24 @@ describe("when something is missing or refused", () => {
   });
 });
 
+describe("with several hotels", () => {
+  it("changes hotel from its settings, staying on the same section", async () => {
+    fakeApi({
+      "GET /api/me": USER,
+      "GET /api/hotels": [
+        { id: "h1", name: "Hotel Mar" },
+        { id: "h2", name: "Hotel Sol" },
+      ],
+      [`GET ${BASE}/inventory`]: INVENTORY,
+    });
+    render(<CategoriesPage />);
+    fireEvent.change(await screen.findByRole("combobox", { name: "Hotel" }), {
+      target: { value: "h2" },
+    });
+    expect(push).toHaveBeenCalledWith("/hotels/h2/rooms");
+  });
+});
+
 describe("rooms", () => {
   it("shows each price, and adds, changes and removes rooms", async () => {
     const sent = await open(RoomsPage);
@@ -83,11 +103,21 @@ describe("rooms", () => {
     click("Add room");
     fill("Number", "103");
     last("Add room");
-    await called(sent, `POST ${BASE}/rooms`, { number: "103", categoryId: "c1", price: null });
+    await called(sent, `POST ${BASE}/rooms`, {
+      number: "103",
+      categoryId: "c1",
+      price: null,
+      floor: null,
+    });
     click("Edit room 102");
     fill(/Own price/, "130");
     click("Save room");
-    await called(sent, `PATCH ${BASE}/rooms/r2`, { number: "102", categoryId: "c1", price: 130 });
+    await called(sent, `PATCH ${BASE}/rooms/r2`, {
+      number: "102",
+      categoryId: "c1",
+      price: 130,
+      floor: null,
+    });
     click("Remove room 101");
     click("Remove room");
     await called(sent, `DELETE ${BASE}/rooms/r1`, undefined);
