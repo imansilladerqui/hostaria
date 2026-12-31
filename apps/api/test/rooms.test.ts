@@ -91,6 +91,12 @@ describe("categories, prices and rooms", () => {
     await send(admin, "POST", `${hotel}/categories`, { name: "Suite", rooms: 1 });
     const numbers = (await inventory(admin, hotel)).rooms.map((each) => each.number);
     expect(numbers).toEqual(["101", "102", "103", "A1"]);
+    await Promise.all(
+      ["East", "West"].map((name) =>
+        send(admin, "POST", `${hotel}/categories`, { name, rooms: 3 }),
+      ),
+    );
+    expect((await inventory(admin, hotel)).rooms).toHaveLength(10);
     const many = await send(admin, "POST", `${hotel}/categories`, { name: "Huge", rooms: 101 });
     expect(many.status).toBe(422);
   });

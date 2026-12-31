@@ -59,7 +59,7 @@ const Rooms = ({ inventory, busy, run, ask }: Screen) => {
             type="number"
             inputMode="decimal"
             defaultValue={room?.price ?? ""}
-            placeholder="The category's"
+            placeholder="Same as the category…"
             min={0.01}
             max={1000000}
             step={0.01}

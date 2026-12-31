@@ -14,8 +14,8 @@ In development, not yet deployed. The first version of this repository is kept u
 | ------------------------------------------------------- | ------- |
 | Accounts, passkeys, administrators, activity log, email | Done    |
 | Hotels and staff                                        | Done    |
-| Rooms and rates                                         | Next    |
-| Bookings                                                | Pending |
+| Rooms and default prices                                | Done    |
+| Bookings                                                | Next    |
 | Invoices and front-desk check-in                        | Pending |
 
 **Design requirement:** most hotels will arrive by importing from their current PMS; typing things in

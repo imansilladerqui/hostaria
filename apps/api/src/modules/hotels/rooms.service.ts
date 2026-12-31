@@ -6,7 +6,7 @@ import type { Actor } from "../../kernel/http/actor.js";
 import { ActivityService } from "../activity/index.js";
 import { fail, HotelsService } from "./hotels.service.js";
 import { type CategoryInput, type NewCategoryInput, priceSchema, type RoomInput } from "./room.js";
-import { categories, rooms } from "./schema.js";
+import { categories, hotels, rooms } from "./schema.js";
 import { HotelsDb } from "./scope.js";
 
 export const SET_PRICE = "set_category_price";
@@ -138,14 +138,15 @@ export class RoomsService implements OnModuleInit {
 
   /** Rooms numbered after the highest one the hotel has, starting at 101. */
   private async addNumbered(tx: Executor, hotelId: string, categoryId: string, count: number) {
+    // Held until the end of the transaction, so two categories added at once do not share numbers.
+    await tx.select({ id: hotels.id }).from(hotels).where(eq(hotels.id, hotelId)).for("update");
     const taken = await tx
       .select({ number: rooms.number })
       .from(rooms)
       .where(eq(rooms.hotelId, hotelId));
-    const last = Math.max(
-      100,
-      ...taken.map((room) => Number(room.number)).filter(Number.isInteger),
-    );
+    // Only plain room numbers count: "A1" or "1e3" are names.
+    const plain = taken.filter((room) => /^\d{1,6}$/.test(room.number));
+    const last = Math.max(100, ...plain.map((room) => Number(room.number)));
     await tx.insert(rooms).values(
       Array.from({ length: count }, (_, index) => ({
         hotelId,
