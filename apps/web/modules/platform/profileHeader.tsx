@@ -1,0 +1,89 @@
+"use client";
+
+import { Avatar, Badge, Button, TextField } from "@hostaria/design-system";
+import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
+import type { User } from "@/lib/api";
+
+/** Only offers to save once there is something to save. */
+const NameForm = ({ current, onSave }: { current: string; onSave: (name: string) => void }) => {
+  const [name, setName] = useState(current);
+  const changed = name.trim() !== current;
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (changed) onSave(name);
+  };
+
+  return (
+    <form className="flex w-full items-end gap-3 md:w-auto md:min-w-96" onSubmit={submit}>
+      <TextField
+        label="Your name"
+        name="name"
+        autoComplete="name"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        minLength={2}
+        maxLength={120}
+        required
+        className="min-w-0 flex-1"
+      />
+      <Button type="submit" variant="primary" disabled={!changed}>
+        Save name
+      </Button>
+    </form>
+  );
+};
+
+/** Who you are, and what you can change about it. */
+export const ProfileHeader = ({
+  user,
+  onSave,
+  onPhoto,
+  onRemovePhoto,
+}: {
+  user: User;
+  onSave: (name: string) => void;
+  onPhoto: (file: File) => void;
+  onRemovePhoto: () => void;
+}) => {
+  const picker = useRef<HTMLInputElement>(null);
+
+  const choose = (event: ChangeEvent<HTMLInputElement>) => {
+    const [file] = event.target.files ?? [];
+    // Emptied so that choosing the same file again still counts as a change.
+    event.target.value = "";
+    if (file) onPhoto(file);
+  };
+
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-5 rounded-panel border border-line bg-surface p-5 sm:p-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <Avatar name={user.name} src={user.avatarUrl} size="large" />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="truncate font-display text-xl font-semibold">{user.name}</h2>
+          <p className="truncate text-muted">{user.email}</p>
+          {user.isAdmin ? (
+            <span>
+              <Badge tone="action">Administrator</Badge>
+            </span>
+          ) : null}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button onClick={() => picker.current?.click()}>
+              {user.avatarUrl ? "Change photo" : "Upload photo"}
+            </Button>
+            {user.avatarUrl ? <Button onClick={onRemovePhoto}>Remove photo</Button> : null}
+            <input
+              ref={picker}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Profile photo"
+              onChange={choose}
+              hidden
+            />
+          </div>
+        </div>
+      </div>
+      <NameForm key={user.name} current={user.name} onSave={onSave} />
+    </section>
+  );
+};

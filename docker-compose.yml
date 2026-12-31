@@ -1,32 +1,47 @@
-# Servicios de desarrollo local. Puertos no estándar para no chocar con
-# un Postgres o Redis que ya tengas instalado en la máquina. Solo escuchan en 127.0.0.1: sus
-# contraseñas son de juguete y nadie de la misma red debe poder entrar.
+# The whole of hostaria on your machine: `docker compose up --build`. Ports only listen on 127.0.0.1
+# and the database password is for development: not fit for production.
+name: hostaria-app
+
 services:
-  postgres:
-    image: postgres:18-alpine
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
       POSTGRES_USER: hostaria
       POSTGRES_PASSWORD: hostaria
       POSTGRES_DB: hostaria
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql
+      - db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hostaria"]
-      interval: 2s
-      timeout: 3s
+      test: ["CMD", "pg_isready", "-U", "hostaria", "-d", "hostaria"]
+      interval: 3s
       retries: 20
 
-  redis:
-    image: redis:8-alpine
-    ports:
-      - "127.0.0.1:6380:6379"
+  api:
+    build: { context: ., target: api }
+    environment:
+      DATABASE_URL: postgres://hostaria:hostaria@db:5432/hostaria
+      PUBLIC_URL: http://hostaria.localhost:3100
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    depends_on:
+      db: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 2s
-      timeout: 3s
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/api/health"]
+      interval: 3s
+      retries: 20
+
+  web:
+    build: { context: ., target: web }
+    ports:
+      - "127.0.0.1:3100:3100"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3100/login"]
+      interval: 5s
       retries: 20
 
 volumes:
-  postgres-data:
+  db:

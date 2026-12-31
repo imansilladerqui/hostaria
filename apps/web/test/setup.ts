@@ -1,5 +1,18 @@
-import { createTranslator, setActiveTranslator } from "@/lib/i18n";
-import { testMessages } from "./messages";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 
-// Lo que se pinta sin I18nProvider (hooks probados a solas) usa el castellano de la migración.
-setActiveTranslator(createTranslator("es", testMessages.es));
+// Sonner asks for it, and jsdom does not have it.
+window.matchMedia ??= (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+  }) as unknown as MediaQueryList;
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});

@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/.next", "!**/drizzle/meta", "!.claude/skills"]
+    "includes": ["**", "!**/dist", "!**/.next", "!**/migrations", "!**/next-env.d.ts"]
   },
   "formatter": {
     "enabled": true,
@@ -62,36 +62,12 @@
   },
   "overrides": [
     {
-      "includes": [
-        "apps/web/app/**/page.tsx",
-        "apps/web/app/**/layout.tsx",
-        "apps/web/app/**/loading.tsx",
-        "apps/web/app/**/apple-icon.tsx",
-        "apps/web/app/not-found.tsx",
-        "apps/web/app/**/opengraph-image.tsx",
-        "apps/web/app/robots.ts",
-        "apps/web/app/sitemap.ts",
-        "apps/web/app/manifest.ts",
-        "**/*.config.ts"
-      ],
+      "includes": ["apps/web/app/**/page.tsx", "apps/web/app/**/layout.tsx", "**/*.config.ts"],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off",
             "useFilenamingConvention": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/web/features/landing/landing.css"],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "noImportantStyles": "off"
-          },
-          "style": {
-            "noDescendingSpecificity": "off"
           }
         }
       }

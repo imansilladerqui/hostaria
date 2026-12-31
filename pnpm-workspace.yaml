@@ -1,9 +1,7 @@
 packages:
   - "apps/*"
-  - "packages/*"
 
-# Dependencias autorizadas a ejecutar scripts de instalación (compilan o descargan binarios nativos).
-# El resto queda bloqueado: un paquete comprometido no puede ejecutar código al instalarse.
+# Only these dependencies may run install scripts (they build native binaries).
 allowBuilds:
   "@swc/core": true
   argon2: true
@@ -11,17 +9,11 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
-  msgpackr-extract: set this to true or false
 
-# Versiones de NestJS publicadas hace menos tiempo del margen de seguridad de pnpm.
+# Our own design system comes from vendor/, not from a registry, so it has no release date there.
 minimumReleaseAgeExclude:
-  - "@nestjs/common@12.7.5"
-  - "@nestjs/core@12.7.5"
-  - "@nestjs/platform-express@12.7.5"
-  - "@nestjs/testing@12.7.5"
+  - "@hostaria/design-system"
 
-# exceljs fija versiones viejas de dos dependencias con avisos de seguridad (auditoría del
-# 22-12-2026): se fuerzan las corregidas. Quitar cuando exceljs las actualice.
+# drizzle-kit still asks for an old esbuild with a known flaw (GHSA-67mh-4wv8-2f99).
 overrides:
-  "exceljs>unzipper": ">=0.12.5"
-  "exceljs>uuid": ">=11.1.1"
+  "@esbuild-kit/core-utils>esbuild": ^0.25.0
