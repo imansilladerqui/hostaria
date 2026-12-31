@@ -76,7 +76,7 @@ const entry = (id: number, action: string, extra: Partial<Entry> = {}): Entry =>
   ...extra,
 });
 
-describe("activity log", () => {
+describe("activity", () => {
   it("has a sentence for every action", () => {
     const actions = [
       "change_name",

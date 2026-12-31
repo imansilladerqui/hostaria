@@ -76,7 +76,7 @@ const Log = ({ user }: { user: User }) => {
   };
 
   return (
-    <Shell user={user} title="Activity log">
+    <Shell user={user} title="Activity">
       <Panel title={user.isAdmin ? "Everything everyone has done" : "What you have done"}>
         <Table
           caption="Activity"

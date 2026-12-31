@@ -9,9 +9,10 @@ import { api, type User } from "./api";
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/hotels", label: "Hotels" },
-  { href: "/activity", label: "Activity log" },
 ];
 const ADMIN_LINKS = [{ href: "/admins", label: "Administrators" }];
+/** Last in the menu for everyone. */
+const ACTIVITY = { href: "/activity", label: "Activity" };
 
 const logout = async () => {
   await api("session", "DELETE").catch(() => undefined);
@@ -20,8 +21,9 @@ const logout = async () => {
 
 /** The menu entry a screen belongs to: a hotel's screens are still "Hotels". */
 const section = (path: string) =>
-  [...LINKS, ...ADMIN_LINKS].find((link) => link.href !== "/" && path.startsWith(`${link.href}/`))
-    ?.href ?? path;
+  [...LINKS, ...ADMIN_LINKS, ACTIVITY].find(
+    (link) => link.href !== "/" && path.startsWith(`${link.href}/`),
+  )?.href ?? path;
 
 /** The design system's frame, wired to this app's routes and session. */
 export const Shell = ({
@@ -34,7 +36,7 @@ export const Shell = ({
   children: ReactNode;
 }) => (
   <AppShell
-    links={user.isAdmin ? [...LINKS, ...ADMIN_LINKS] : LINKS}
+    links={[...LINKS, ...(user.isAdmin ? ADMIN_LINKS : []), ACTIVITY]}
     currentPath={section(usePathname())}
     userName={user.name}
     userImage={user.avatarUrl}
