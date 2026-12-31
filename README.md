@@ -10,13 +10,13 @@ split into modules that could each leave on their own.
 
 In development, not yet deployed. The first version of this repository is kept under the `v0` tag.
 
-| Part | State |
-| --- | --- |
-| Accounts, passkeys, administrators, activity log, email | Done |
-| Hotels and staff | Next |
-| Rooms and rates | Pending |
-| Bookings | Pending |
-| Invoices and front-desk check-in | Pending |
+| Part                                                    | State   |
+| ------------------------------------------------------- | ------- |
+| Accounts, passkeys, administrators, activity log, email | Done    |
+| Hotels and staff                                        | Next    |
+| Rooms and rates                                         | Pending |
+| Bookings                                                | Pending |
+| Invoices and front-desk check-in                        | Pending |
 
 **Built with** TypeScript, NestJS, Next.js, React, Postgres, Drizzle, Tailwind and Docker. Needs
 Node 24, pnpm and Docker.
