@@ -4,8 +4,10 @@ import { type Env, loadEnv } from "./kernel/config/env.js";
 import { createDatabase, createPool } from "./kernel/db/client.js";
 import { DB, DB_POOL, ENV } from "./kernel/db/tokens.js";
 import { HealthController } from "./kernel/http/health.controller.js";
+import { createMailClient, MailClient } from "./kernel/mail/mailClient.js";
 import { McpRegistry } from "./kernel/mcp/registry.js";
 import { ActivityModule } from "./modules/activity/index.js";
+import { HotelsModule } from "./modules/hotels/index.js";
 import { PlatformModule } from "./modules/platform/index.js";
 
 /** What every module can count on: configuration, the database and the MCP tool registry. */
@@ -15,9 +17,10 @@ import { PlatformModule } from "./modules/platform/index.js";
     { provide: ENV, useFactory: loadEnv },
     { provide: DB_POOL, inject: [ENV], useFactory: (env: Env) => createPool(env.DATABASE_URL) },
     { provide: DB, inject: [DB_POOL], useFactory: createDatabase },
+    { provide: MailClient, inject: [ENV], useFactory: createMailClient },
     McpRegistry,
   ],
-  exports: [ENV, DB, McpRegistry],
+  exports: [ENV, DB, MailClient, McpRegistry],
 })
 class KernelModule implements OnApplicationShutdown {
   constructor(@Inject(DB_POOL) private readonly pool: pg.Pool) {}
@@ -28,7 +31,7 @@ class KernelModule implements OnApplicationShutdown {
 }
 
 @Module({
-  imports: [KernelModule, ActivityModule, PlatformModule],
+  imports: [KernelModule, ActivityModule, PlatformModule, HotelsModule],
   controllers: [HealthController],
 })
 export class AppModule {}

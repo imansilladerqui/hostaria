@@ -5,6 +5,7 @@ import * as activity from "@/app/activity/layout";
 import * as admins from "@/app/admins/layout";
 import * as connect from "@/app/connect/layout";
 import * as forgot from "@/app/forgot/layout";
+import * as hotels from "@/app/hotels/layout";
 import * as invitation from "@/app/invitation/layout";
 import RootLayout, { metadata } from "@/app/layout";
 import * as login from "@/app/login/layout";
@@ -20,7 +21,7 @@ vi.mock("next/server", () => ({ connection: async () => {} }));
 
 describe("page frames", () => {
   it("gives each screen its own tab title", () => {
-    const pages = [account, activity, admins, connect, forgot, invitation, login, reset];
+    const pages = [account, activity, admins, connect, forgot, hotels, invitation, login, reset];
     const titles = pages.map((page) => page.metadata.title);
     expect(new Set(titles).size).toBe(pages.length);
     for (const page of pages) {

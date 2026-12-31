@@ -60,6 +60,30 @@ export const describeEntry = ({ action, detail }: Entry) => {
       );
     case "admin.joined":
       return "Accepted the invitation and set a password";
+    case "hotel.created":
+      return (
+        <>
+          Created the hotel <b>{detail.hotel}</b>
+        </>
+      );
+    case "hotel.updated":
+      return (
+        <>
+          Changed the details of <b>{detail.hotel}</b>
+        </>
+      );
+    case "staff.invited":
+      return (
+        <>
+          Added {detail.email} to <b>{detail.hotel}</b>
+        </>
+      );
+    case "staff.removed":
+      return (
+        <>
+          Removed {detail.email} from <b>{detail.hotel}</b>
+        </>
+      );
     default:
       return action;
   }

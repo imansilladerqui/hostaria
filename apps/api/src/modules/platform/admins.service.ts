@@ -1,9 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
-import type { Env } from "../../kernel/config/env.js";
 import type { Database } from "../../kernel/db/client.js";
-import { DB, ENV } from "../../kernel/db/tokens.js";
+import { DB } from "../../kernel/db/tokens.js";
 import type { Actor } from "../../kernel/http/actor.js";
 import { MailClient } from "../../kernel/mail/mailClient.js";
 import { WindowCounter } from "../../kernel/windowCounter.js";
@@ -11,12 +10,11 @@ import { ActivityService } from "../activity/index.js";
 import { assertStrongPassword } from "./firstAdmin.js";
 import { adminInvitationMail } from "./mails/adminInvitation.js";
 import { hashPassword } from "./password.js";
+import { hashToken, INVITATION_TTL_MS, PeopleService } from "./people.service.js";
 import { challenges, oauthRecords, platformAdmins, users } from "./schema.js";
 
-export const INVITATION_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_SENDS_PER_HOUR = 5;
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const fail = (status: HttpStatus, code: string, message: string) =>
   new HttpException({ code, message }, status);
 const gone = () =>
@@ -33,9 +31,9 @@ export class AdminsService {
 
   constructor(
     @Inject(DB) private readonly db: Database,
-    @Inject(ENV) private readonly env: Env,
     private readonly activity: ActivityService,
     private readonly mail: MailClient,
+    private readonly people: PeopleService,
   ) {}
 
   async isAdmin(userId: string) {
@@ -71,28 +69,16 @@ export class AdminsService {
    * knows it. Until then the account cannot sign in.
    */
   async invite(actor: Actor, input: { email: string; name: string }) {
-    const passwordHash = await hashPassword(randomBytes(32).toString("base64url"));
-    const token = randomBytes(32).toString("base64url");
-    await this.db.transaction(async (tx) => {
-      const [user] = await tx
-        .insert(users)
-        .values({ ...input, passwordHash })
-        .onConflictDoNothing()
-        .returning({ id: users.id });
-      if (!user) {
+    const token = await this.db.transaction(async (tx) => {
+      const invited = await this.people.createInvited(tx, input);
+      if (!invited) {
         throw fail(
           HttpStatus.CONFLICT,
           "emailTaken",
           "There is already an account with that email",
         );
       }
-      await tx.insert(platformAdmins).values({ userId: user.id });
-      await tx.insert(challenges).values({
-        userId: user.id,
-        purpose: "invite",
-        tokenHash: hashToken(token),
-        expiresAt: new Date(Date.now() + INVITATION_TTL_MS),
-      });
+      await tx.insert(platformAdmins).values({ userId: invited.userId });
       await this.activity.record(tx, {
         userId: actor.user.id,
         actorName: actor.user.name,
@@ -100,13 +86,9 @@ export class AdminsService {
         action: "admin.invited",
         detail: { email: input.email },
       });
+      return invited.token;
     });
-    return { email: input.email, url: this.invitationUrl(token) };
-  }
-
-  private invitationUrl(token: string) {
-    // The token goes after `#`: browsers never send that part, so it stays out of server logs.
-    return `${this.env.PUBLIC_URL}/invitation#${token}`;
+    return { email: input.email, url: this.people.invitationUrl(token) };
   }
 
   /**
@@ -166,7 +148,7 @@ export class AdminsService {
         to: invitation.email,
         name: invitation.name,
         inviterName: actor.user.name,
-        link: this.invitationUrl(token),
+        link: this.people.invitationUrl(token),
       }),
     );
     await this.activity.record(this.db, {
@@ -196,6 +178,7 @@ export class AdminsService {
         throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
       }
       await tx.delete(oauthRecords).where(sql`${oauthRecords.payload}->>'accountId' = ${userId}`);
+      await this.people.announceRemoved(tx, userId);
       const [user] = await tx.delete(users).where(eq(users.id, userId)).returning();
       await this.activity.record(tx, {
         userId: actor.user.id,
@@ -214,6 +197,7 @@ export class AdminsService {
         .where(and(eq(challenges.userId, userId), eq(challenges.purpose, "invite")))
         .returning({ id: challenges.id });
       if (pending.length === 0) throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
+      await this.people.announceRemoved(tx, userId);
       const [user] = await tx.delete(users).where(eq(users.id, userId)).returning();
       await this.activity.record(tx, {
         userId: actor.user.id,

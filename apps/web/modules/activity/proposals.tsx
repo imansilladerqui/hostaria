@@ -1,6 +1,21 @@
 import { ProposalCard } from "@hostaria/design-system";
 
-export type Proposal = { id: string; clientName: string; payload: { name: string } };
+export type Proposal = {
+  id: string;
+  clientName: string;
+  kind: string;
+  payload: Record<string, string>;
+};
+
+/** What each kind of proposal would change, in words. */
+const describe = ({ kind, payload }: Proposal, currentName: string) =>
+  kind === "invite_staff"
+    ? {
+        title: `Invite someone to ${payload.hotel}`,
+        from: "Not on the team",
+        to: `${payload.name} <${payload.email}>, ${payload.role}`,
+      }
+    : { title: "Change your name", from: currentName, to: payload.name ?? "" };
 
 /** Changes an AI asked for, waiting for your decision. */
 export const Proposals = ({
@@ -16,9 +31,7 @@ export const Proposals = ({
     <ProposalCard
       key={proposal.id}
       proposedBy={proposal.clientName}
-      title="Change your name"
-      from={currentName}
-      to={proposal.payload.name}
+      {...describe(proposal, currentName)}
       onConfirm={() => onDecide(proposal.id, "confirm")}
       onDiscard={() => onDecide(proposal.id, "reject")}
     />
