@@ -9,13 +9,19 @@
     "dev": "docker compose stop api web && docker compose up -d --wait db && pnpm --parallel --filter @hostaria/api --filter @hostaria/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "lint": "biome check .",
+    "test": "vitest run",
+    "lint": "biome check --formatter-enabled=false .",
     "format": "biome check --write .",
-    "cli": "node apps/cli/dist/main.js"
+    "cli": "node apps/cli/dist/main.js",
+    "test:coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json",
+    "format:check": "biome format ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "typescript": "5.9.3"
+    "@swc/core": "1.16.32",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "5.9.3",
+    "unplugin-swc": "2.0.0",
+    "vitest": "5.1.2"
   }
 }

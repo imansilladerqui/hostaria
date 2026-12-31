@@ -1,0 +1,64 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import * as account from "@/app/account/layout";
+import * as activity from "@/app/activity/layout";
+import * as admins from "@/app/admins/layout";
+import * as connect from "@/app/connect/layout";
+import * as forgot from "@/app/forgot/layout";
+import * as invitation from "@/app/invitation/layout";
+import RootLayout, { metadata } from "@/app/layout";
+import * as login from "@/app/login/layout";
+import * as reset from "@/app/reset/layout";
+import { browserName } from "@/modules/platform/browserName";
+import { squarePhoto } from "@/modules/platform/squarePhoto";
+
+vi.mock("next/font/google", () => ({
+  Inter: () => ({ variable: "inter" }),
+  Space_Grotesk: () => ({ variable: "grotesk" }),
+}));
+vi.mock("next/server", () => ({ connection: async () => {} }));
+
+describe("page frames", () => {
+  it("gives each screen its own tab title", () => {
+    const pages = [account, activity, admins, connect, forgot, invitation, login, reset];
+    const titles = pages.map((page) => page.metadata.title);
+    expect(new Set(titles).size).toBe(pages.length);
+    for (const page of pages) {
+      expect(renderToStaticMarkup(<page.default>inside</page.default>)).toBe("inside");
+    }
+    expect(metadata.title).toMatchObject({ template: "%s · hostar.ia" });
+  });
+
+  it("is in English", async () => {
+    const html = renderToStaticMarkup(await RootLayout({ children: "inside" }));
+    expect(html).toContain('lang="en"');
+  });
+});
+
+describe("naming a device", () => {
+  it.each([
+    ["Edg/1 Windows", "Edge on Windows"],
+    ["Firefox/1 Linux", "Firefox on Linux"],
+    ["Chrome/1 Android", "Chrome on Android"],
+    ["Safari/1 iPhone", "Safari on iOS"],
+    ["Safari/1 Macintosh", "Safari on Mac"],
+    ["curl/8", "Browser"],
+  ])("%s", (agent, name) => {
+    expect(browserName(agent)).toBe(name);
+  });
+});
+
+describe("preparing a photo", () => {
+  const file = new File(["x"], "me.png");
+
+  it("refuses what it cannot use", async () => {
+    const huge = new File([new Uint8Array(2 * 1024 * 1024 + 1)], "big.png");
+    await expect(squarePhoto(huge)).rejects.toThrow("larger than 2 MB");
+    vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("no")));
+    await expect(squarePhoto(file)).rejects.toThrow("not a picture");
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1, close: () => {} }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    await expect(squarePhoto(file)).rejects.toThrow("cannot prepare");
+    vi.restoreAllMocks();
+  });
+});

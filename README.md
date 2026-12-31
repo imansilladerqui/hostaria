@@ -109,10 +109,12 @@ claude.ai connectors cannot reach `localhost`.
 ## Code and tests
 
 ```bash
-pnpm lint && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage
 ```
 
-Tests start a real Postgres in Docker.
+Tests start a real Postgres in Docker. CI fails below 90 % of statements, functions and lines, or 85 % of
+branches. On a pull request it also runs Lighthouse on the public screens (it only warns), suggests
+automatic fixes and posts a quality report.
 
 | Folder                          | What it holds                                                      |
 | ------------------------------- | ------------------------------------------------------------------ |

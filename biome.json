@@ -62,7 +62,16 @@
   },
   "overrides": [
     {
-      "includes": ["apps/web/app/**/page.tsx", "apps/web/app/**/layout.tsx", "**/*.config.ts"],
+      "includes": [".github/scripts/**"],
+      "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
+    },
+    {
+      "includes": [
+        "apps/web/app/**/page.tsx",
+        "apps/web/app/**/layout.tsx",
+        "**/*.config.ts",
+        "**/*.config.mts"
+      ],
       "linter": {
         "rules": {
           "style": {
