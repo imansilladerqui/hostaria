@@ -3,12 +3,18 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    # A compromised release tends to be caught within days.
+    cooldown: { default-days: 5 }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    # A compromised release tends to be caught within days.
+    cooldown: { default-days: 5 }
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    # A compromised release tends to be caught within days.
+    cooldown: { default-days: 5 }
     # A new major needs a migration (Postgres) or a matching .nvmrc (Node): done by hand.
     ignore:
       - dependency-name: "*"
@@ -16,6 +22,8 @@ updates:
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    # A compromised release tends to be caught within days.
+    cooldown: { default-days: 5 }
     # A new major needs a migration (Postgres) or a matching .nvmrc (Node): done by hand.
     ignore:
       - dependency-name: "*"

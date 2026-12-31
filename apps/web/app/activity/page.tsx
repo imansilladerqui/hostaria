@@ -17,7 +17,7 @@ const COLUMNS: Column<Entry>[] = [
     header: "When",
     value: (entry) => new Date(entry.createdAt),
     render: (entry) => (
-      <span className="whitespace-nowrap text-muted">
+      <span className="whitespace-nowrap text-muted tabular-nums">
         {new Date(entry.createdAt).toLocaleString("en-GB")}
       </span>
     ),
@@ -54,6 +54,7 @@ const Log = ({ user }: { user: User }) => {
   const first = useData<Entry[]>(user.isAdmin ? "activity/all" : "activity");
   const [older, setOlder] = useState<Entry[]>([]);
   const [ended, setEnded] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   if (!first.data) return <Loading error={first.error} />;
   const entries = [...first.data, ...older];
@@ -63,6 +64,7 @@ const Log = ({ user }: { user: User }) => {
   const loadOlder = async () => {
     const last = entries.at(-1);
     if (!last) return;
+    setLoading(true);
     try {
       const next = await api<Entry[]>(`activity/all?before=${encodeURIComponent(last.createdAt)}`);
       setOlder((current) => [...current, ...next]);
@@ -70,6 +72,7 @@ const Log = ({ user }: { user: User }) => {
     } catch (cause) {
       problem(cause);
     }
+    setLoading(false);
   };
 
   return (
@@ -87,7 +90,9 @@ const Log = ({ user }: { user: User }) => {
         ) : null}
         {more ? (
           <span>
-            <Button onClick={loadOlder}>Show older</Button>
+            <Button disabled={loading} onClick={loadOlder}>
+              {loading ? "Loading…" : "Show older"}
+            </Button>
           </span>
         ) : null}
       </Panel>

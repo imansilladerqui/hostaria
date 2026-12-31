@@ -59,6 +59,7 @@ export const describeEntry = ({ action, detail }: Entry) => {
         </>
       );
     case "admin.joined":
+    case "staff.joined":
       return "Accepted the invitation and set a password";
     case "hotel.created":
       return (

@@ -34,6 +34,7 @@ const AdminsPage = () => {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Admin>();
   const [adding, setAdding] = useState(false);
+  const [cancelling, setCancelling] = useState<string>();
   const [addError, setAddError] = useState<string>();
 
   if (!me.data || !admins.data || !factors.data) {
@@ -142,7 +143,22 @@ const AdminsPage = () => {
       header: "Actions",
       value: () => "",
       render: (admin) =>
-        admin.invited ? (
+        admin.invited && cancelling === admin.id ? (
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">Cancel the invitation?</span>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={() => {
+                setCancelling(undefined);
+                void run(() => api(`admins/${admin.id}/invitation`, "DELETE"));
+              }}
+            >
+              Yes, cancel it
+            </Button>
+            <Button onClick={() => setCancelling(undefined)}>Keep it</Button>
+          </span>
+        ) : admin.invited ? (
           <span className="flex gap-2">
             <IconButton
               icon="resend"
@@ -155,7 +171,7 @@ const AdminsPage = () => {
               tone="danger"
               label={`Cancel the invitation of ${admin.name}`}
               disabled={busy}
-              onClick={() => run(() => api(`admins/${admin.id}/invitation`, "DELETE"))}
+              onClick={() => setCancelling(admin.id)}
             />
           </span>
         ) : admin.id === myId ? null : (

@@ -11,7 +11,7 @@ const safeNext = () => {
 };
 
 const LoginPage = () => (
-  <AuthCard heading="Sign in to hostar.ia">
+  <AuthCard heading="Sign in">
     <LoginForm onDone={() => window.location.assign(safeNext())} />
   </AuthCard>
 );

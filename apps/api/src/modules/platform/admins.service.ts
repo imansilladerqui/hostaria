@@ -100,6 +100,7 @@ export class AdminsService {
       .select({ userId: users.id, email: users.email, name: users.name })
       .from(challenges)
       .innerJoin(users, eq(users.id, challenges.userId))
+      .innerJoin(platformAdmins, eq(platformAdmins.userId, users.id))
       .where(
         and(
           eq(challenges.tokenHash, hashToken(token)),
@@ -120,6 +121,7 @@ export class AdminsService {
       .select({ id: challenges.id, userId: users.id, email: users.email, name: users.name })
       .from(challenges)
       .innerJoin(users, eq(users.id, challenges.userId))
+      .innerJoin(platformAdmins, eq(platformAdmins.userId, users.id))
       .where(and(eq(users.id, userId), eq(challenges.purpose, "invite")));
     if (!invitation) throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
     const token = randomBytes(32).toString("base64url");
@@ -192,6 +194,11 @@ export class AdminsService {
 
   async cancel(actor: Actor, userId: string) {
     await this.db.transaction(async (tx) => {
+      const [admin] = await tx
+        .select({ id: platformAdmins.userId })
+        .from(platformAdmins)
+        .where(eq(platformAdmins.userId, userId));
+      if (!admin) throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
       const pending = await tx
         .delete(challenges)
         .where(and(eq(challenges.userId, userId), eq(challenges.purpose, "invite")))
@@ -235,11 +242,15 @@ export class AdminsService {
         .returning({ id: challenges.id });
       if (used.length === 0) throw gone();
       await tx.update(users).set({ passwordHash }).where(eq(users.id, invitation.userId));
+      const [admin] = await tx
+        .select({ id: platformAdmins.userId })
+        .from(platformAdmins)
+        .where(eq(platformAdmins.userId, invitation.userId));
       await this.activity.record(tx, {
         userId: invitation.userId,
         actorName: invitation.name,
         channel: "ui",
-        action: "admin.joined",
+        action: admin ? "admin.joined" : "staff.joined",
         detail: {},
       });
     });

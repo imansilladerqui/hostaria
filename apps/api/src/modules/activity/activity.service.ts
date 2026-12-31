@@ -14,7 +14,9 @@ type ConfirmHandler = (
   executor: Executor,
   actor: Actor,
   payload: Record<string, string>,
-) => Promise<void>;
+) => Promise<AfterCommit>;
+/** Slow work, such as mail, that must not hold the transaction open. */
+type AfterCommit = void | (() => Promise<void>);
 
 @Injectable()
 export class ActivityService {
@@ -83,7 +85,7 @@ export class ActivityService {
 
   /** Closes a pending proposal. Only the first wins: two clicks do not apply it twice. */
   async decide(actor: Actor, id: string, status: "confirmed" | "rejected") {
-    await this.db.transaction(async (tx) => {
+    const after = await this.db.transaction(async (tx) => {
       const [proposal] = await tx
         .update(proposals)
         .set({ status })
@@ -100,7 +102,8 @@ export class ActivityService {
       if (!handler) throw new Error(`No module handles the proposal kind ${proposal.kind}`);
       // The log shows that an AI asked for it, and with which application.
       const origin: Actor = { ...actor, channel: "ai", clientName: proposal.clientName };
-      await handler(tx, origin, proposal.payload);
+      return handler(tx, origin, proposal.payload);
     });
+    await after?.();
   }
 }

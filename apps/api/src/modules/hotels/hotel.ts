@@ -30,7 +30,10 @@ export const hotelSchema = z.object({
 });
 
 export const staffSchema = z.object({
-  email: z.email().transform((value) => value.toLowerCase()),
+  email: z
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
   name: label,
   role: z.enum(["manager", "reception"]),
 });

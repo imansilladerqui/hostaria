@@ -79,6 +79,7 @@ export class HotelsService {
         userId: actor.user.id,
         actorName: actor.user.name,
         channel: actor.channel,
+        clientName: actor.clientName,
         action: "hotel.created",
         detail: { hotel: input.name },
       });
@@ -94,6 +95,7 @@ export class HotelsService {
         userId: actor.user.id,
         actorName: actor.user.name,
         channel: actor.channel,
+        clientName: actor.clientName,
         action: "hotel.updated",
         detail: { hotel: input.name },
       });

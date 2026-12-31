@@ -1,4 +1,4 @@
-import type { INestApplication } from "@nestjs/common";
+import { HttpException, type INestApplication } from "@nestjs/common";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Mail, MailClient } from "../src/kernel/mail/mailClient.js";
 import { ADMIN, authorize, Browser, resetData, startApp, URL_BASE } from "./harness.js";
@@ -201,6 +201,40 @@ describe("the team", () => {
   });
 });
 
+describe("invitations of staff and of administrators stay apart", () => {
+  it("does not let the administrator actions touch a pending staff member", async () => {
+    const admin = await signedIn();
+    const hotel = await createHotel(admin);
+    await invite(admin, hotel, MANAGER);
+    const id = await idOf(admin, hotel, MANAGER.email);
+    const token = linkIn(sent.at(-1));
+    expect((await post(admin, `/api/admins/${id}/invitation/resend`)).status).toBe(404);
+    expect((await post(admin, "/api/invitations/send", { token })).status).toBe(410);
+    const cancel = await admin.request(`/api/admins/${id}/invitation`, { method: "DELETE" });
+    expect(cancel.status).toBe(404);
+    expect((await show(admin, hotel)).team).toHaveLength(1);
+  });
+
+  it("logs that staff joined, not an administrator", async () => {
+    const { admin } = await staffed();
+    const log = await json<{ action: string }[]>(await admin.request("/api/activity/all"));
+    expect(log.map((entry) => entry.action)).toContain("staff.joined");
+    expect(log.map((entry) => entry.action)).not.toContain("admin.joined");
+  });
+
+  it("keeps the person on the team when the mail fails", async () => {
+    const admin = await signedIn();
+    const hotel = await createHotel(admin);
+    vi.spyOn(app.get(MailClient), "send").mockRejectedValueOnce(
+      new HttpException({ code: "mailFailed", message: "no" }, 502),
+    );
+    const response = await invite(admin, hotel, MANAGER);
+    expect(response.status).toBe(502);
+    expect((await json<{ message: string }>(response)).message).toContain("Use Resend");
+    expect((await show(admin, hotel)).team).toHaveLength(1);
+  });
+});
+
 describe("assistants and terminals", () => {
   const mcp = async (token: string, name: string, args: object) => {
     const response = await fetch(`${URL_BASE}/mcp`, {
@@ -244,6 +278,22 @@ describe("assistants and terminals", () => {
     const { access_token } = await authorize(clerk, "mcp");
     const result = await mcp(access_token, "invite_staff", { hotelId: hotel, ...CLERK });
     expect(result).toMatchObject({ isError: true });
+  });
+
+  it("never hands the invitation link to a terminal", async () => {
+    const admin = await signedIn();
+    const hotel = await createHotel(admin);
+    const jane = (await json<{ id: string }>(await admin.request("/api/me"))).id;
+    await invite(admin, hotel, { email: ADMIN.email, name: "Jane", role: "manager" });
+    expect(await idOf(admin, hotel, ADMIN.email)).toBe(jane);
+    const { access_token } = await authorize(admin, "api");
+    const response = await fetch(`${URL_BASE}/api/hotels/${hotel}/staff`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${access_token}`, "content-type": "application/json" },
+      body: JSON.stringify(CLERK),
+    });
+    expect(response.status).toBe(201);
+    expect(await response.json()).not.toHaveProperty("url");
   });
 
   it("gives a terminal only the hotels its user belongs to", async () => {

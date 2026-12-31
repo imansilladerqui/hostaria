@@ -51,7 +51,7 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Button variant="primary" disabled={busy} onClick={signInWithPasskey}>
+      <Button variant="primary" className="self-end" disabled={busy} onClick={signInWithPasskey}>
         Sign in with a passkey
       </Button>
       <p className="flex items-center gap-3 text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
@@ -60,12 +60,14 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
       <form onSubmit={submit} className="flex flex-col gap-4">
         <TextField label="Email" name="email" type="email" autoComplete="username" required />
         <PasswordField label="Password" name="password" autoComplete="current-password" required />
-        <Button type="submit" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
-        </Button>
-        <Link href="/forgot" className="text-center text-muted underline">
-          Forgot your password?
-        </Link>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <Link href="/forgot" className="text-muted underline">
+            Forgot your password?
+          </Link>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </Button>
+        </div>
       </form>
     </div>
   );

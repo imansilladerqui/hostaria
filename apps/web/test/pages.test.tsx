@@ -311,6 +311,9 @@ describe("administrators with a passkey", () => {
     expect(await screen.findByText("Mail is down")).toBeDefined();
     await ready("Cancel the invitation of Ann");
     click("Cancel the invitation of Ann");
+    click("Keep it");
+    click("Cancel the invitation of Ann");
+    click("Yes, cancel it");
     await waitFor(() => expect(calls(sent)).toContain("DELETE /api/admins/3/invitation"));
     await ready("Add administrator");
     click("Add administrator");

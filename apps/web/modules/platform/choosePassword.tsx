@@ -48,7 +48,7 @@ export const ChoosePassword = ({ heading, path }: { heading: string; path: strin
             minLength={14}
             required
           />
-          <Button type="submit" variant="primary" disabled={busy}>
+          <Button type="submit" variant="primary" className="mt-3 self-end" disabled={busy}>
             {busy ? "Saving…" : "Set password"}
           </Button>
         </form>
