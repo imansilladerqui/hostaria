@@ -78,6 +78,12 @@ export const describeEntry = ({ action, detail }: Entry) => {
           Added {detail.email} to <b>{detail.hotel}</b>
         </>
       );
+    case "staff.invitationSent":
+      return (
+        <>
+          Sent the invitation to {detail.email} again, for <b>{detail.hotel}</b>
+        </>
+      );
     case "staff.removed":
       return (
         <>

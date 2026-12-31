@@ -153,6 +153,8 @@ describe("the team", () => {
     expect((await accept(old)).status).toBe(410);
     expect((await accept(linkIn(sent.at(-1)))).status).toBe(204);
     expect((await resend()).status).toBe(404);
+    const log = await json<{ action: string }[]>(await admin.request("/api/activity/all"));
+    expect(log.map((entry) => entry.action)).toContain("staff.invitationSent");
   });
 
   it("tells who has not joined yet", async () => {

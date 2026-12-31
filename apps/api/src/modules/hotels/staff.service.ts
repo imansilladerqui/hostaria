@@ -113,23 +113,23 @@ export class StaffService implements OnModuleInit {
     const hotel = await this.hotels.assertCanManage(actor, hotelId);
     const member = await this.member(hotelId, userId);
     const [person] = await this.people.byIds([userId]);
+    if (!person?.invited) throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
     if (this.sends.increment(userId) > MAX_SENDS_PER_HOUR) throw tooMany();
-    const delivery = await this.db.transaction(async (tx) => {
-      const token = await this.people.renewInvitation(tx, userId);
-      if (!token || !person) throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
-      // Inside the transaction: if it cannot be sent, the old link keeps working.
-      return this.mail.send(
-        staffInvitationMail({
-          to: person.email,
-          name: person.name,
-          inviterName: actor.user.name,
-          hotel: hotel.name,
-          role: member.role,
-          link: this.people.invitationUrl(token),
-        }),
-      );
-    });
-    return { ...delivery, email: person?.email };
+    const token = this.people.newToken();
+    // Sent before it is stored: if it cannot be sent, the old link keeps working.
+    const delivery = await this.mail.send(
+      staffInvitationMail({
+        to: person.email,
+        name: person.name,
+        inviterName: actor.user.name,
+        hotel: hotel.name,
+        role: member.role,
+        link: this.people.invitationUrl(token),
+      }),
+    );
+    await this.people.replaceInvitation(userId, token);
+    await this.log(this.db, actor, "staff.invitationSent", person.email, hotel.name);
+    return { ...delivery, email: person.email };
   }
 
   /** Nobody removes themselves, so a manager cannot lock the hotel out by mistake. */

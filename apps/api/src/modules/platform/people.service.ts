@@ -85,15 +85,16 @@ export class PeopleService {
     return { userId: user.id, token };
   }
 
-  /** A new link for a pending invitation; the previous one stops working. */
-  async renewInvitation(executor: Executor, userId: string) {
-    const token = randomBytes(32).toString("base64url");
-    const renewed = await executor
+  newToken() {
+    return randomBytes(32).toString("base64url");
+  }
+
+  /** Makes this the link of a pending invitation; the previous one stops working. */
+  async replaceInvitation(userId: string, token: string) {
+    await this.db
       .update(challenges)
       .set({ tokenHash: hashToken(token), expiresAt: new Date(Date.now() + INVITATION_TTL_MS) })
-      .where(and(eq(challenges.userId, userId), eq(challenges.purpose, "invite")))
-      .returning({ id: challenges.id });
-    return renewed.length > 0 ? token : undefined;
+      .where(and(eq(challenges.userId, userId), eq(challenges.purpose, "invite")));
   }
 
   /** Deletes an account nobody ever joined, so the email is free again. Administrators stay. */
