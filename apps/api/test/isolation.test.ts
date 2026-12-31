@@ -74,6 +74,14 @@ describe("the database keeps hotels apart", () => {
     expect(rows).toEqual([]);
   });
 
+  it("gives a longer transaction back what it had, also around another scope", async () => {
+    const seen = await scope.run({ hotelId: hill }, async (tx) => {
+      await scope.run({ all: true }, async () => undefined, tx);
+      return (await tx.select().from(hotels)).map((hotel) => hotel.name);
+    });
+    expect(seen).toEqual(["Hill"]);
+  });
+
   it("covers every table of the module, so a new one cannot be forgotten", async () => {
     const open = await app.get<Database>(DB).execute(sql`
       select relname from pg_class
