@@ -1,21 +1,25 @@
 # hostaria
 
-Hotel software as a **modular monolith**: one repository, one deploy, one database and one
-sign-in, split into modules that could each leave on their own. The search engine and the design
-system are separate projects.
+A free, AI-first hotel property management system (PMS). Everything can be done three ways: from a
+screen, from an AI assistant and from the terminal, with the same user, permissions and activity log.
 
-Step 1: **signing in**. From the browser, the terminal and an AI assistant, with the same user,
-permissions and change log.
+It is built as a **modular monolith**: one repository, one deploy, one database and one sign-in,
+split into modules that could each leave on their own.
 
-## Develop
+## Status
 
-```bash
-pnpm dev
-```
+In development, not yet deployed. The first version of this repository is kept under the `v0` tag.
 
-The database runs in Docker; the API and the web app run on your machine and reload on save. Stop
-it with Ctrl-C. A new migration needs a restart. The design system is a packaged dependency, so its
-changes arrive only after packing a new version.
+| Part | State |
+| --- | --- |
+| Accounts, passkeys, administrators, activity log, email | Done |
+| Hotels and staff | Next |
+| Rooms and rates | Pending |
+| Bookings | Pending |
+| Invoices and front-desk check-in | Pending |
+
+**Built with** TypeScript, NestJS, Next.js, React, Postgres, Drizzle, Tailwind and Docker. Needs
+Node 24, pnpm and Docker.
 
 ## Run it
 
@@ -33,11 +37,35 @@ docker compose exec api node dist/modules/platform/createAdmin.js --email you@ex
 
 Then open <http://hostaria.localhost:3100>.
 
-## Administrators
+## Develop
 
-An administrator invites another from "Administrators" and passes them a one-time link (24 hours);
-they choose their own password. "Administrators" is for the browser only. "Activity log" shows an administrator what everyone did,
-and anyone else their own actions.
+```bash
+pnpm dev
+```
+
+The database runs in Docker; the API and the web app run on your machine and reload on save. Stop
+it with Ctrl-C. A new migration needs a restart. The design system is a packaged dependency, so its
+changes arrive only after packing a new version.
+
+## Accounts and administrators
+
+- An administrator invites another from "Administrators", with a one-time link (24 hours) that can
+  be copied or sent by email, and sent again while pending. They choose their own password.
+- An administrator can remove another one, never themselves.
+- Anyone can change their password in "My account" (it signs out their other browsers) or ask for a
+  link from the sign-in screen.
+- "Activity log" shows an administrator what everyone did, and anyone else their own actions.
+
+## Second factor
+
+Each user switches it on in "My account" and adds a passkey. After the password, signing in asks for
+it. The passkey also signs in on its own, with no email or password. Once
+there is a passkey, it also confirms important changes in place of the password. The terminal and AI assistants authorize in the browser, so they ask for it too; access granted
+before it was on stays until revoked.
+
+- Passkeys are tied to the address they were created on.
+- Lost device (when developing): `pnpm --filter @hostaria/api reset-second-factor --email you@example.com` removes the
+  passkeys and closes every session and app.
 
 ## Email
 
@@ -50,17 +78,6 @@ To send for real, through [Resend](https://resend.com): copy `.env.example` to `
 
 Every kind of email has its own template in its module's `mails/` folder; they share the frame in
 `kernel/mail/layout.ts`.
-
-## Second factor
-
-Each user switches it on in "My account" and adds a passkey. After the password, signing in asks for
-it. The passkey also signs in on its own, with no email or password. Once
-there is a passkey, it also confirms important changes in place of the password. The terminal and AI assistants authorize in the browser, so they ask for it too; access granted
-before it was on stays until revoked.
-
-- Passkeys are tied to the address they were created on.
-- Lost device: `pnpm --filter @hostaria/api reset-second-factor --email you@example.com` removes the
-  passkeys and closes every session and app.
 
 ## Terminal
 
@@ -89,7 +106,7 @@ Then run `/mcp` inside Claude Code and authorize it in the browser. Tools: `whoa
 
 claude.ai connectors cannot reach `localhost`.
 
-## Development
+## Code and tests
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
@@ -124,26 +141,10 @@ Turning modules on and off per hotel comes with the hotels step.
 Everything in the project is in English: code, comments, commands, routes, tool names, screen
 text, errors and docs.
 
-## Before production
-
-Not ready to be exposed to the internet. Pending:
-
-- Make the second factor compulsory for the administrator (today each user chooses it).
-- Move the token signing key out of the database into a secrets manager.
-- A reverse proxy with https that **overwrites** `X-Forwarded-For`; without it the per-address
-  throttles can be dodged (the per-email one still holds).
-- Own database password, backups and cleanup of expired sessions and tokens.
-- Password recovery.
-
 ## Design system
 
-Screens use [`@hostaria/design-system`](../hostaria-design-system), a separate project. Until it is
+Screens use `@hostaria/design-system`, a separate project. Until it is
 published to a registry, its packed version lives in `vendor/`.
-
-## Passwords and administrators
-
-Anyone can change their password in "My account" (it signs out their other browsers) or ask for a
-link from the sign-in screen. An administrator can remove another one, never themselves.
 
 ## Production
 
@@ -165,3 +166,9 @@ docker compose -f compose.prod.yml exec backup pg_restore --clean --if-exists -d
 ```
 
 Passkeys belong to the domain: changing it means adding them again.
+
+## Before real use
+
+- Make the second factor compulsory for administrators (today each user chooses it).
+- Move the token signing key out of the database into a secrets manager.
+- Copy the database backups off the server.
