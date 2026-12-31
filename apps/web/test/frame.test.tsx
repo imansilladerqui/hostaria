@@ -27,7 +27,7 @@ describe("page frames", () => {
     for (const page of pages) {
       expect(renderToStaticMarkup(<page.default>inside</page.default>)).toBe("inside");
     }
-    expect(generateMetadata().title).toMatchObject({ template: "%s · hostar.ia" });
+    expect(generateMetadata().title).toMatchObject({ template: "Hostaria - %s" });
   });
 
   it("is in English", async () => {

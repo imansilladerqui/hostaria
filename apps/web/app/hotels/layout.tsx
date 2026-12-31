@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-export const metadata: Metadata = { title: "Hotels" };
+// The template is repeated: a plain title here would drop it from the screens below.
+export const metadata: Metadata = { title: { default: "Hotels", template: "Hostaria - %s" } };
 
 const Layout = ({ children }: { children: ReactNode }) => children;
 

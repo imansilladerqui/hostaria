@@ -225,6 +225,22 @@ docker compose -f compose.prod.yml exec backup pg_restore --clean --if-exists -d
 
 Passkeys belong to the domain: changing it means adding them again.
 
+## Guest data
+
+Once a day the server forgets what the law no longer asks to keep, counted from the end of a
+guest's latest booking (or from the day they were added, if they never had one):
+
+| After   | What happens                                           | Why                                            |
+| ------- | ------------------------------------------------------ | ---------------------------------------------- |
+| 3 years | Email, phone, country and identity document are erased | Traveller registry, RD 933/2021                |
+| 6 years | The name becomes "Removed guest"                       | Accounting records, Código de Comercio art. 30 |
+
+Bookings and payments stay. The activity log and the backups are not rewritten.
+
+## Email limits
+
+No address gets more than 10 messages an hour, whatever asks for them.
+
 ## Before real use
 
 - Make the second factor compulsory for administrators (today each user chooses it).

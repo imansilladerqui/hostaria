@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createMailClient,
   LocalMailClient,
+  MAX_MAILS_PER_ADDRESS_PER_HOUR,
   MissingMailClient,
   ResendMailClient,
 } from "../src/kernel/mail/mailClient.js";
@@ -47,6 +48,16 @@ describe("mail through Resend", () => {
       authorization: "Bearer test-key",
       body: { from: "hostar.ia <hello@example.com>", to: ["john@example.com"] },
     });
+  });
+
+  it("stops filling one inbox, whatever the letter case", async () => {
+    received = undefined;
+    const to = { ...mail, to: "full@example.com" };
+    for (let sent = 0; sent < MAX_MAILS_PER_ADDRESS_PER_HOUR; sent++) await client.send(to);
+    await expect(client.send({ ...to, to: "Full@example.com" })).rejects.toMatchObject({
+      status: 429,
+    });
+    await expect(client.send(mail)).resolves.toEqual({});
   });
 
   it("escapes what people typed", () => {

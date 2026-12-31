@@ -9,6 +9,7 @@ import { HotelsMcpTools } from "./mcpTools.js";
 import { OverviewController } from "./overview.controller.js";
 import { OverviewService } from "./overview.service.js";
 import { RecordsService } from "./records.service.js";
+import { RetentionService } from "./retention.service.js";
 import { RoomsController } from "./rooms.controller.js";
 import { RoomsService } from "./rooms.service.js";
 import { HotelsDb } from "./scope.js";
@@ -23,6 +24,7 @@ import { StaffService } from "./staff.service.js";
     RoomsService,
     BookingsService,
     RecordsService,
+    RetentionService,
     StaffService,
     OverviewService,
     HotelsMcpTools,

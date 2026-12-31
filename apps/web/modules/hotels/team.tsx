@@ -120,7 +120,7 @@ export const Team = ({
   }
 
   return (
-    <Panel title="Team" action={action}>
+    <Panel action={action}>
       <Table
         caption="Team"
         columns={columns}
