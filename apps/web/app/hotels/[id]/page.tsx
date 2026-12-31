@@ -8,6 +8,7 @@ import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { type HotelFields, HotelForm } from "@/modules/hotels/hotelForm";
+import { HotelTabs } from "@/modules/hotels/hotelTabs";
 import { InviteForm, type Person, Team } from "@/modules/hotels/team";
 
 type Hotel = HotelFields & { canManage: boolean; team: Person[] };
@@ -62,6 +63,7 @@ const HotelPage = () => {
 
   return (
     <Shell user={me.data} title={hotel.data.name}>
+      <HotelTabs id={id} />
       {link?.url ? (
         <Panel
           title={`Link for ${link.email}`}

@@ -18,6 +18,11 @@ const logout = async () => {
   window.location.assign("/login");
 };
 
+/** The menu entry a screen belongs to: a hotel's screens are still "Hotels". */
+const section = (path: string) =>
+  [...LINKS, ...ADMIN_LINKS].find((link) => link.href !== "/" && path.startsWith(`${link.href}/`))
+    ?.href ?? path;
+
 /** The design system's frame, wired to this app's routes and session. */
 export const Shell = ({
   user,
@@ -30,7 +35,7 @@ export const Shell = ({
 }) => (
   <AppShell
     links={user.isAdmin ? [...LINKS, ...ADMIN_LINKS] : LINKS}
-    currentPath={usePathname()}
+    currentPath={section(usePathname())}
     userName={user.name}
     userImage={user.avatarUrl}
     userHref="/account"

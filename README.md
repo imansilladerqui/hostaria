@@ -60,6 +60,11 @@ changes arrive only after packing a new version.
 
 A platform administrator creates each hotel in "Hotels" and invites its manager. Managers edit the
 details and invite their team (_Manager_ or _Reception_). Each person sees only their own hotels.
+
+Each hotel has its room **categories**, a default price per night for each, and its **rooms**. A room
+may have a price of its own, which replaces its category's. Managers and administrators change them;
+reception only looks. A connected AI assistant can read them and propose a default price, which
+changes only when you confirm it.
 Only administrators are shown the invitation link; everyone else's goes by email alone.
 
 In the terminal: `pnpm cli hotels`, `hotels team <id>` and `hotels invite`. An AI assistant can
