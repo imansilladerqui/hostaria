@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import HotelPage from "@/app/hotels/[id]/page";
+import TeamPage from "@/app/hotels/[id]/team/page";
 import HotelsPage from "@/app/hotels/page";
 import { describeEntry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
@@ -74,14 +75,14 @@ describe("hotels", () => {
 });
 
 describe("a hotel", () => {
-  it("lets a manager run the team and the details", async () => {
+  it("lets a manager run the team", async () => {
     const sent = fakeApi({
       "GET /api/me": ADMIN,
       "GET /api/hotels/h1": HOTEL,
       "POST /api/hotels/h1/staff": { email: "new@example.com", url: "http://x.test/invitation#t" },
       "POST /api/hotels/h1/staff/2/resend": { email: "mara@example.com", savedAs: ".mail/a.html" },
     });
-    render(<HotelPage />);
+    render(<TeamPage />);
     await screen.findByRole("button", { name: "Resend the invitation to Mara" });
     click("Resend the invitation to Mara");
     click("Resend invitation");
@@ -103,16 +104,24 @@ describe("a hotel", () => {
     expect(await screen.findByText("Email sent to new@example.com")).toBeDefined();
     click("Done");
     expect(screen.queryByText("Invitation link")).toBeNull();
+  });
 
-    await ready("Save details");
+  it("lets a manager change the details", async () => {
+    const sent = fakeApi({ "GET /api/me": ADMIN, "GET /api/hotels/h1": HOTEL });
+    render(<HotelPage />);
+    await screen.findByRole("button", { name: "Save details" });
     click("Save details");
     expect(await screen.findByText("Details saved")).toBeDefined();
+    expect(calls(sent)).toContain("PATCH /api/hotels/h1");
   });
 
   it("shows reception the team without controls", async () => {
     fakeApi({ "GET /api/me": CLERK, "GET /api/hotels/h1": { ...HOTEL, canManage: false } });
-    render(<HotelPage />);
+    const overview = render(<HotelPage />);
     expect(await screen.findByText("Europe/Madrid")).toBeDefined();
+    overview.unmount();
+    render(<TeamPage />);
+    expect(await screen.findByText("Mara")).toBeDefined();
     expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
     expect(screen.queryByText("Invite someone")).toBeNull();
   });
@@ -123,7 +132,7 @@ describe("a hotel", () => {
       "GET /api/hotels/h1": { ...HOTEL, team: [] },
       "POST /api/hotels/h1/staff": Response.json({ message: "Already there" }, { status: 409 }),
     });
-    render(<HotelPage />);
+    render(<TeamPage />);
     expect(await screen.findByText("Nobody is on the team yet.")).toBeDefined();
     click("Invite someone");
     fill("Name", "New");

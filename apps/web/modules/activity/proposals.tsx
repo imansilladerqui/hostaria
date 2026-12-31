@@ -8,14 +8,24 @@ export type Proposal = {
 };
 
 /** What each kind of proposal would change, in words. */
-const describe = ({ kind, payload }: Proposal, currentName: string) =>
-  kind === "invite_staff"
+const describe = ({ kind, payload }: Proposal, currentName: string) => {
+  if (kind === "set_category_price") {
+    return {
+      title: `Change a price at ${payload.hotel}`,
+      from: `${payload.category}, as it is now`,
+      to: payload.price
+        ? `${payload.category}: ${payload.price} ${payload.currency} per night`
+        : `${payload.category}: no price`,
+    };
+  }
+  return kind === "invite_staff"
     ? {
         title: `Invite someone to ${payload.hotel}`,
         from: "Not on the team",
         to: `${payload.name} <${payload.email}>, ${payload.role}`,
       }
     : { title: "Change your name", from: currentName, to: payload.name ?? "" };
+};
 
 /** Changes an AI asked for, waiting for your decision. */
 export const Proposals = ({

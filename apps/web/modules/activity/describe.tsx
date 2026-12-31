@@ -91,6 +91,48 @@ export const describeEntry = ({ action, detail }: Entry) => {
           Removed {detail.email} from <b>{detail.hotel}</b>
         </>
       );
+    case "category.created":
+      return (
+        <>
+          Added the category <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "category.updated":
+      return (
+        <>
+          Changed the category <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "category.removed":
+      return (
+        <>
+          Removed the category <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "room.created":
+      return (
+        <>
+          Added room <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "room.updated":
+      return (
+        <>
+          Changed room <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "room.removed":
+      return (
+        <>
+          Removed room <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "price.changed":
+      return (
+        <>
+          Set the price of <b>{detail.item}</b> at {detail.hotel} to {detail.price}
+        </>
+      );
     default:
       return action;
   }

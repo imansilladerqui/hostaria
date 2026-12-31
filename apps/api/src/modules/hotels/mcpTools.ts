@@ -6,6 +6,8 @@ import { McpRegistry, mcpText } from "../../kernel/mcp/registry.js";
 import { ActivityService } from "../activity/index.js";
 import { staffSchema } from "./hotel.js";
 import { HotelsService } from "./hotels.service.js";
+import { price } from "./room.js";
+import { RoomsService, SET_PRICE } from "./rooms.service.js";
 import { INVITE_STAFF } from "./staff.service.js";
 
 @Injectable()
@@ -14,6 +16,7 @@ export class HotelsMcpTools implements OnModuleInit {
     private readonly registry: McpRegistry,
     private readonly hotels: HotelsService,
     private readonly activity: ActivityService,
+    private readonly rooms: RoomsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -26,6 +29,63 @@ export class HotelsMcpTools implements OnModuleInit {
           annotations: { readOnlyHint: true },
         },
         async () => mcpText(JSON.stringify(await this.hotels.list(actor))),
+      );
+      server.registerTool(
+        "list_rooms",
+        {
+          description:
+            "Returns a hotel's room categories with their default price per night, and its rooms. A room with its own price overrides its category's.",
+          inputSchema: { hotelId: z.uuid().describe("From list_hotels") },
+          annotations: { readOnlyHint: true },
+        },
+        async ({ hotelId }) => {
+          try {
+            return mcpText(JSON.stringify(await this.rooms.inventory(actor, hotelId)));
+          } catch (error) {
+            if (error instanceof HttpException) return mcpText(error.message, true);
+            throw error;
+          }
+        },
+      );
+      server.registerTool(
+        "set_category_price",
+        {
+          description:
+            "Proposes a new default price per night for a room category. It does NOT change it: it stays pending until the user confirms it on screen. Tell them where to confirm and do not claim it is done.",
+          inputSchema: {
+            hotelId: z.uuid().describe("From list_hotels"),
+            categoryId: z.uuid().describe("From list_rooms"),
+            price: price.describe("Per night, in the hotel's currency. Null removes it."),
+          },
+        },
+        async ({ hotelId, categoryId, price }) => {
+          try {
+            await this.hotels.assertCanManage(actor, hotelId);
+            const inventory = await this.rooms.inventory(actor, hotelId);
+            const category = inventory.categories.find((each) => each.id === categoryId);
+            if (!category) return mcpText("There is no such category in this hotel.", true);
+            const proposal = await this.activity.propose({
+              userId: actor.user.id,
+              clientName: actor.clientName ?? "Application",
+              kind: SET_PRICE,
+              payload: {
+                hotelId,
+                categoryId,
+                price: price === null ? "" : String(price),
+                hotel: inventory.name,
+                category: category.name,
+                currency: inventory.currency,
+              },
+            });
+            if (!proposal) return mcpText("There are too many unconfirmed changes.", true);
+          } catch (error) {
+            if (error instanceof HttpException) return mcpText(error.message, true);
+            throw error;
+          }
+          return mcpText(
+            `Proposal created, the price has not changed yet. Confirm it at ${this.env.PUBLIC_URL}/account (expires in 30 minutes).`,
+          );
+        },
       );
       server.registerTool(
         "invite_staff",

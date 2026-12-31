@@ -1,0 +1,80 @@
+"use client";
+
+import { type Column, IconButton, Panel, Table, TextField } from "@hostaria/design-system";
+import { FieldsForm } from "@/modules/hotels/fieldsForm";
+import { type Category, money, toPrice } from "@/modules/hotels/inventory";
+import { InventoryScreen, type Screen } from "@/modules/hotels/inventoryScreen";
+
+const Prices = ({ inventory, busy, ask }: Screen) => {
+  const { currency } = inventory;
+  const edit = (category: Category) =>
+    ask({
+      title: `Price of ${category.name}`,
+      fields: (send) => (
+        <FieldsForm
+          submit="Save price"
+          busy={busy}
+          onSubmit={({ price }) =>
+            send({
+              path: `categories/${category.id}/price`,
+              method: "PUT",
+              body: { price: toPrice(price) },
+              done: "Price saved",
+            })
+          }
+        >
+          <TextField
+            label={`Price per night (${currency})`}
+            name="price"
+            type="number"
+            inputMode="decimal"
+            defaultValue={category.price ?? ""}
+            min={0.01}
+            max={1000000}
+            step={0.01}
+          />
+        </FieldsForm>
+      ),
+    });
+
+  const columns: Column<Category>[] = [
+    { key: "name", header: "Category", value: (row) => row.name, sortable: true, filter: "text" },
+    {
+      key: "price",
+      header: "Price per night",
+      value: (row) => row.price ?? 0,
+      render: (row) => money(row.price, currency),
+      sortable: true,
+    },
+  ];
+  if (inventory.canManage) {
+    columns.push({
+      key: "actions",
+      header: "Actions",
+      value: () => "",
+      render: (row) => (
+        <IconButton icon="open" label={`Set the price of ${row.name}`} onClick={() => edit(row)} />
+      ),
+    });
+  }
+
+  return (
+    <Panel
+      title="Default prices"
+      description="What a night costs in each category. A room can have a price of its own."
+    >
+      <Table
+        caption="Default prices"
+        columns={columns}
+        rows={inventory.categories}
+        rowKey={(row) => row.id}
+        pageSize={20}
+        empty="Add a category first."
+      />
+    </Panel>
+  );
+};
+
+const PricesPage = () => <InventoryScreen>{(screen) => <Prices {...screen} />}</InventoryScreen>;
+
+export default PricesPage;
