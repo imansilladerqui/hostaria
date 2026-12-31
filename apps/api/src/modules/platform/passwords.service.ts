@@ -10,6 +10,7 @@ import { WindowCounter } from "../../kernel/windowCounter.js";
 import { ActivityService } from "../activity/index.js";
 import { AccountsService } from "./accounts.service.js";
 import { assertStrongPassword } from "./firstAdmin.js";
+import { passwordChangedMail } from "./mails/passwordChanged.js";
 import { passwordResetMail } from "./mails/passwordReset.js";
 import { challenges, users } from "./schema.js";
 
@@ -64,6 +65,15 @@ export class PasswordsService {
         detail: {},
       });
     });
+    this.notifyChange(actor.user);
+  }
+
+  /** Never awaited: the password is already changed, whether or not the notice can leave. */
+  private notifyChange({ email, name }: { email: string; name: string }) {
+    const link = `${this.env.PUBLIC_URL}/forgot`;
+    void this.mail
+      .send(passwordChangedMail({ to: email, name, link }))
+      .catch((error: Error) => this.logger.warn(`Change notice not sent: ${error.message}`));
   }
 
   /**
@@ -127,5 +137,6 @@ export class PasswordsService {
         detail: {},
       });
     });
+    this.notifyChange(link);
   }
 }

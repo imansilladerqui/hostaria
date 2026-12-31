@@ -165,8 +165,10 @@ describe("connections and proposals", () => {
         apps: [{ id: "p1", createdAt: WHEN, current: false, clientName: "Helper" }],
       },
     });
-    click("Sign it out");
+    click("Sign out Firefox on Windows");
+    click("Sign out browser");
     await called(sent, "DELETE /api/connections/sessions/s2", undefined);
+    click("Revoke access of Helper");
     click("Revoke access");
     await called(sent, "DELETE /api/connections/apps/p1", undefined);
   });
