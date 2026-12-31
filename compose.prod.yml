@@ -65,6 +65,9 @@ services:
   web:
     <<: *service
     build: { context: ., target: web }
+    # For the addresses in robots.txt, the sitemap, llms.txt and shared links.
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
     depends_on:
       api: { condition: service_healthy }
     healthcheck:

@@ -1,10 +1,11 @@
 "use client";
 
-import { Badge, IconButton, Panel, Stats } from "@hostaria/design-system";
+import { Badge, Bars, IconButton, Metric, Panel } from "@hostaria/design-system";
 import Link from "next/link";
-import { isTaken, roomOnDay } from "./building";
+import { addDays, stripDays } from "./building";
 import { askCheckIn } from "./checkInForm";
-import { type Booking, type Desk, day } from "./desk";
+import { type Booking, type Desk, day, isOff } from "./desk";
+import { SHORT, versus } from "./figures";
 import type { Screen } from "./hotelScreen";
 
 /** What is happening at the hotel today, and what the desk still has to do. */
@@ -21,10 +22,21 @@ export const Dashboard = ({
   const arriving = bookings.filter((each) => each.status === "confirmed" && each.checkIn <= today);
   const inHouse = bookings.filter((each) => each.status === "checked_in");
   const leaving = inHouse.filter((each) => each.checkOut <= today);
-  const free = rooms.filter((room) => !isTaken(roomOnDay(room.id, today, desk).kind));
-  const occupancy = rooms.length
-    ? Math.round(((rooms.length - free.length) / rooms.length) * 100)
-    : 0;
+  // The last two weeks, today last.
+  const days = stripDays(addDays(today, -13), desk).map((each) => ({
+    label: SHORT.format(new Date(each.date)),
+    free: each.free,
+    occupancy: Math.round(each.occupancy * 100),
+    arrivals: bookings.filter((stay) => !isOff(stay.status) && stay.checkIn === each.date).length,
+    departures: bookings.filter((stay) => !isOff(stay.status) && stay.checkOut === each.date)
+      .length,
+  }));
+  const [before, now] = [days.at(-2), days.at(-1)] as [
+    (typeof days)[number],
+    (typeof days)[number],
+  ];
+  const series = (key: "occupancy" | "arrivals" | "departures", unit = "") =>
+    days.map((each) => ({ label: each.label, value: each[key], shown: `${each[key]}${unit}` }));
 
   const list = (
     stays: Booking[],
@@ -62,16 +74,35 @@ export const Dashboard = ({
 
   return (
     <>
-      <Stats
-        label="Today"
-        items={[
-          { label: "to arrive", value: arriving.length, tone: "action" },
-          { label: "to leave", value: leaving.length, tone: "leave" },
-          { label: "in house", value: inHouse.length },
-          { label: "free rooms", value: free.length },
-          { label: "occupancy", value: `${occupancy}%` },
-        ]}
-      />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Metric
+          label="Occupancy tonight"
+          value={`${now.occupancy}%`}
+          {...versus(now.occupancy, before.occupancy, (by) => `${by} points`)}
+        >
+          <Bars label="Occupancy by day" items={series("occupancy", "%")} />
+        </Metric>
+        <Metric
+          label="Arrivals today"
+          value={now.arrivals}
+          {...versus(now.arrivals, before.arrivals)}
+        >
+          <Bars label="Arrivals by day" items={series("arrivals")} />
+        </Metric>
+        <Metric
+          label="Departures today"
+          value={now.departures}
+          {...versus(now.departures, before.departures)}
+        >
+          <Bars label="Departures by day" items={series("departures")} />
+        </Metric>
+      </div>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Metric label="Waiting to check in" value={arriving.length} />
+        <Metric label="Waiting to check out" value={leaving.length} />
+        <Metric label="In house" value={inHouse.length} />
+        <Metric label="Free rooms" value={now.free} />
+      </div>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Panel title="Arriving" action={<Link href="/bookings">All bookings</Link>}>
           {list(arriving, "Nobody left to check in today.", (stay, who) => (

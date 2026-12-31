@@ -6,6 +6,7 @@ import type { User } from "@/lib/api";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { AddHotel } from "./addHotel";
+import { SHORT, versus } from "./figures";
 import { money } from "./inventory";
 
 type Hotel = {
@@ -25,18 +26,6 @@ type Day = { guests: number; bookings: number; collected: Record<string, number>
 type Overview = { hotels: Hotel[]; days: Day[]; newHotels: number };
 
 const percent = (taken: number, rooms: number) => (rooms ? Math.round((taken / rooms) * 100) : 0);
-const SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
-
-/** How today compares with yesterday, in words. */
-const versus = (today: number, yesterday: number, say = (value: number) => String(value)) => {
-  const by = Math.round((today - yesterday) * 100) / 100;
-  if (by === 0) return { change: "Same as yesterday", trend: "flat" as const };
-  return {
-    change: `${say(Math.abs(by))} ${by > 0 ? "more" : "less"} than yesterday`,
-    trend: by > 0 ? ("up" as const) : ("down" as const),
-  };
-};
-
 const COLUMNS: Column<Hotel>[] = [
   {
     key: "name",

@@ -7,7 +7,7 @@ import * as connect from "@/app/connect/layout";
 import * as forgot from "@/app/forgot/layout";
 import * as hotels from "@/app/hotels/layout";
 import * as invitation from "@/app/invitation/layout";
-import RootLayout, { metadata } from "@/app/layout";
+import RootLayout, { generateMetadata } from "@/app/layout";
 import * as login from "@/app/login/layout";
 import * as reset from "@/app/reset/layout";
 import { browserName } from "@/modules/platform/browserName";
@@ -27,7 +27,7 @@ describe("page frames", () => {
     for (const page of pages) {
       expect(renderToStaticMarkup(<page.default>inside</page.default>)).toBe("inside");
     }
-    expect(metadata.title).toMatchObject({ template: "%s · hostar.ia" });
+    expect(generateMetadata().title).toMatchObject({ template: "%s · hostar.ia" });
   });
 
   it("is in English", async () => {

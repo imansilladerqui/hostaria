@@ -22,14 +22,12 @@ export const FieldsForm = ({
   return (
     <form onSubmit={send} className="grid items-start gap-4 sm:grid-cols-2">
       {children}
-      <Button
-        type="submit"
-        variant="primary"
-        disabled={busy}
-        className="mt-3 justify-self-end sm:col-span-2"
-      >
-        {submit}
-      </Button>
+      {/* In a modal taller than the screen, the button stays in view with its space under it. */}
+      <div className="flex justify-end pt-3 sm:col-span-2 [dialog_&]:sticky [dialog_&]:bottom-0 [dialog_&]:-mb-5 [dialog_&]:bg-surface [dialog_&]:pb-5">
+        <Button type="submit" variant="primary" disabled={busy}>
+          {submit}
+        </Button>
+      </div>
     </form>
   );
 };
