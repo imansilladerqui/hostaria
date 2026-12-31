@@ -1,9 +1,10 @@
 import type { INestApplication } from "@nestjs/common";
 import { sql } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../src/kernel/db/client.js";
 import { DB } from "../src/kernel/db/tokens.js";
 import { removeSecondFactors } from "../src/modules/platform/secondFactor/reset.js";
+import { SecondFactorRule } from "../src/modules/platform/secondFactor/rule.js";
 import { SoftwarePasskey } from "./authenticator.js";
 import { ADMIN, authorize, Browser, resetData, startApp, URL_BASE } from "./harness.js";
 
@@ -282,5 +283,51 @@ describe("removing", () => {
     });
     expect(terminal.status).toBe(401);
     expect((await passwordStep()).body.secondFactor).toBeUndefined();
+  });
+});
+
+describe("compulsory for administrators", () => {
+  beforeEach(() => {
+    app.get(SecondFactorRule).enforced = true;
+  });
+  afterEach(() => {
+    app.get(SecondFactorRule).enforced = false;
+  });
+
+  it("leaves only what is needed to add it, from the browser, an app and an assistant", async () => {
+    // Authorized before the rule applied to them.
+    app.get(SecondFactorRule).enforced = false;
+    const admin = await signedIn();
+    const cli = await authorize(admin, "api");
+    const ai = await authorize(admin, "mcp");
+    app.get(SecondFactorRule).enforced = true;
+
+    const me = await json<{ secondFactorMissing: boolean }>(await admin.request("/api/me"));
+    expect(me.secondFactorMissing).toBe(true);
+    for (const path of ["/api/admins", "/api/hotels", "/api/overview", "/api/connections"]) {
+      expect(await status(admin, path)).toBe(403);
+    }
+    const asApp = await fetch(`${URL_BASE}/api/connections`, {
+      headers: { authorization: `Bearer ${cli.access_token}` },
+    });
+    expect(asApp.status).toBe(403);
+    const asAssistant = await fetch(`${URL_BASE}/mcp`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${ai.access_token}` },
+    });
+    expect(asAssistant.status).toBe(403);
+
+    await addPasskey(admin);
+    expect(await status(admin, "/api/admins")).toBe(200);
+  });
+
+  it("cannot be turned off, and another device can replace the first", async () => {
+    const admin = await signedIn();
+    await addPasskey(admin);
+    const [first] = await factorsOf(admin);
+    expect((await post(admin, "/api/factors/disable")).status).toBe(409);
+    expect((await post(admin, `/api/factors/${first?.id}/remove`)).status).toBe(409);
+    await addPasskey(admin);
+    expect((await post(admin, `/api/factors/${first?.id}/remove`)).status).toBe(204);
   });
 });

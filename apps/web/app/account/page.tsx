@@ -34,6 +34,21 @@ const AccountPage = () => {
 
   const user = me.data;
   if (!user) return <Loading error={me.error} />;
+  const twoStep = factors.data ? (
+    <TwoStep data={factors.data} compulsory={user.isAdmin} onChange={run} />
+  ) : null;
+
+  if (user.secondFactorMissing) {
+    return (
+      <Shell user={user} title="Add your passkey">
+        <p role="status" className="max-w-prose rounded-panel bg-action-tint p-4 text-action-ink">
+          Administrators need two-step verification. Add a passkey to open the rest of hostar.ia.
+        </p>
+        {twoStep}
+      </Shell>
+    );
+  }
+
   return (
     <Shell user={user} title="My account">
       <Proposals
@@ -60,7 +75,7 @@ const AccountPage = () => {
       <div className="grid items-start gap-5 xl:grid-cols-2">
         {factors.data ? (
           <div className="grid gap-5">
-            <TwoStep data={factors.data} onChange={run} />
+            {twoStep}
             <PasswordPanel hasPasskey={factors.data.factors.length > 0} onChange={run} />
           </div>
         ) : null}

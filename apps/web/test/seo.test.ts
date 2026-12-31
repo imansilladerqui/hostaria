@@ -13,7 +13,10 @@ describe("what search engines and assistants see", () => {
     const rules = robots();
     expect(rules.sitemap).toBe("https://hotel.example/sitemap.xml");
     expect(JSON.stringify(rules.rules)).toContain("/guests");
-    expect(sitemap()).toEqual([{ url: "https://hotel.example/login" }]);
+    expect(sitemap()).toEqual([
+      { url: "https://hotel.example/" },
+      { url: "https://hotel.example/login" },
+    ]);
     const text = await GET().text();
     expect(text).toContain("# hostar.ia");
     expect(text).toContain("https://hotel.example/mcp");

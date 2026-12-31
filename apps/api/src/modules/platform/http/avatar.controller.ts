@@ -11,7 +11,7 @@ import {
 } from "@nestjs/common";
 import type { Response } from "express";
 import { z } from "zod";
-import { CurrentActor } from "../../../kernel/http/access.js";
+import { BeforeSecondFactor, CurrentActor } from "../../../kernel/http/access.js";
 import type { Actor } from "../../../kernel/http/actor.js";
 import { ZodPipe } from "../../../kernel/http/zodPipe.js";
 import { AvatarsService } from "../avatars.service.js";
@@ -23,6 +23,8 @@ const avatarSchema = z.object({ image: z.base64().max(27_000) });
 export class AvatarController {
   constructor(private readonly avatars: AvatarsService) {}
 
+  // Their own photo is part of the frame around the screen where the passkey is added.
+  @BeforeSecondFactor()
   @Get()
   async show(@CurrentActor() actor: Actor, @Res() response: Response) {
     const image = await this.avatars.imageOf(actor.user.id);

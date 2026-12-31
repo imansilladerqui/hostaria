@@ -17,11 +17,12 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import type { Env } from "../../../kernel/config/env.js";
 import { ENV } from "../../../kernel/db/tokens.js";
-import { Access, CurrentActor } from "../../../kernel/http/access.js";
+import { Access, BeforeSecondFactor, CurrentActor } from "../../../kernel/http/access.js";
 import type { Actor } from "../../../kernel/http/actor.js";
 import { ZodPipe } from "../../../kernel/http/zodPipe.js";
 import { AccountsService } from "../accounts.service.js";
 import { FactorsService } from "../secondFactor/factors.service.js";
+import { SecondFactorRule } from "../secondFactor/rule.js";
 import { PASSWORD_MAX_LENGTH } from "../user.js";
 import {
   CHALLENGE_COOKIE,
@@ -55,6 +56,7 @@ export class SecondFactorController {
   constructor(
     private readonly accounts: AccountsService,
     private readonly factors: FactorsService,
+    private readonly rule: SecondFactorRule,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -128,6 +130,7 @@ export class SecondFactorController {
 
   // Managing factors is for a person in the browser: terminal and AI tokens are rejected.
 
+  @BeforeSecondFactor()
   @Get("factors")
   async list(@CurrentActor() actor: Actor) {
     return {
@@ -136,6 +139,7 @@ export class SecondFactorController {
     };
   }
 
+  @BeforeSecondFactor()
   @Post("factors/confirm/options")
   @HttpCode(200)
   async confirmOptions(
@@ -169,6 +173,7 @@ export class SecondFactorController {
     @Body(new ZodPipe(proofSchema)) body: Proof,
     @Req() request: Request,
   ) {
+    await this.rule.assertMayKeep(actor.user.id, 0);
     await this.confirmChange(actor, body, request);
     await this.factors.removeAll(actor);
   }
@@ -185,6 +190,7 @@ export class SecondFactorController {
     return this.factors.find(token);
   }
 
+  @BeforeSecondFactor()
   @Post("factors/passkey/options")
   @HttpCode(200)
   async enrolOptions(
@@ -197,6 +203,7 @@ export class SecondFactorController {
     return this.factors.passkeyEnrolOptions(actor.user, challenge);
   }
 
+  @BeforeSecondFactor()
   @Post("factors/passkey")
   @HttpCode(204)
   async enrolPasskey(
@@ -224,6 +231,8 @@ export class SecondFactorController {
     @Body(new ZodPipe(proofSchema)) body: Proof,
     @Req() request: Request,
   ) {
+    const others = (await this.factors.list(actor.user.id)).filter((each) => each.id !== id);
+    await this.rule.assertMayKeep(actor.user.id, others.length);
     await this.confirmChange(actor, body, request);
     if (!(await this.factors.remove(actor, id))) {
       throw new HttpException({ code: "notFound", message: "Not found" }, HttpStatus.NOT_FOUND);

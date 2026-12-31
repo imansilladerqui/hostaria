@@ -15,6 +15,13 @@ export type AccessKind = "public" | "web" | "webOrCli";
 export const ACCESS = "access";
 export const Access = (kind: AccessKind) => SetMetadata(ACCESS, kind);
 
+/**
+ * What an administrator can still reach before adding their second factor: enough to add it, to
+ * see who they are and to sign out. Everything else waits.
+ */
+export const BEFORE_SECOND_FACTOR = "beforeSecondFactor";
+export const BeforeSecondFactor = () => SetMetadata(BEFORE_SECOND_FACTOR, true);
+
 export const CurrentActor = createParamDecorator(
   (_data: unknown, context: ExecutionContext) =>
     context.switchToHttp().getRequest<{ actor: Actor }>().actor,

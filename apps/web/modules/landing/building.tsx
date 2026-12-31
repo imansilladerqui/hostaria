@@ -1,0 +1,97 @@
+"use client";
+
+import { Floor, type RoomKind, RoomTile } from "@hostaria/design-system";
+import { useState } from "react";
+
+type Example = {
+  number: string;
+  category: string;
+  kind: RoomKind;
+  guest?: string;
+  says: string;
+  /** Taken or not, today and the six days after. */
+  week: string;
+};
+
+/* Invented rooms and people: an example of the screen, and said to be one. */
+const FLOORS: { floor: string; rooms: Example[] }[] = [
+  {
+    floor: "2",
+    rooms: [
+      {
+        number: "201",
+        category: "Double",
+        kind: "stay",
+        guest: "R. Vidal",
+        says: "Leaves Friday",
+        week: "1110000",
+      },
+      {
+        number: "202",
+        category: "Double",
+        kind: "arrive",
+        guest: "M. Costa",
+        says: "Arrives today",
+        week: "1111100",
+      },
+      { number: "203", category: "Suite", kind: "free", says: "Free tonight", week: "0011100" },
+    ],
+  },
+  {
+    floor: "1",
+    rooms: [
+      {
+        number: "101",
+        category: "Single",
+        kind: "leave",
+        guest: "J. Soler",
+        says: "Leaves today",
+        week: "0000011",
+      },
+      {
+        number: "102",
+        category: "Double",
+        kind: "swap",
+        guest: "A. Ferrer",
+        says: "One leaves, one arrives",
+        week: "1100111",
+      },
+      { number: "103", category: "Single", kind: "free", says: "Free tonight", week: "0000000" },
+    ],
+  },
+];
+
+/** The planning in small: press a room and it says what happens in it today. */
+export const ExampleBuilding = () => {
+  const [picked, setPicked] = useState("202");
+  const room = FLOORS.flatMap((each) => each.rooms).find((each) => each.number === picked);
+
+  return (
+    <figure className="flex min-w-0 flex-col gap-3 rounded-panel bg-ground p-4 text-ink sm:p-5">
+      {FLOORS.map(({ floor, rooms }, level) => (
+        <Floor key={floor} label={floor} total={rooms.length}>
+          {rooms.map((each, index) => (
+            <RoomTile
+              key={each.number}
+              number={each.number}
+              category={each.category}
+              kind={each.kind}
+              guest={each.guest}
+              strip={[...each.week].map((day) => day === "1")}
+              selected={each.number === picked}
+              delay={level * 90 + index * 40}
+              onClick={() => setPicked(each.number)}
+            />
+          ))}
+        </Floor>
+      ))}
+      <p aria-live="polite" className="rounded-control bg-surface px-3 py-2.5 font-semibold">
+        Room {room?.number}: {room?.says}
+        {room?.guest ? `, ${room.guest}` : ""}.
+      </p>
+      <figcaption className="text-[13px] text-muted">
+        An example with invented guests. Press a room.
+      </figcaption>
+    </figure>
+  );
+};

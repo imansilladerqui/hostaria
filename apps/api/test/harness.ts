@@ -9,6 +9,7 @@ import { setupApp } from "../src/app.setup.js";
 import type { Database } from "../src/kernel/db/client.js";
 import { DB } from "../src/kernel/db/tokens.js";
 import { createFirstAdmin } from "../src/modules/platform/firstAdmin.js";
+import { SecondFactorRule } from "../src/modules/platform/secondFactor/rule.js";
 
 const PORT = 4199;
 export const URL_BASE = `http://127.0.0.1:${PORT}`;
@@ -24,6 +25,8 @@ export const startApp = async () => {
   process.env.PUBLIC_URL = URL_BASE;
   const app = await NestFactory.create(AppModule, { bodyParser: false, logger: ["error"] });
   await setupApp(app);
+  // Most tests are about something else; the rule has its own in secondFactor.test.ts.
+  app.get(SecondFactorRule).enforced = false;
   await app.listen(PORT, "127.0.0.1");
   return app;
 };

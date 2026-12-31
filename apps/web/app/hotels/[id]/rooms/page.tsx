@@ -5,14 +5,18 @@ import {
   Button,
   type Column,
   ConfirmModal,
+  Floor,
   IconButton,
   Panel,
+  RoomCard,
+  Segmented,
   SelectField,
+  Stats,
   Table,
   TextField,
 } from "@hostaria/design-system";
 import { useState } from "react";
-import { floorOf } from "@/modules/hotels/building";
+import { floorOf, floors } from "@/modules/hotels/building";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
 import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
 import { type Inventory, money, type Room, toPrice } from "@/modules/hotels/inventory";
@@ -22,6 +26,22 @@ const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
   const [removing, setRemoving] = useState<Room>();
   const categoryOf = (room: Room) => categories.find((each) => each.id === room.categoryId);
   const priceOf = (room: Room) => room.price ?? categoryOf(room)?.price ?? null;
+  const [view, setView] = useState<"building" | "list">("building");
+  const building = floors(
+    inventory.rooms.map((room) => ({ ...room, category: categoryOf(room)?.name ?? "" })),
+  );
+  const actions = (room: Room) => (
+    <>
+      <IconButton icon="open" label={`Edit room ${room.number}`} onClick={() => edit(room)} />
+      <IconButton
+        icon="remove"
+        tone="danger"
+        label={`Remove room ${room.number}`}
+        disabled={busy}
+        onClick={() => setRemoving(room)}
+      />
+    </>
+  );
 
   const edit = (room?: Room) =>
     ask({
@@ -119,39 +139,77 @@ const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
       key: "actions",
       header: "Actions",
       value: () => "",
-      render: (row) => (
-        <span className="flex gap-2">
-          <IconButton icon="open" label={`Edit room ${row.number}`} onClick={() => edit(row)} />
-          <IconButton
-            icon="remove"
-            tone="danger"
-            label={`Remove room ${row.number}`}
-            disabled={busy}
-            onClick={() => setRemoving(row)}
-          />
-        </span>
-      ),
+      render: (row) => <span className="flex gap-2">{actions(row)}</span>,
     });
   }
 
+  const empty = categories.length > 0 ? "No rooms yet." : "Add a category first.";
+
   return (
-    <Panel
-      action={
-        canManage && categories.length > 0 ? (
-          <Button variant="primary" onClick={() => edit()}>
-            Add room
-          </Button>
-        ) : null
-      }
-    >
-      <Table
-        caption="Rooms"
-        columns={columns}
-        rows={inventory.rooms}
-        rowKey={(row) => row.id}
-        pageSize={20}
-        empty={categories.length > 0 ? "No rooms yet." : "Add a category first."}
+    <>
+      <Stats
+        label="The hotel"
+        items={[
+          { label: "rooms", value: inventory.rooms.length },
+          { label: "floors", value: building.filter((each) => each.floor !== null).length },
+          {
+            label: "own price",
+            value: inventory.rooms.filter((room) => room.price !== null).length,
+            tone: "action",
+          },
+        ]}
       />
+      <Segmented
+        label="View"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "building", label: "Building" },
+          { value: "list", label: "List" },
+        ]}
+      />
+      <Panel
+        action={
+          canManage && categories.length > 0 ? (
+            <Button variant="primary" onClick={() => edit()}>
+              Add room
+            </Button>
+          ) : null
+        }
+      >
+        {view === "list" ? (
+          <Table
+            caption="Rooms"
+            columns={columns}
+            rows={inventory.rooms}
+            rowKey={(row) => row.id}
+            pageSize={20}
+            empty={empty}
+          />
+        ) : building.length === 0 ? (
+          <p className="text-muted">{empty}</p>
+        ) : (
+          building.map(({ floor, rooms }, level) => (
+            <Floor
+              key={floor ?? "none"}
+              label={floor === null ? "—" : String(floor)}
+              total={rooms.length}
+            >
+              {rooms.map((room, index) => (
+                <RoomCard
+                  key={room.id}
+                  number={room.number}
+                  category={room.category}
+                  price={money(priceOf(room), currency)}
+                  note={room.price === null ? undefined : "Own price"}
+                  actions={canManage ? actions(room) : undefined}
+                  delay={Math.min(level * 60 + index * 18, 320)}
+                />
+              ))}
+            </Floor>
+          ))
+        )}
+      </Panel>
       {removing ? (
         <ConfirmModal
           title={`Remove room ${removing.number}?`}
@@ -164,7 +222,7 @@ const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
           }}
         />
       ) : null}
-    </Panel>
+    </>
   );
 };
 

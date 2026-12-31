@@ -65,8 +65,8 @@ export const stripDays = (start: string, desk: Desk, length = 14): StripDay[] =>
   });
 
 /** Rooms grouped by floor, lowest first; those without one go last. */
-export const floors = (rooms: Room[]) => {
-  const byFloor = new Map<number | null, Room[]>();
+export const floors = <T extends Room>(rooms: T[]) => {
+  const byFloor = new Map<number | null, T[]>();
   for (const room of rooms) {
     const floor = floorOf(room);
     byFloor.set(floor, [...(byFloor.get(floor) ?? []), room]);

@@ -1,23 +1,17 @@
-"use client";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { Home } from "@/modules/hotels/home";
+import { Landing } from "@/modules/landing/landing";
 
-import { Loading } from "@hostaria/design-system";
-import type { User } from "@/lib/api";
-import { useData } from "@/lib/useData";
-import { Dashboard } from "@/modules/hotels/dashboard";
-import type { Desk } from "@/modules/hotels/desk";
-import { MenuScreen } from "@/modules/hotels/menuScreen";
-import { PlatformDashboard } from "@/modules/hotels/platformDashboard";
+const TITLE = "Hostaria - Free hotel management software";
 
-const HomePage = () => {
-  const { data: user, error } = useData<User>("me");
-  if (!user) return <Loading error={error} />;
-  // Administrators see the platform; a hotel's people, their hotel.
-  if (user.isAdmin) return <PlatformDashboard user={user} />;
-  return (
-    <MenuScreen<Desk> title={`Hello, ${user.name}`} source="desk">
-      {(screen) => <Dashboard {...screen} />}
-    </MenuScreen>
-  );
-};
+/** The same test decides the page and its title. An expired session is sent to sign in by Home. */
+const signedIn = async () => (await cookies()).has("hostaria_session");
+
+export const generateMetadata = async (): Promise<Metadata> =>
+  (await signedIn()) ? {} : { title: { absolute: TITLE }, alternates: { canonical: "/" } };
+
+/** The front door: the product for who arrives, their own day for who is signed in. */
+const HomePage = async () => ((await signedIn()) ? <Home /> : <Landing />);
 
 export default HomePage;

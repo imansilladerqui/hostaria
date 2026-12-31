@@ -225,6 +225,12 @@ docker compose -f compose.prod.yml exec backup pg_restore --clean --if-exists -d
 
 Passkeys belong to the domain: changing it means adding them again.
 
+## Two-step verification
+
+Compulsory for administrators, enforced on the server: until they add a passkey, the screens, the
+terminal and AI assistants open nothing else, and afterwards they cannot turn it off. Everyone else
+chooses. Someone who loses every device gets back with the terminal's reset, then adds a new one.
+
 ## Guest data
 
 Once a day the server forgets what the law no longer asks to keep, counted from the end of a
@@ -243,7 +249,6 @@ No address gets more than 10 messages an hour, whatever asks for them.
 
 ## Before real use
 
-- Make the second factor compulsory for administrators (today each user chooses it).
 - Move the token signing key out of the database into a secrets manager.
 - Copy the database backups off the server.
 
