@@ -68,7 +68,7 @@ describe("hotels", () => {
     fill("City", "Cadiz");
     click("Create hotel");
     expect((await screen.findByRole("alert")).textContent).toBe("Check the data");
-    click("Close");
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
@@ -84,13 +84,14 @@ describe("a hotel", () => {
     render(<HotelPage />);
     await screen.findByRole("button", { name: "Resend the invitation to Mara" });
     click("Resend the invitation to Mara");
+    click("Resend invitation");
     expect(await screen.findByText(/No email service yet/)).toBeDefined();
 
     await ready("Remove Mara");
     click("Remove Mara");
-    click("Cancel");
+    click("Go back");
     click("Remove Mara");
-    click("Yes, remove");
+    click("Remove from hotel");
     await waitFor(() => expect(calls(sent)).toContain("DELETE /api/hotels/h1/staff/2"));
 
     await ready("Invite someone");

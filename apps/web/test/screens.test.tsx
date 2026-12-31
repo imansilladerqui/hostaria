@@ -143,6 +143,7 @@ describe("administrators", () => {
       ).toBe(false),
     );
     click("Resend the invitation to John");
+    click("Resend invitation");
     await waitFor(() =>
       expect(sent.map((request) => request.call)).toContain("POST /api/admins/2/invitation/resend"),
     );

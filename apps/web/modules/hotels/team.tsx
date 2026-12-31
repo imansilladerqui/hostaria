@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   type Column,
+  ConfirmModal,
   IconButton,
   Panel,
   SelectField,
@@ -37,28 +38,11 @@ export const Team = ({
   /** Shown in the header of the table. */
   action?: ReactNode;
 }) => {
-  const [removing, setRemoving] = useState<string>();
+  const [asking, setAsking] = useState<{ about: "resend" | "remove"; person: Person }>();
+  const close = () => setAsking(undefined);
 
   const actions = (person: Person) => {
     if (person.id === you) return null;
-    if (removing === person.id) {
-      return (
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">Remove them from this hotel?</span>
-          <Button
-            variant="danger"
-            disabled={busy}
-            onClick={() => {
-              setRemoving(undefined);
-              onRemove(person);
-            }}
-          >
-            Yes, remove
-          </Button>
-          <Button onClick={() => setRemoving(undefined)}>Cancel</Button>
-        </span>
-      );
-    }
     return (
       <span className="flex gap-2">
         {person.invited ? (
@@ -66,7 +50,7 @@ export const Team = ({
             icon="resend"
             label={`Resend the invitation to ${person.name}`}
             disabled={busy}
-            onClick={() => onResend(person)}
+            onClick={() => setAsking({ about: "resend", person })}
           />
         ) : null}
         <IconButton
@@ -74,7 +58,7 @@ export const Team = ({
           tone="danger"
           label={`Remove ${person.name}`}
           disabled={busy}
-          onClick={() => setRemoving(person.id)}
+          onClick={() => setAsking({ about: "remove", person })}
         />
       </span>
     );
@@ -145,6 +129,31 @@ export const Team = ({
         pageSize={20}
         empty="Nobody is on the team yet."
       />
+      {asking?.about === "resend" ? (
+        <ConfirmModal
+          title={`Resend the invitation to ${asking.person.name}?`}
+          description={`A new link goes to ${asking.person.email}. The previous one stops working.`}
+          confirm="Resend invitation"
+          tone="primary"
+          onClose={close}
+          onConfirm={() => {
+            close();
+            onResend(asking.person);
+          }}
+        />
+      ) : null}
+      {asking?.about === "remove" ? (
+        <ConfirmModal
+          title={`Remove ${asking.person.name} from this hotel?`}
+          description="They lose access to it at once."
+          confirm="Remove from hotel"
+          onClose={close}
+          onConfirm={() => {
+            close();
+            onRemove(asking.person);
+          }}
+        />
+      ) : null}
     </Panel>
   );
 };

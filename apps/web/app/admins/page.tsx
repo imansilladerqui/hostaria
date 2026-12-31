@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   type Column,
+  ConfirmModal,
   CopyField,
   IconButton,
   Loading,
@@ -34,7 +35,9 @@ const AdminsPage = () => {
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<Admin>();
   const [adding, setAdding] = useState(false);
-  const [cancelling, setCancelling] = useState<string>();
+  const [cancelling, setCancelling] = useState<Admin>();
+  const [resending, setResending] = useState<Admin>();
+  const [removeError, setRemoveError] = useState<string>();
   const [addError, setAddError] = useState<string>();
 
   if (!me.data || !admins.data || !factors.data) {
@@ -71,15 +74,21 @@ const AdminsPage = () => {
   const resend = ({ id, email }: Admin) =>
     run(async () => delivered(email, await api(`admins/${id}/invitation/resend`, "POST")));
 
-  const remove = (event: FormEvent<HTMLFormElement>, admin: Admin) => {
-    event.preventDefault();
-    const form = Object.fromEntries(new FormData(event.currentTarget));
-    void run(async () => {
-      const proof = hasPasskey ? await confirmWithPasskey() : form;
-      await api(`admins/${admin.id}/remove`, "POST", proof);
-      setRemoving(undefined);
-      success(`${admin.email} is no longer an administrator`);
-    });
+  const remove = (admin: Admin, fields: object) => {
+    setBusy(true);
+    setRemoveError(undefined);
+    void (async () => {
+      try {
+        const proof = hasPasskey ? await confirmWithPasskey() : fields;
+        await api(`admins/${admin.id}/remove`, "POST", proof);
+        setRemoving(undefined);
+        success(`${admin.email} is no longer an administrator`);
+        await admins.reload();
+      } catch (cause) {
+        setRemoveError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      }
+      setBusy(false);
+    })();
   };
 
   const invite = (event: FormEvent<HTMLFormElement>) => {
@@ -143,35 +152,20 @@ const AdminsPage = () => {
       header: "Actions",
       value: () => "",
       render: (admin) =>
-        admin.invited && cancelling === admin.id ? (
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">Cancel the invitation?</span>
-            <Button
-              variant="danger"
-              disabled={busy}
-              onClick={() => {
-                setCancelling(undefined);
-                void run(() => api(`admins/${admin.id}/invitation`, "DELETE"));
-              }}
-            >
-              Yes, cancel it
-            </Button>
-            <Button onClick={() => setCancelling(undefined)}>Keep it</Button>
-          </span>
-        ) : admin.invited ? (
+        admin.invited ? (
           <span className="flex gap-2">
             <IconButton
               icon="resend"
               label={`Resend the invitation to ${admin.name}`}
               disabled={busy}
-              onClick={() => resend(admin)}
+              onClick={() => setResending(admin)}
             />
             <IconButton
               icon="cancel"
               tone="danger"
               label={`Cancel the invitation of ${admin.name}`}
               disabled={busy}
-              onClick={() => setCancelling(admin.id)}
+              onClick={() => setCancelling(admin)}
             />
           </span>
         ) : admin.id === myId ? null : (
@@ -221,36 +215,58 @@ const AdminsPage = () => {
           rowKey={(admin) => admin.id}
           pageSize={20}
         />
-        {removing ? (
-          <form
-            key={removing.id}
-            onSubmit={(event) => remove(event, removing)}
-            className="flex animate-rise flex-col gap-4 rounded-panel bg-ground p-4"
-          >
-            <p className="font-semibold wrap-anywhere">
-              Remove {removing.name}? Their account is deleted and they are signed out at once.
-            </p>
-            {hasPasskey ? null : (
-              <PasswordField
-                label="Confirm with your password"
-                name="password"
-                autoComplete="current-password"
-                required
-                autoFocus
-                className="max-w-sm"
-              />
-            )}
-            <div className="flex gap-2">
-              <Button type="submit" variant="primary" disabled={busy}>
-                Remove administrator
-              </Button>
-              <Button disabled={busy} onClick={() => setRemoving(undefined)}>
-                Cancel
-              </Button>
-            </div>
-          </form>
-        ) : null}
       </Panel>
+      {resending ? (
+        <ConfirmModal
+          title={`Resend the invitation to ${resending.name}?`}
+          description={`A new link goes to ${resending.email}. The previous one stops working.`}
+          confirm="Resend invitation"
+          tone="primary"
+          onClose={() => setResending(undefined)}
+          onConfirm={() => {
+            setResending(undefined);
+            void resend(resending);
+          }}
+        />
+      ) : null}
+      {cancelling ? (
+        <ConfirmModal
+          title={`Cancel the invitation of ${cancelling.name}?`}
+          description="The link stops working and the account is deleted."
+          confirm="Cancel invitation"
+          onClose={() => setCancelling(undefined)}
+          onConfirm={() => {
+            setCancelling(undefined);
+            void run(() => api(`admins/${cancelling.id}/invitation`, "DELETE"));
+          }}
+        />
+      ) : null}
+      {removing ? (
+        <ConfirmModal
+          title={`Remove ${removing.name}?`}
+          description="Their account is deleted and they are signed out at once."
+          confirm="Remove administrator"
+          busy={busy}
+          error={removeError}
+          onClose={() => {
+            setRemoving(undefined);
+            setRemoveError(undefined);
+          }}
+          onConfirm={(fields) => remove(removing, fields)}
+        >
+          {hasPasskey ? (
+            <p className="text-muted">You will confirm it with your passkey.</p>
+          ) : (
+            <PasswordField
+              label="Confirm with your password"
+              name="password"
+              autoComplete="current-password"
+              required
+              autoFocus
+            />
+          )}
+        </ConfirmModal>
+      ) : null}
       {adding ? (
         <Modal
           title="Add an administrator"

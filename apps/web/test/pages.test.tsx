@@ -293,7 +293,7 @@ describe("administrators with a passkey", () => {
     const sent = fakeApi(routes);
     render(<AdminsPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Remove John" }));
-    click("Cancel");
+    click("Go back");
     click("Remove John");
     click("Remove administrator");
     await waitFor(() =>
@@ -308,12 +308,13 @@ describe("administrators with a passkey", () => {
       );
     await ready("Resend the invitation to Ann");
     click("Resend the invitation to Ann");
+    click("Resend invitation");
     expect(await screen.findByText("Mail is down")).toBeDefined();
     await ready("Cancel the invitation of Ann");
     click("Cancel the invitation of Ann");
-    click("Keep it");
+    click("Go back");
     click("Cancel the invitation of Ann");
-    click("Yes, cancel it");
+    click("Cancel invitation");
     await waitFor(() => expect(calls(sent)).toContain("DELETE /api/admins/3/invitation"));
     await ready("Add administrator");
     click("Add administrator");
