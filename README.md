@@ -58,7 +58,7 @@ changes arrive only after packing a new version.
 - An administrator can remove another one, never themselves.
 - Anyone can change their password in "My account", opened from your name at the foot of the menu (it signs out their other browsers) or ask for a
   link from the sign-in screen. Either way an email tells the owner that the password changed.
-- "Activity log" shows an administrator what everyone did, and anyone else their own actions.
+- "Activity" shows an administrator what everyone did, and anyone else their own actions.
 
 ## Hotels and staff
 
