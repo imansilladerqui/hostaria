@@ -22,6 +22,7 @@ COPY --from=build /repo/apps/api/package.json ./
 COPY --from=build /repo/apps/api/dist dist
 COPY --from=build /repo/apps/api/src/modules/activity/migrations src/modules/activity/migrations
 COPY --from=build /repo/apps/api/src/modules/platform/migrations src/modules/platform/migrations
+COPY --from=build /repo/apps/api/src/modules/hotels/migrations src/modules/hotels/migrations
 # Where mail is kept while there is no mail service.
 RUN mkdir /repo/.mail && chown node /repo/.mail
 USER node

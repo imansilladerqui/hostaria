@@ -173,7 +173,9 @@ describe("connections and proposals", () => {
 
   it("confirms or discards what an AI proposed", async () => {
     const sent = await open({
-      "GET /api/proposals": [{ id: "q", clientName: "Claude", payload: { name: "New" } }],
+      "GET /api/proposals": [
+        { id: "q", clientName: "Claude", kind: "change_name", payload: { name: "New" } },
+      ],
     });
     click("Confirm change");
     await called(sent, "POST /api/proposals/q/confirm", undefined);

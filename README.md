@@ -13,8 +13,8 @@ In development, not yet deployed. The first version of this repository is kept u
 | Part                                                    | State   |
 | ------------------------------------------------------- | ------- |
 | Accounts, passkeys, administrators, activity log, email | Done    |
-| Hotels and staff                                        | Next    |
-| Rooms and rates                                         | Pending |
+| Hotels and staff                                        | Done    |
+| Rooms and rates                                         | Next    |
 | Bookings                                                | Pending |
 | Invoices and front-desk check-in                        | Pending |
 
@@ -55,6 +55,15 @@ changes arrive only after packing a new version.
 - Anyone can change their password in "My account" (it signs out their other browsers) or ask for a
   link from the sign-in screen.
 - "Activity log" shows an administrator what everyone did, and anyone else their own actions.
+
+## Hotels and staff
+
+A platform administrator creates each hotel in "Hotels" and invites its manager. Managers edit the
+details and invite their team (_Manager_ or _Reception_). Each person sees only their own hotels.
+Only administrators are shown the invitation link; everyone else's goes by email alone.
+
+In the terminal: `pnpm cli hotels`, `hotels team <id>` and `hotels invite`. An AI assistant can
+list hotels and propose an invitation, which you confirm on **My account**.
 
 ## Second factor
 
@@ -121,6 +130,7 @@ automatic fixes and posts a quality report.
 | `apps/api/src/kernel`           | What every module relies on. Knows no module.                      |
 | `apps/api/src/modules/activity` | AI proposals and the who-did-what log. Uses no module.             |
 | `apps/api/src/modules/platform` | Users, sessions and the OAuth server. Uses `activity`.             |
+| `apps/api/src/modules/hotels`   | Hotels and their teams. Uses `platform` and `activity`.            |
 | `apps/web`                      | Screens; each module's pieces in `modules/`. The only public port. |
 | `apps/cli`                      | Terminal tool; each module's commands in `modules/`.               |
 
@@ -136,7 +146,7 @@ automatic fixes and posts a quality report.
 6. When a module has to react to another without being known by it, the other announces and it
    registers, as `activity` does for confirmed proposals.
 
-Turning modules on and off per hotel comes with the hotels step.
+Turning modules on and off per hotel comes later.
 
 ## Conventions
 

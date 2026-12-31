@@ -6,7 +6,11 @@ const SRC = resolve(import.meta.dirname, "../src");
 const WEB_MODULES = resolve(import.meta.dirname, "../../web/modules");
 
 /** Each module and the modules it may use. New ones are declared here; no cycles. */
-const MODULES: Record<string, string[]> = { activity: [], platform: ["activity"] };
+const MODULES: Record<string, string[]> = {
+  activity: [],
+  platform: ["activity"],
+  hotels: ["platform", "activity"],
+};
 
 const filesIn = (root: string) =>
   readdirSync(root, { recursive: true, encoding: "utf8" })

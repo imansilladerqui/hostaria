@@ -8,6 +8,7 @@ import { api, type User } from "./api";
 
 const LINKS = [
   { href: "/", label: "Home" },
+  { href: "/hotels", label: "Hotels" },
   { href: "/account", label: "My account" },
   { href: "/activity", label: "Activity log" },
 ];

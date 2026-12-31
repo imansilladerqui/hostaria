@@ -24,6 +24,11 @@ const json =
 const tokens = json({ access_token: "a", refresh_token: "r", expires_in: 3600 });
 const credentials = () => join(home, "hostaria", "credentials.json");
 
+const loadHotels = async () => {
+  vi.resetModules();
+  const { hotelsCommand } = await import("../src/modules/hotels/commands.js");
+  return hotelsCommand;
+};
 const load = async () => {
   vi.resetModules();
   const { platformCommand } = await import("../src/modules/platform/commands.js");
@@ -188,5 +193,39 @@ describe("commands", () => {
 
   it("knows which commands are not its own", async () => {
     expect(await (await load())(["dance"])).toBe(false);
+  });
+});
+
+describe("hotels from the terminal", () => {
+  beforeEach(() => signedIn());
+  const team = json({
+    name: "Hotel Mar",
+    team: [{ name: "Mara", email: "mara@example.com", role: "manager" }],
+  });
+
+  it("lists your hotels and a team", async () => {
+    const run = await loadHotels();
+    routes["GET /api/hotels"] = json([]);
+    await run(["hotels"]);
+    routes["GET /api/hotels"] = json([{ id: "h", name: "Mar", city: "Sitges", role: "manager" }]);
+    await run(["hotels"]);
+    routes["GET /api/hotels/h"] = team;
+    await run(["hotels", "team", "h"]);
+    expect(output.join("\n")).toContain("Mar, Sitges (manager)");
+    expect(output.join("\n")).toContain("Mara <mara@example.com>  manager");
+  });
+
+  it("invites only after a yes", async () => {
+    const run = await loadHotels();
+    routes["GET /api/hotels/h"] = team;
+    const invite = ["hotels", "invite", "h", "a@example.com", "Ann", "reception"];
+    answer.value = "n";
+    await run(invite);
+    expect(sent).not.toContain("POST /api/hotels/h/staff");
+    answer.value = "y";
+    await run(invite);
+    expect(sent).toContain("POST /api/hotels/h/staff");
+    await expect(run(["hotels", "invite", "h"])).rejects.toThrow("hotels invite");
+    expect(await run(["whoami"])).toBe(false);
   });
 });

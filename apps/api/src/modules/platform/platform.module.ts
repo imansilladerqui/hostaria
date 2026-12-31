@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { ENV } from "../../kernel/db/tokens.js";
-import { createMailClient, MailClient } from "../../kernel/mail/mailClient.js";
 import { ActivityModule } from "../activity/index.js";
 import { AccessGuard } from "./accessGuard.js";
 import { AccountsService } from "./accounts.service.js";
@@ -20,6 +18,7 @@ import { PlatformMcpTools } from "./mcpTools.js";
 import { NameChange } from "./nameChange.js";
 import { OAuthService } from "./oauth.service.js";
 import { PasswordsService } from "./passwords.service.js";
+import { PeopleService } from "./people.service.js";
 import { FactorsService } from "./secondFactor/factors.service.js";
 
 @Module({
@@ -34,13 +33,9 @@ import { FactorsService } from "./secondFactor/factors.service.js";
     PasswordController,
   ],
   providers: [
-    {
-      provide: MailClient,
-      inject: [ENV],
-      useFactory: createMailClient,
-    },
     AccountsService,
     OAuthService,
+    PeopleService,
     NameChange,
     AdminsService,
     PasswordsService,
@@ -51,6 +46,6 @@ import { FactorsService } from "./secondFactor/factors.service.js";
     { provide: LoginThrottle, useFactory: () => new LoginThrottle() },
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
-  exports: [OAuthService],
+  exports: [OAuthService, PeopleService],
 })
 export class PlatformModule {}
