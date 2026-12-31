@@ -78,28 +78,6 @@ const HotelPage = () => {
         </Panel>
       ) : null}
       <div className="grid items-start gap-5">
-        <Team
-          action={
-            canManage ? (
-              <Button variant="primary" onClick={() => setInviting(true)}>
-                Invite someone
-              </Button>
-            ) : null
-          }
-          people={team}
-          you={me.data.id}
-          canManage={canManage}
-          busy={busy}
-          onResend={(person) =>
-            run(async () => told(await api(`${path}/staff/${person.id}/resend`, "POST")))
-          }
-          onRemove={(person) =>
-            run(async () => {
-              await api(`${path}/staff/${person.id}`, "DELETE");
-              success(`${person.name} is no longer on the team`);
-            })
-          }
-        />
         <Panel title="Details">
           {canManage ? (
             <HotelForm
@@ -125,6 +103,28 @@ const HotelPage = () => {
             </dl>
           )}
         </Panel>
+        <Team
+          action={
+            canManage ? (
+              <Button variant="primary" onClick={() => setInviting(true)}>
+                Invite someone
+              </Button>
+            ) : null
+          }
+          people={team}
+          you={me.data.id}
+          canManage={canManage}
+          busy={busy}
+          onResend={(person) =>
+            run(async () => told(await api(`${path}/staff/${person.id}/resend`, "POST")))
+          }
+          onRemove={(person) =>
+            run(async () => {
+              await api(`${path}/staff/${person.id}`, "DELETE");
+              success(`${person.name} is no longer on the team`);
+            })
+          }
+        />
       </div>
       {inviting ? (
         <Modal
