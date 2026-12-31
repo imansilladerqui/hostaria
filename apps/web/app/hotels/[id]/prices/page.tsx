@@ -2,10 +2,10 @@
 
 import { type Column, IconButton, Panel, Table, TextField } from "@hostaria/design-system";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
-import { type Category, money, toPrice } from "@/modules/hotels/inventory";
-import { InventoryScreen, type Screen } from "@/modules/hotels/inventoryScreen";
+import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
+import { type Category, type Inventory, money, toPrice } from "@/modules/hotels/inventory";
 
-const Prices = ({ inventory, busy, ask }: Screen) => {
+const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
   const { currency } = inventory;
   const edit = (category: Category) =>
     ask({
@@ -75,6 +75,8 @@ const Prices = ({ inventory, busy, ask }: Screen) => {
   );
 };
 
-const PricesPage = () => <InventoryScreen>{(screen) => <Prices {...screen} />}</InventoryScreen>;
+const PricesPage = () => (
+  <HotelScreen<Inventory> source="inventory">{(screen) => <Prices {...screen} />}</HotelScreen>
+);
 
 export default PricesPage;

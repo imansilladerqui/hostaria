@@ -55,6 +55,7 @@ export class StaffService implements OnModuleInit {
   }
 
   async team(actor: Actor, hotelId: string) {
+    await this.hotels.assertCanManage(actor, hotelId);
     const { hotel, role, canManage } = await this.hotels.access(actor, hotelId);
     const rows = await this.db.run({ hotelId }, (tx) =>
       tx
@@ -114,7 +115,7 @@ export class StaffService implements OnModuleInit {
     if (added.length === 0) {
       throw fail(HttpStatus.CONFLICT, "alreadyOnTeam", "That person is already on the team");
     }
-    await this.log(executor, actor, "staff.invited", input.email, hotel.name);
+    await this.log(executor, actor, "staff.invited", input.email, hotel);
     const url = invited ? this.people.invitationUrl(invited.token) : undefined;
     const content = {
       to: input.email,
@@ -150,7 +151,7 @@ export class StaffService implements OnModuleInit {
     );
     await this.people.replaceInvitation(userId, token);
     await this.db.transaction((tx) =>
-      this.log(tx, actor, "staff.invitationSent", person.email, hotel.name),
+      this.log(tx, actor, "staff.invitationSent", person.email, hotel),
     );
     return { ...delivery, email: person.email };
   }
@@ -178,7 +179,7 @@ export class StaffService implements OnModuleInit {
         tx,
       );
       if (elsewhere.length === 0) await this.people.discardInvited(tx, userId);
-      await this.log(tx, actor, "staff.removed", person?.email ?? "", hotel.name);
+      await this.log(tx, actor, "staff.removed", person?.email ?? "", hotel);
     });
   }
 
@@ -193,14 +194,20 @@ export class StaffService implements OnModuleInit {
     return member;
   }
 
-  private log(executor: Executor, actor: Actor, action: string, email: string, hotel: string) {
+  private log(
+    executor: Executor,
+    actor: Actor,
+    action: string,
+    email: string,
+    hotel: { id: string; name: string },
+  ) {
     return this.activity.record(executor, {
       userId: actor.user.id,
       actorName: actor.user.name,
       channel: actor.channel,
       clientName: actor.clientName,
       action,
-      detail: { email, hotel },
+      detail: { email, hotelId: hotel.id, hotel: hotel.name },
     });
   }
 }

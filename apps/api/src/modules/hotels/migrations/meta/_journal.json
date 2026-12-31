@@ -29,6 +29,41 @@
       "when": 1798728396489,
       "tag": "0003_no_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798729719328,
+      "tag": "0004_bookings",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798730831095,
+      "tag": "0005_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798731269994,
+      "tag": "0006_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798731559379,
+      "tag": "0007_desk_freedom",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798731859798,
+      "tag": "0008_floors",
+      "breakpoints": true
     }
   ]
 }

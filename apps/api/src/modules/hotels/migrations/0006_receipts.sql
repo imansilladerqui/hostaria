@@ -1,0 +1,1 @@
+ALTER TABLE "hotels"."payments" ADD COLUMN "reference" text;

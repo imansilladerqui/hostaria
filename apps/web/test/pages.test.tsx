@@ -43,9 +43,44 @@ beforeEach(() => vi.clearAllMocks());
 describe("home", () => {
   it("greets, shows the menu and signs out", async () => {
     const location = browserAt("/");
-    const sent = fakeApi({ "GET /api/me": ADMIN });
+    const sent = fakeApi({
+      "GET /api/me": ADMIN,
+      "GET /api/hotels": [],
+      "GET /api/overview": {
+        hotels: [
+          {
+            id: "h1",
+            name: "Hotel Mar",
+            city: "Sitges",
+            currency: "EUR",
+            rooms: 4,
+            team: 2,
+            guests: 3,
+            bookings: 3,
+            taken: 1,
+            newGuests: 2,
+            collected: 80,
+          },
+        ],
+        days: [
+          { guests: 0, bookings: 0, collected: {} },
+          { guests: 2, bookings: 1, collected: { EUR: 80 } },
+        ],
+        newHotels: 1,
+      },
+    });
     render(<HomePage />);
     expect(await screen.findByText("Hello, Jane")).toBeDefined();
+    const menu = screen.getAllByRole("link").map((link) => link.textContent);
+    expect(menu).not.toContain("Hotels");
+    expect(menu.indexOf("Administrators")).toBeLessThan(menu.indexOf("Activity"));
+    // Outside a hotel, an administrator has no hotel screens in the menu.
+    expect(menu).not.toContain("Planning");
+    expect(screen.getByRole("link", { name: "Hotel Mar" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Add hotel" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "New guests today" }).textContent).toContain(
+      "2 more than yesterday",
+    );
     click("Sign out");
     await waitFor(() => expect(location.assign).toHaveBeenCalledWith("/login"));
     expect(calls(sent)).toContain("DELETE /api/session");
@@ -115,7 +150,8 @@ describe("activity", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Show older" }));
     expect(await screen.findByText(/Accepted the invitation/)).toBeDefined();
     expect(screen.queryByRole("button", { name: "Show older" })).toBeNull();
-    expect(sent).toHaveLength(3);
+    // The menu asks for the hotels on its own.
+    expect(sent.filter(({ call }) => !call.endsWith("/api/hotels"))).toHaveLength(3);
   });
 
   it("shows anyone else their own, even when empty", async () => {

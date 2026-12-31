@@ -4,8 +4,10 @@ import type { Env } from "../../kernel/config/env.js";
 import { ENV } from "../../kernel/db/tokens.js";
 import { McpRegistry, mcpText } from "../../kernel/mcp/registry.js";
 import { ActivityService } from "../activity/index.js";
+import { recordsSchema } from "./booking.js";
 import { staffSchema } from "./hotel.js";
 import { HotelsService } from "./hotels.service.js";
+import { ADD_RECORDS, RecordsService, summary } from "./records.service.js";
 import { price } from "./room.js";
 import { RoomsService, SET_PRICE } from "./rooms.service.js";
 import { INVITE_STAFF } from "./staff.service.js";
@@ -17,6 +19,7 @@ export class HotelsMcpTools implements OnModuleInit {
     private readonly hotels: HotelsService,
     private readonly activity: ActivityService,
     private readonly rooms: RoomsService,
+    private readonly records: RecordsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -34,7 +37,7 @@ export class HotelsMcpTools implements OnModuleInit {
         "list_rooms",
         {
           description:
-            "Returns a hotel's room categories with their default price per night, and its rooms. A room with its own price overrides its category's.",
+            "Returns a hotel's room categories with their default price per night, and its rooms. A room with its own price overrides its category's. Only for its managers.",
           inputSchema: { hotelId: z.uuid().describe("From list_hotels") },
           annotations: { readOnlyHint: true },
         },
@@ -85,6 +88,38 @@ export class HotelsMcpTools implements OnModuleInit {
           return mcpText(
             `Proposal created, the price has not changed yet. Confirm it at ${this.env.PUBLIC_URL}/account (expires in 30 minutes).`,
           );
+        },
+      );
+      server.registerTool(
+        "add_records",
+        {
+          description:
+            "Proposes adding room categories, rooms, guests and bookings (with their charges and payments) to a hotel, together. Records name each other (a room its category, a booking its room number). What already exists is skipped. Send large sets in several calls. Nothing is added until the user confirms it on screen: tell them where, and do not claim it is done.",
+          inputSchema: { hotelId: z.uuid().describe("From list_hotels"), ...recordsSchema.shape },
+        },
+        async ({ hotelId, ...records }) => {
+          try {
+            const input = recordsSchema.parse(records);
+            const { hotel, added } = await this.records.rehearse(actor, hotelId, input);
+            const proposal = await this.activity.propose({
+              userId: actor.user.id,
+              clientName: actor.clientName ?? "Application",
+              kind: ADD_RECORDS,
+              payload: {
+                hotelId,
+                hotel: hotel.name,
+                summary: summary(added),
+                records: JSON.stringify(input),
+              },
+            });
+            if (!proposal) return mcpText("There are too many unconfirmed changes.", true);
+            return mcpText(
+              `Proposal created, nothing was added yet: ${summary(added)}. Confirm it at ${this.env.PUBLIC_URL}/account (expires in 30 minutes).`,
+            );
+          } catch (error) {
+            if (error instanceof HttpException) return mcpText(error.message, true);
+            throw error;
+          }
         },
       );
       server.registerTool(

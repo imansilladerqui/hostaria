@@ -181,7 +181,7 @@ const AdminsPage = () => {
   ];
 
   return (
-    <Shell user={me.data} title="Administrators">
+    <Shell user={me.data} title="Administrators" wide>
       {link ? (
         <Panel
           title={`Send this link to ${link.email}`}

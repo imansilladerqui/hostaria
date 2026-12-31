@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** No control or invisible characters: these are shown on screens and consent prompts. */
-const text = (max: number) =>
+export const text = (max: number) =>
   z
     .string()
     .trim()
@@ -18,7 +18,8 @@ export const newCategorySchema = categorySchema.extend({
   rooms: z.number().int().min(0).max(100).default(0),
 });
 export const priceSchema = z.object({ price });
-export const roomSchema = z.object({ number: text(10), categoryId: z.uuid(), price });
+export const floor = z.number().int().min(-5).max(200).nullable().default(null);
+export const roomSchema = z.object({ number: text(10), categoryId: z.uuid(), price, floor });
 
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type NewCategoryInput = z.infer<typeof newCategorySchema>;

@@ -15,3 +15,9 @@ Load the `devops-skills` skill at the start of every CI, Docker or deployment ta
 ## Conventions
 
 Everything in the project is in English. Module rules are in the README.
+
+## Roles
+
+Every action, screen and AI or terminal tool is controlled by role: platform administrator, hotel
+manager or reception. Decide who may do it before building it, enforce it on the server (hiding it
+on screen is not enough) and test that the others are refused. The table is in the README.

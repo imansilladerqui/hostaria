@@ -21,8 +21,7 @@ export const staffInvitationMail = (input: {
       `Hi ${input.name},`,
       `${input.inviterName} invited you to work at ${input.hotel} as ${ROLES[input.role]}. Choose your password to get started.`,
     ],
-    link: input.link,
-    button: "Choose my password",
+    action: { link: input.link, button: "Choose my password" },
     footnote:
       "This link is personal and works once, for 24 hours. If you did not expect it, ignore this message.",
   }),
@@ -46,8 +45,7 @@ export const staffAddedMail = (input: {
       `Hi ${input.name},`,
       `${input.inviterName} added you to ${input.hotel} as ${ROLES[input.role]}. Sign in with your usual account.`,
     ],
-    link: input.link,
-    button: "Open hostar.ia",
+    action: { link: input.link, button: "Open hostar.ia" },
     footnote: "If you did not expect it, you can ignore this message.",
   }),
 });

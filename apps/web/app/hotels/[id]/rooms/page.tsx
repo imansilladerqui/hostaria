@@ -12,11 +12,12 @@ import {
   TextField,
 } from "@hostaria/design-system";
 import { useState } from "react";
+import { floorOf } from "@/modules/hotels/building";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
-import { money, type Room, toPrice } from "@/modules/hotels/inventory";
-import { InventoryScreen, type Screen } from "@/modules/hotels/inventoryScreen";
+import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
+import { type Inventory, money, type Room, toPrice } from "@/modules/hotels/inventory";
 
-const Rooms = ({ inventory, busy, run, ask }: Screen) => {
+const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
   const { categories, currency, canManage } = inventory;
   const [removing, setRemoving] = useState<Room>();
   const categoryOf = (room: Room) => categories.find((each) => each.id === room.categoryId);
@@ -29,11 +30,16 @@ const Rooms = ({ inventory, busy, run, ask }: Screen) => {
         <FieldsForm
           submit={room ? "Save room" : "Add room"}
           busy={busy}
-          onSubmit={({ number, categoryId, price }) =>
+          onSubmit={({ number, categoryId, price, floor }) =>
             send({
               path: room ? `rooms/${room.id}` : "rooms",
               method: room ? "PATCH" : "POST",
-              body: { number, categoryId, price: toPrice(price) },
+              body: {
+                number,
+                categoryId,
+                price: toPrice(price),
+                floor: floor === "" ? null : Number(floor),
+              },
               done: room ? "Room saved" : "Room added",
             })
           }
@@ -45,6 +51,17 @@ const Rooms = ({ inventory, busy, run, ask }: Screen) => {
             defaultValue={room?.number}
             maxLength={10}
             required
+          />
+          <TextField
+            label="Floor, optional"
+            name="floor"
+            type="number"
+            inputMode="numeric"
+            defaultValue={room?.floor ?? ""}
+            placeholder="From the number…"
+            min={-5}
+            max={200}
+            step={1}
           />
           <SelectField label="Category" name="categoryId" defaultValue={room?.categoryId}>
             {categories.map((category) => (
@@ -70,6 +87,13 @@ const Rooms = ({ inventory, busy, run, ask }: Screen) => {
 
   const columns: Column<Room>[] = [
     { key: "number", header: "Number", value: (row) => row.number, sortable: true, filter: "text" },
+    {
+      key: "floor",
+      header: "Floor",
+      value: (row) => floorOf({ ...row, category: "", price: null }) ?? "",
+      sortable: true,
+      filter: "select",
+    },
     {
       key: "category",
       header: "Category",
@@ -145,6 +169,8 @@ const Rooms = ({ inventory, busy, run, ask }: Screen) => {
   );
 };
 
-const RoomsPage = () => <InventoryScreen>{(screen) => <Rooms {...screen} />}</InventoryScreen>;
+const RoomsPage = () => (
+  <HotelScreen<Inventory> source="inventory">{(screen) => <Rooms {...screen} />}</HotelScreen>
+);
 
 export default RoomsPage;

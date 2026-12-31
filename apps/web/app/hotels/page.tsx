@@ -1,22 +1,12 @@
 "use client";
 
-import {
-  Badge,
-  Button,
-  type Column,
-  IconButton,
-  Loading,
-  Modal,
-  Panel,
-  Table,
-} from "@hostaria/design-system";
+import { Badge, type Column, IconButton, Loading, Panel, Table } from "@hostaria/design-system";
 import Link from "next/link";
-import { useState } from "react";
-import { api, type User } from "@/lib/api";
-import { success } from "@/lib/notice";
+import type { User } from "@/lib/api";
+import { managed } from "@/lib/chosenHotel";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
-import { HotelForm } from "@/modules/hotels/hotelForm";
+import { AddHotel } from "@/modules/hotels/addHotel";
 import { ROLES, type Role } from "@/modules/hotels/team";
 
 type Listed = { id: string; name: string; city: string; role: Role | null };
@@ -26,11 +16,15 @@ const COLUMNS: Column<Listed>[] = [
     key: "hotel",
     header: "Hotel",
     value: (hotel) => hotel.name,
-    render: (hotel) => (
-      <Link href={`/hotels/${hotel.id}`} className="font-semibold underline">
-        {hotel.name}
-      </Link>
-    ),
+    render: (hotel) =>
+      // Its settings are not for reception.
+      managed(hotel) ? (
+        <Link href={`/hotels/${hotel.id}`} className="font-semibold underline">
+          {hotel.name}
+        </Link>
+      ) : (
+        <b>{hotel.name}</b>
+      ),
     sortable: true,
     filter: "text",
   },
@@ -54,37 +48,13 @@ const COLUMNS: Column<Listed>[] = [
 const HotelsPage = () => {
   const me = useData<User>("me");
   const hotels = useData<Listed[]>("hotels");
-  const [busy, setBusy] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [error, setError] = useState<string>();
-
   if (!me.data || !hotels.data) return <Loading error={me.error ?? hotels.error} />;
 
-  const create = async (hotel: object) => {
-    setBusy(true);
-    setError(undefined);
-    try {
-      await api("hotels", "POST", hotel);
-      setAdding(false);
-      success("Hotel created");
-      await hotels.reload();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
-    }
-    setBusy(false);
-  };
-
   return (
-    <Shell user={me.data} title="Hotels">
+    <Shell user={me.data} title="Hotels" wide>
       <Panel
         title={me.data.isAdmin ? "All hotels" : "Your hotels"}
-        action={
-          me.data.isAdmin ? (
-            <Button variant="primary" onClick={() => setAdding(true)}>
-              Add hotel
-            </Button>
-          ) : null
-        }
+        action={me.data.isAdmin ? <AddHotel onAdded={hotels.reload} /> : null}
       >
         <Table
           caption="Hotels"
@@ -95,18 +65,6 @@ const HotelsPage = () => {
           empty="There are no hotels yet."
         />
       </Panel>
-      {adding ? (
-        <Modal
-          title="Add a hotel"
-          error={error}
-          onClose={() => {
-            setAdding(false);
-            setError(undefined);
-          }}
-        >
-          <HotelForm submit="Create hotel" busy={busy} onSubmit={create} />
-        </Modal>
-      ) : null}
     </Shell>
   );
 };

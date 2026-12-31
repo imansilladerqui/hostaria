@@ -133,6 +133,108 @@ export const describeEntry = ({ action, detail }: Entry) => {
           Set the price of <b>{detail.item}</b> at {detail.hotel} to {detail.price}
         </>
       );
+    case "guest.created":
+      return <>Added a guest at {detail.hotel}</>;
+    case "guest.updated":
+      return <>Changed a guest at {detail.hotel}</>;
+    case "guest.removed":
+      return <>Removed a guest from {detail.hotel}</>;
+    case "booking.created":
+      return (
+        <>
+          Booked <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.updated":
+      return (
+        <>
+          Changed the booking of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.cancelled":
+      return (
+        <>
+          Cancelled the booking of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "records.added":
+      return (
+        <>
+          Added {detail.item} to <b>{detail.hotel}</b>
+        </>
+      );
+    case "booking.checkedIn":
+      return (
+        <>
+          Checked in <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.checkedOut":
+      return (
+        <>
+          Checked out <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "charge.added":
+      return (
+        <>
+          Added a charge of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "charge.removed":
+      return (
+        <>
+          Removed a charge of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "payment.added":
+      return (
+        <>
+          Recorded a payment of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "payment.removed":
+      return (
+        <>
+          Removed a payment of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.noShow":
+      return (
+        <>
+          Marked as no-show <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.extended":
+      return (
+        <>
+          Extended the stay of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.reopened":
+      return (
+        <>
+          Took back a step of the booking of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.shortened":
+      return (
+        <>
+          Ended early the stay of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "refund.added":
+      return (
+        <>
+          Recorded a refund of <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "booking.moved":
+      return (
+        <>
+          Changed the room to <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
     default:
       return action;
   }

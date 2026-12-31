@@ -1,5 +1,11 @@
 export type Category = { id: string; name: string; price: number | null };
-export type Room = { id: string; number: string; categoryId: string; price: number | null };
+export type Room = {
+  id: string;
+  number: string;
+  categoryId: string;
+  floor: number | null;
+  price: number | null;
+};
 export type Inventory = {
   name: string;
   currency: string;

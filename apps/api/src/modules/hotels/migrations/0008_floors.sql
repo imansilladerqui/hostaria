@@ -1,0 +1,1 @@
+ALTER TABLE "hotels"."rooms" ADD COLUMN "floor" integer;
