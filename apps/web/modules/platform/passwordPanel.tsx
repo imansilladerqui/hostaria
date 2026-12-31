@@ -31,9 +31,9 @@ export const PasswordPanel = ({
   return (
     <Panel title="Password" description="Changing it signs out your other browsers.">
       {open ? (
-        <form onSubmit={submit} className="flex max-w-sm flex-col gap-4">
+        <form onSubmit={submit} className="grid items-start gap-4 sm:grid-cols-2">
           {hasPasskey ? (
-            <p className="text-muted">You will confirm it with your passkey.</p>
+            <p className="text-muted sm:col-span-2">You will confirm it with your passkey.</p>
           ) : (
             <PasswordField
               label="Current password"
@@ -50,7 +50,7 @@ export const PasswordPanel = ({
             minLength={14}
             required
           />
-          <div className="flex gap-2">
+          <div className="mt-3 flex justify-end gap-2 sm:col-span-2">
             <Button type="submit" variant="primary" disabled={busy}>
               Save password
             </Button>

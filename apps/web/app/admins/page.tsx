@@ -245,7 +245,7 @@ const AdminsPage = () => {
             setAddError(undefined);
           }}
         >
-          <form className="flex flex-col gap-4" onSubmit={invite}>
+          <form className="grid items-start gap-4 sm:grid-cols-2" onSubmit={invite}>
             <TextField
               label="Name"
               name="name"
@@ -263,7 +263,7 @@ const AdminsPage = () => {
               spellCheck={false}
             />
             {hasPasskey ? (
-              <p className="text-muted">You will confirm it with your passkey.</p>
+              <p className="text-muted sm:col-span-2">You will confirm it with your passkey.</p>
             ) : (
               <PasswordField
                 label="Your password"
@@ -272,7 +272,12 @@ const AdminsPage = () => {
                 required
               />
             )}
-            <Button type="submit" variant="primary" disabled={busy} className="mt-3 self-end">
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={busy}
+              className="mt-3 justify-self-end sm:col-span-2"
+            >
               Create invitation link
             </Button>
           </form>

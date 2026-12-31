@@ -161,7 +161,7 @@ export const InviteForm = ({
     onInvite(Object.fromEntries(new FormData(event.currentTarget)));
   };
   return (
-    <form onSubmit={send} className="flex flex-col gap-4">
+    <form onSubmit={send} className="grid items-start gap-4 sm:grid-cols-2">
       <TextField
         label="Name"
         name="name"
@@ -182,7 +182,12 @@ export const InviteForm = ({
         <option value="reception">{ROLES.reception}</option>
         <option value="manager">{ROLES.manager}</option>
       </SelectField>
-      <Button type="submit" variant="primary" disabled={busy} className="mt-3 self-end">
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={busy}
+        className="mt-3 justify-self-end sm:col-span-2"
+      >
         Send invitation
       </Button>
     </form>
