@@ -16,6 +16,8 @@ import { ZodPipe } from "../../kernel/http/zodPipe.js";
 import {
   type CategoryInput,
   categorySchema,
+  type NewCategoryInput,
+  newCategorySchema,
   type PriceInput,
   priceSchema,
   type RoomInput,
@@ -37,7 +39,7 @@ export class RoomsController {
   addCategory(
     @CurrentActor() actor: Actor,
     @Param("hotelId", ParseUUIDPipe) hotelId: string,
-    @Body(new ZodPipe(categorySchema)) body: CategoryInput,
+    @Body(new ZodPipe(newCategorySchema)) body: NewCategoryInput,
   ) {
     return this.rooms.addCategory(actor, hotelId, body);
   }

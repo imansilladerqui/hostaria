@@ -1,7 +1,6 @@
 import {
   foreignKey,
   index,
-  integer,
   numeric,
   pgSchema,
   primaryKey,
@@ -52,7 +51,6 @@ export const categories = schema.table(
     id: uuid().primaryKey().defaultRandom(),
     hotelId: hotelId(),
     name: text().notNull(),
-    capacity: integer().notNull(),
     /** What a night costs in a room of this category, unless the room says otherwise. */
     price: money(),
     createdAt: createdAt(),

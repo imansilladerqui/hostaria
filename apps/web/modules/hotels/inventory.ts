@@ -1,4 +1,4 @@
-export type Category = { id: string; name: string; capacity: number; price: number | null };
+export type Category = { id: string; name: string; price: number | null };
 export type Room = { id: string; number: string; categoryId: string; price: number | null };
 export type Inventory = {
   name: string;

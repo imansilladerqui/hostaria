@@ -25,7 +25,7 @@ const CLERK = { email: "rui@example.com", name: "Rui Paz", role: "reception" };
 type Inventory = {
   canManage: boolean;
   currency: string;
-  categories: { id: string; name: string; capacity: number; price: number | null }[];
+  categories: { id: string; name: string; price: number | null }[];
   rooms: { id: string; number: string; categoryId: string; price: number | null }[];
 };
 
@@ -39,9 +39,7 @@ const setUp = async () => {
   const admin = new Browser();
   await admin.login(ADMIN.password, ADMIN.email);
   const hotel = await idFrom(await admin.request("/api/hotels", { method: "POST", body: HOTEL }));
-  const double = await idFrom(
-    await send(admin, "POST", `${hotel}/categories`, { name: "Double", capacity: 2 }),
-  );
+  const double = await idFrom(await send(admin, "POST", `${hotel}/categories`, { name: "Double" }));
   return { admin, hotel, double };
 };
 
@@ -67,16 +65,16 @@ describe("categories, prices and rooms", () => {
     await send(admin, "POST", `${hotel}/rooms`, { ...room, number: "102", price: 120 });
     let seen = await inventory(admin, hotel);
     expect(seen).toMatchObject({ canManage: true, currency: "EUR" });
-    expect(seen.categories).toEqual([{ id: double, name: "Double", capacity: 2, price: 90.5 }]);
+    expect(seen.categories).toEqual([{ id: double, name: "Double", price: 90.5 }]);
     expect(seen.rooms.map((each) => [each.number, each.price])).toEqual([
       ["101", null],
       ["102", 120],
     ]);
 
     await send(admin, "PATCH", `${hotel}/rooms/${id}`, { ...room, number: "103", price: 99 });
-    await send(admin, "PATCH", `${hotel}/categories/${double}`, { name: "Twin", capacity: 3 });
+    await send(admin, "PATCH", `${hotel}/categories/${double}`, { name: "Twin" });
     seen = await inventory(admin, hotel);
-    expect(seen.categories[0]).toMatchObject({ name: "Twin", capacity: 3, price: 90.5 });
+    expect(seen.categories[0]).toMatchObject({ name: "Twin", price: 90.5 });
     expect(seen.rooms.map((each) => each.number)).toEqual(["102", "103"]);
 
     const inUse = await send(admin, "DELETE", `${hotel}/categories/${double}`);
@@ -86,9 +84,20 @@ describe("categories, prices and rooms", () => {
     expect((await inventory(admin, hotel)).categories).toEqual([]);
   });
 
+  it("creates a category with its rooms, numbered after the highest", async () => {
+    const { admin, hotel, double } = await setUp();
+    await send(admin, "POST", `${hotel}/categories`, { name: "Family", rooms: 2 });
+    await send(admin, "POST", `${hotel}/rooms`, { number: "A1", categoryId: double, price: null });
+    await send(admin, "POST", `${hotel}/categories`, { name: "Suite", rooms: 1 });
+    const numbers = (await inventory(admin, hotel)).rooms.map((each) => each.number);
+    expect(numbers).toEqual(["101", "102", "103", "A1"]);
+    const many = await send(admin, "POST", `${hotel}/categories`, { name: "Huge", rooms: 101 });
+    expect(many.status).toBe(422);
+  });
+
   it("refuses repeated names, wrong prices and what belongs to another hotel", async () => {
     const { admin, hotel, double } = await setUp();
-    const twice = await send(admin, "POST", `${hotel}/categories`, { name: "Double", capacity: 2 });
+    const twice = await send(admin, "POST", `${hotel}/categories`, { name: "Double" });
     expect(twice.status).toBe(409);
     const room = { number: "1", categoryId: double, price: null };
     await send(admin, "POST", `${hotel}/rooms`, room);
@@ -112,7 +121,7 @@ describe("categories, prices and rooms", () => {
     expect((await inventory(clerk, hotel)).canManage).toBe(false);
     const price = await send(clerk, "PUT", `${hotel}/categories/${double}/price`, { price: 1 });
     expect(price.status).toBe(403);
-    const add = await send(clerk, "POST", `${hotel}/categories`, { name: "Suite", capacity: 2 });
+    const add = await send(clerk, "POST", `${hotel}/categories`, { name: "Suite" });
     expect(add.status).toBe(403);
   });
 

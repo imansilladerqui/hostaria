@@ -26,11 +26,11 @@ const Categories = ({ inventory, busy, run, ask }: Screen) => {
         <FieldsForm
           submit={category ? "Save category" : "Add category"}
           busy={busy}
-          onSubmit={({ name, capacity }) =>
+          onSubmit={({ name, rooms }) =>
             send({
               path: category ? `categories/${category.id}` : "categories",
               method: category ? "PATCH" : "POST",
-              body: { name, capacity: Number(capacity) },
+              body: category ? { name } : { name, rooms: Number(rooms) },
               done: category ? "Category saved" : "Category added",
             })
           }
@@ -43,23 +43,24 @@ const Categories = ({ inventory, busy, run, ask }: Screen) => {
             maxLength={60}
             required
           />
-          <TextField
-            label="Guests"
-            name="capacity"
-            type="number"
-            inputMode="numeric"
-            defaultValue={category?.capacity ?? 2}
-            min={1}
-            max={20}
-            required
-          />
+          {category ? null : (
+            <TextField
+              label="Rooms"
+              name="rooms"
+              type="number"
+              inputMode="numeric"
+              defaultValue={1}
+              min={0}
+              max={100}
+              required
+            />
+          )}
         </FieldsForm>
       ),
     });
 
   const columns: Column<Category>[] = [
     { key: "name", header: "Name", value: (row) => row.name, sortable: true, filter: "text" },
-    { key: "capacity", header: "Guests", value: (row) => row.capacity, sortable: true },
     { key: "rooms", header: "Rooms", value: count, sortable: true },
   ];
   if (inventory.canManage) {

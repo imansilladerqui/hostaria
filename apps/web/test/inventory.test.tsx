@@ -17,7 +17,7 @@ const INVENTORY = {
   name: "Hotel Mar",
   currency: "EUR",
   canManage: true,
-  categories: [{ id: "c1", name: "Double", capacity: 2, price: 90 }],
+  categories: [{ id: "c1", name: "Double", price: 90 }],
   rooms: [
     { id: "r1", number: "101", categoryId: "c1", price: null },
     { id: "r2", number: "102", categoryId: "c1", price: 120 },
@@ -68,7 +68,7 @@ describe("when something is missing or refused", () => {
   });
 
   it("lets reception read prices and categories", async () => {
-    const unset = [{ id: "c1", name: "Double", capacity: 2, price: null }];
+    const unset = [{ id: "c1", name: "Double", price: null }];
     await open(PricesPage, { canManage: false, categories: unset });
     expect(screen.getByText("Not set")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Set the price of Double" })).toBeNull();
@@ -105,12 +105,13 @@ describe("categories and prices", () => {
     const sent = await open(CategoriesPage);
     click("Add category");
     fill("Name", "Suite");
+    fill("Rooms", "3");
     last("Add category");
-    await called(sent, `POST ${BASE}/categories`, { name: "Suite", capacity: 2 });
+    await called(sent, `POST ${BASE}/categories`, { name: "Suite", rooms: 3 });
     click("Edit Double");
-    fill("Guests", "3");
+    fill("Name", "Twin");
     click("Save category");
-    await called(sent, `PATCH ${BASE}/categories/c1`, { name: "Double", capacity: 3 });
+    await called(sent, `PATCH ${BASE}/categories/c1`, { name: "Twin" });
     click("Remove Double");
     click("Remove category");
     await called(sent, `DELETE ${BASE}/categories/c1`, undefined);

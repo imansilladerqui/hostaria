@@ -18,6 +18,10 @@ In development, not yet deployed. The first version of this repository is kept u
 | Bookings                                                | Pending |
 | Invoices and front-desk check-in                        | Pending |
 
+**Design requirement:** most hotels will arrive by importing from their current PMS; typing things in
+by hand will be the exception. Imported categories and rooms keep their own names and numbers, so new
+data models must be able to take them as they are (and be matched again on a later import).
+
 **Built with** TypeScript, NestJS, Next.js, React, Postgres, Drizzle, Tailwind and Docker. Needs
 Node 24, pnpm and Docker.
 
@@ -63,7 +67,8 @@ details and invite their team (_Manager_ or _Reception_). Each person sees only 
 
 A hotel has its own tabs: **Overview**, **Team**, **Rooms**, **Categories** and **Prices**.
 
-Each hotel has its room **categories**, a default price per night for each, and its **rooms**. A room
+Each hotel has its room **categories**, a default price per night for each, and its **rooms**. A new
+category can create its rooms at once, numbered after the highest. A room
 may have a price of its own, which replaces its category's. Managers and administrators change them;
 reception only looks. A connected AI assistant can read them and propose a default price, which
 changes only when you confirm it.

@@ -5,7 +5,7 @@ import type { Executor } from "../../kernel/db/client.js";
 import type { Actor } from "../../kernel/http/actor.js";
 import { ActivityService } from "../activity/index.js";
 import { fail, HotelsService } from "./hotels.service.js";
-import { type CategoryInput, priceSchema, type RoomInput } from "./room.js";
+import { type CategoryInput, type NewCategoryInput, priceSchema, type RoomInput } from "./room.js";
 import { categories, rooms } from "./schema.js";
 import { HotelsDb } from "./scope.js";
 
@@ -50,7 +50,6 @@ export class RoomsService implements OnModuleInit {
         .select({
           id: categories.id,
           name: categories.name,
-          capacity: categories.capacity,
           price: categories.price,
         })
         .from(categories)
@@ -69,12 +68,13 @@ export class RoomsService implements OnModuleInit {
     }));
   }
 
-  addCategory(actor: Actor, hotelId: string, input: CategoryInput) {
+  addCategory(actor: Actor, hotelId: string, { rooms: count, ...input }: NewCategoryInput) {
     return this.change(actor, hotelId, "category.created", input.name, async (tx) => {
       const [added] = await tx
         .insert(categories)
         .values({ ...input, hotelId })
         .returning({ id: categories.id });
+      if (added && count > 0) await this.addNumbered(tx, hotelId, added.id, count);
       return added;
     });
   }
@@ -134,6 +134,25 @@ export class RoomsService implements OnModuleInit {
         .returning({ name: rooms.number });
       return done;
     });
+  }
+
+  /** Rooms numbered after the highest one the hotel has, starting at 101. */
+  private async addNumbered(tx: Executor, hotelId: string, categoryId: string, count: number) {
+    const taken = await tx
+      .select({ number: rooms.number })
+      .from(rooms)
+      .where(eq(rooms.hotelId, hotelId));
+    const last = Math.max(
+      100,
+      ...taken.map((room) => Number(room.number)).filter(Number.isInteger),
+    );
+    await tx.insert(rooms).values(
+      Array.from({ length: count }, (_, index) => ({
+        hotelId,
+        categoryId,
+        number: String(last + index + 1),
+      })),
+    );
   }
 
   /** The one way rooms and categories change: by a manager, inside the hotel, and logged. */

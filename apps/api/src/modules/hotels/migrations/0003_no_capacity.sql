@@ -1,0 +1,1 @@
+ALTER TABLE "hotels"."categories" DROP COLUMN "capacity";
