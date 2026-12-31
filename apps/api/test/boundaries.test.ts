@@ -77,6 +77,13 @@ describe("module boundaries", () => {
     expect(broken).toEqual([]);
   });
 
+  it("hotel data is reached only through its scope, where the database keeps hotels apart", () => {
+    const broken = filesIn(join(SRC, "modules/hotels")).filter(
+      (file) => !file.endsWith("/scope.ts") && /\bDB\b/.test(readFileSync(file, "utf8")),
+    );
+    expect(broken).toEqual([]);
+  });
+
   it("a module's screens only use the screens of modules it may use", () => {
     const broken = filesIn(WEB_MODULES).flatMap((file) => {
       const [owner = ""] = split(WEB_MODULES, file);

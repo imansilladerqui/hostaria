@@ -1,8 +1,8 @@
 import { HttpException, HttpStatus, Inject, Injectable, type OnModuleInit } from "@nestjs/common";
 import { and, asc, eq } from "drizzle-orm";
 import type { Env } from "../../kernel/config/env.js";
-import type { Database, Executor } from "../../kernel/db/client.js";
-import { DB, ENV } from "../../kernel/db/tokens.js";
+import type { Executor } from "../../kernel/db/client.js";
+import { ENV } from "../../kernel/db/tokens.js";
 import type { Actor } from "../../kernel/http/actor.js";
 import { type Mail, MailClient } from "../../kernel/mail/mailClient.js";
 import { WindowCounter } from "../../kernel/windowCounter.js";
@@ -12,6 +12,7 @@ import { type StaffInput, staffSchema } from "./hotel.js";
 import { fail, HotelsService } from "./hotels.service.js";
 import { staffAddedMail, staffInvitationMail } from "./mails/staffInvitation.js";
 import { members } from "./schema.js";
+import { HotelsDb } from "./scope.js";
 
 export const INVITE_STAFF = "invite_staff";
 const MAX_INVITES_PER_HOUR = 20;
@@ -27,7 +28,7 @@ export class StaffService implements OnModuleInit {
   private readonly sends = new WindowCounter(60 * 60 * 1000);
 
   constructor(
-    @Inject(DB) private readonly db: Database,
+    private readonly db: HotelsDb,
     @Inject(ENV) private readonly env: Env,
     private readonly hotels: HotelsService,
     private readonly people: PeopleService,
@@ -37,7 +38,11 @@ export class StaffService implements OnModuleInit {
 
   onModuleInit() {
     this.people.onRemoved(async (executor, userId) => {
-      await executor.delete(members).where(eq(members.userId, userId));
+      await this.db.run(
+        { all: true },
+        (tx) => tx.delete(members).where(eq(members.userId, userId)),
+        executor,
+      );
     });
     // Asked by an AI and confirmed on screen. Permission is checked again at this moment.
     this.activity.onConfirm(INVITE_STAFF, async (tx, actor, payload) => {
@@ -51,11 +56,13 @@ export class StaffService implements OnModuleInit {
 
   async team(actor: Actor, hotelId: string) {
     const { hotel, role, canManage } = await this.hotels.access(actor, hotelId);
-    const rows = await this.db
-      .select({ userId: members.userId, role: members.role })
-      .from(members)
-      .where(eq(members.hotelId, hotelId))
-      .orderBy(asc(members.createdAt));
+    const rows = await this.db.run({ hotelId }, (tx) =>
+      tx
+        .select({ userId: members.userId, role: members.role })
+        .from(members)
+        .where(eq(members.hotelId, hotelId))
+        .orderBy(asc(members.createdAt)),
+    );
     const people = await this.people.byIds(rows.map((row) => row.userId));
     const team = rows.flatMap((row) => {
       const person = people.find((candidate) => candidate.id === row.userId);
@@ -94,11 +101,16 @@ export class StaffService implements OnModuleInit {
     const invited = await this.people.createInvited(executor, input);
     const userId = invited?.userId ?? (await this.people.idByEmail(executor, input.email));
     if (!userId) throw new Error("Could not find the account");
-    const added = await executor
-      .insert(members)
-      .values({ hotelId: hotel.id, userId, role: input.role })
-      .onConflictDoNothing()
-      .returning({ userId: members.userId });
+    const added = await this.db.run(
+      { hotelId: hotel.id },
+      (tx) =>
+        tx
+          .insert(members)
+          .values({ hotelId: hotel.id, userId, role: input.role })
+          .onConflictDoNothing()
+          .returning({ userId: members.userId }),
+      executor,
+    );
     if (added.length === 0) {
       throw fail(HttpStatus.CONFLICT, "alreadyOnTeam", "That person is already on the team");
     }
@@ -137,7 +149,9 @@ export class StaffService implements OnModuleInit {
       }),
     );
     await this.people.replaceInvitation(userId, token);
-    await this.log(this.db, actor, "staff.invitationSent", person.email, hotel.name);
+    await this.db.transaction((tx) =>
+      this.log(tx, actor, "staff.invitationSent", person.email, hotel.name),
+    );
     return { ...delivery, email: person.email };
   }
 
@@ -150,18 +164,31 @@ export class StaffService implements OnModuleInit {
     await this.member(hotelId, userId);
     const [person] = await this.people.byIds([userId]);
     await this.db.transaction(async (tx) => {
-      await tx.delete(members).where(and(eq(members.hotelId, hotelId), eq(members.userId, userId)));
-      const elsewhere = await tx.select().from(members).where(eq(members.userId, userId)).limit(1);
+      await this.db.run(
+        { hotelId },
+        (scoped) =>
+          scoped
+            .delete(members)
+            .where(and(eq(members.hotelId, hotelId), eq(members.userId, userId))),
+        tx,
+      );
+      const elsewhere = await this.db.run(
+        { userId },
+        (scoped) => scoped.select().from(members).where(eq(members.userId, userId)).limit(1),
+        tx,
+      );
       if (elsewhere.length === 0) await this.people.discardInvited(tx, userId);
       await this.log(tx, actor, "staff.removed", person?.email ?? "", hotel.name);
     });
   }
 
   private async member(hotelId: string, userId: string) {
-    const [member] = await this.db
-      .select()
-      .from(members)
-      .where(and(eq(members.hotelId, hotelId), eq(members.userId, userId)));
+    const [member] = await this.db.run({ hotelId }, (tx) =>
+      tx
+        .select()
+        .from(members)
+        .where(and(eq(members.hotelId, hotelId), eq(members.userId, userId))),
+    );
     if (!member) throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
     return member;
   }

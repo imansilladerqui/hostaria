@@ -65,6 +65,11 @@ Only administrators are shown the invitation link; everyone else's goes by email
 In the terminal: `pnpm cli hotels`, `hotels team <id>` and `hotels invite`. An AI assistant can
 list hotels and propose an invitation, which you confirm on **My account**.
 
+The database keeps hotels apart too (Row Level Security): the module's queries run as the
+`hostaria_hotels` role and say which hotel they are for, so one that forgets its filter returns
+nothing of the others. A new hotel table needs its policy, and a test fails without it. The database
+user that runs the migrations must be allowed to create roles.
+
 ## Second factor
 
 Each user switches it on in "My account" and adds a passkey. After the password, signing in asks for
@@ -171,7 +176,8 @@ docker compose -f compose.prod.yml exec api node dist/modules/platform/createAdm
 
 The database is dumped once a day and kept two weeks, in the `backups` volume. A copy on the same
 server is not a backup: take them elsewhere, for example with
-`docker compose -f compose.prod.yml cp backup:/backups ./backups`. To restore one:
+`docker compose -f compose.prod.yml cp backup:/backups ./backups`. To restore one (on a new server,
+first create the role that dumps do not carry: `psql -c "create role hostaria_hotels nologin"`):
 
 ```bash
 docker compose -f compose.prod.yml exec backup pg_restore --clean --if-exists -d hostaria /backups/FILE

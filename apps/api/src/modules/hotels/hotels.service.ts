@@ -1,12 +1,11 @@
-import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { and, asc, eq } from "drizzle-orm";
-import type { Database } from "../../kernel/db/client.js";
-import { DB } from "../../kernel/db/tokens.js";
 import type { Actor } from "../../kernel/http/actor.js";
 import { ActivityService } from "../activity/index.js";
 import { PeopleService } from "../platform/index.js";
 import type { HotelInput } from "./hotel.js";
 import { hotels, members, type Role } from "./schema.js";
+import { HotelsDb } from "./scope.js";
 
 export const fail = (status: HttpStatus, code: string, message: string) =>
   new HttpException({ code, message }, status);
@@ -18,7 +17,7 @@ export const fail = (status: HttpStatus, code: string, message: string) =>
 @Injectable()
 export class HotelsService {
   constructor(
-    @Inject(DB) private readonly db: Database,
+    private readonly db: HotelsDb,
     private readonly people: PeopleService,
     private readonly activity: ActivityService,
   ) {}
@@ -30,29 +29,33 @@ export class HotelsService {
 
   async list(actor: Actor) {
     const own = and(eq(members.hotelId, hotels.id), eq(members.userId, actor.user.id));
-    const query = this.db
-      .select({
-        id: hotels.id,
-        name: hotels.name,
-        city: hotels.city,
-        timezone: hotels.timezone,
-        currency: hotels.currency,
-        role: members.role,
-      })
-      .from(hotels);
-    const joined = (await this.platformWide(actor))
-      ? query.leftJoin(members, own)
-      : query.innerJoin(members, own);
-    return joined.orderBy(asc(hotels.name));
+    const platformWide = await this.platformWide(actor);
+    return this.db.run(platformWide ? { all: true } : { userId: actor.user.id }, async (tx) => {
+      const query = tx
+        .select({
+          id: hotels.id,
+          name: hotels.name,
+          city: hotels.city,
+          timezone: hotels.timezone,
+          currency: hotels.currency,
+          role: members.role,
+        })
+        .from(hotels);
+      const joined = platformWide ? query.leftJoin(members, own) : query.innerJoin(members, own);
+      return joined.orderBy(asc(hotels.name));
+    });
   }
 
   /** A hotel that is not yours answers as one that does not exist. */
   async access(actor: Actor, hotelId: string) {
-    const [hotel] = await this.db.select().from(hotels).where(eq(hotels.id, hotelId));
-    const [member] = await this.db
-      .select({ role: members.role })
-      .from(members)
-      .where(and(eq(members.hotelId, hotelId), eq(members.userId, actor.user.id)));
+    const { hotel, member } = await this.db.run({ hotelId }, async (tx) => {
+      const [hotel] = await tx.select().from(hotels).where(eq(hotels.id, hotelId));
+      const [member] = await tx
+        .select({ role: members.role })
+        .from(members)
+        .where(and(eq(members.hotelId, hotelId), eq(members.userId, actor.user.id)));
+      return { hotel, member };
+    });
     const platformWide = await this.platformWide(actor);
     if (!hotel || !(member || platformWide)) {
       throw fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
@@ -74,7 +77,11 @@ export class HotelsService {
       throw fail(HttpStatus.FORBIDDEN, "adminsOnly", "Only an administrator can do that");
     }
     return this.db.transaction(async (tx) => {
-      const [hotel] = await tx.insert(hotels).values(input).returning();
+      const [hotel] = await this.db.run(
+        { all: true },
+        (scoped) => scoped.insert(hotels).values(input).returning(),
+        tx,
+      );
       await this.activity.record(tx, {
         userId: actor.user.id,
         actorName: actor.user.name,
@@ -90,7 +97,11 @@ export class HotelsService {
   async update(actor: Actor, hotelId: string, input: HotelInput) {
     await this.assertCanManage(actor, hotelId);
     await this.db.transaction(async (tx) => {
-      await tx.update(hotels).set(input).where(eq(hotels.id, hotelId));
+      await this.db.run(
+        { hotelId },
+        (scoped) => scoped.update(hotels).set(input).where(eq(hotels.id, hotelId)),
+        tx,
+      );
       await this.activity.record(tx, {
         userId: actor.user.id,
         actorName: actor.user.name,
