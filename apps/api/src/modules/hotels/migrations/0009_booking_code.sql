@@ -1,0 +1,2 @@
+ALTER TABLE "hotels"."bookings" ADD COLUMN "code" text DEFAULT upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)) NOT NULL;--> statement-breakpoint
+ALTER TABLE "hotels"."bookings" ADD CONSTRAINT "bookings_hotelId_code_unique" UNIQUE("hotel_id","code");

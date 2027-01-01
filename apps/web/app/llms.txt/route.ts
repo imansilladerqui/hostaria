@@ -12,6 +12,7 @@ export const GET = () =>
 ## What it does
 
 - Bookings, a room planning view, guest records, check-in and check-out, charges and payments.
+- Online check-in for guests, from a personal link, with a choice of room.
 - Hotel settings: room categories, rooms, prices and the team, with roles for managers and reception.
 - Changes an assistant proposes wait for a person to confirm them on screen.
 

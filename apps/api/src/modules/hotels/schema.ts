@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   date,
   foreignKey,
@@ -121,10 +122,15 @@ export const bookings = schema.table(
     /** Per night, as agreed when booking: later price changes do not touch it. */
     price: money(),
     status: text({ enum: BOOKING_STATUSES }).notNull().default("confirmed"),
+    /** What the guest quotes: short enough to type, and unique in its hotel. */
+    code: text()
+      .notNull()
+      .default(sql`upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))`),
     createdAt: createdAt(),
   },
   (table) => [
     unique().on(table.hotelId, table.id),
+    unique().on(table.hotelId, table.code),
     index().on(table.hotelId, table.checkIn),
     index().on(table.guestId),
     foreignKey({
