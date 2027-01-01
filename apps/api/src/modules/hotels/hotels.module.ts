@@ -14,6 +14,7 @@ import { RoomsController } from "./rooms.controller.js";
 import { RoomsService } from "./rooms.service.js";
 import { HotelsDb } from "./scope.js";
 import { StaffService } from "./staff.service.js";
+import { StaysService } from "./stays.service.js";
 
 @Module({
   imports: [ActivityModule, PlatformModule],
@@ -27,7 +28,9 @@ import { StaffService } from "./staff.service.js";
     RetentionService,
     StaffService,
     OverviewService,
+    StaysService,
     HotelsMcpTools,
   ],
+  exports: [StaysService],
 })
 export class HotelsModule {}

@@ -10,6 +10,7 @@ const MODULES: Record<string, string[]> = {
   activity: [],
   platform: ["activity"],
   hotels: ["platform", "activity"],
+  checkin: ["hotels", "activity"],
 };
 
 const filesIn = (root: string) =>

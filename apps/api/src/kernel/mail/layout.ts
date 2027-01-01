@@ -28,6 +28,8 @@ export type MailContent = {
   details?: { rows: Fact[]; total?: Fact };
   /** Only for a message that asks the reader to go somewhere. A warning is for "it was not me". */
   action?: { link: string; button: string; tone?: "warning" };
+  /** A picture attached to the message, such as a code to show, with what it is for below it. */
+  image?: { id: string; alt: string; caption: string };
   footnote: string;
 };
 
@@ -38,6 +40,12 @@ const action = (to: MailContent["action"], small: string) => {
   return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:12px auto 24px"><tr><td align="center" bgcolor="${colour}" style="border-radius:12px"><a href="${link}" style="display:inline-block;padding:16px 34px;font:600 16px ${FONT};color:#ffffff;text-decoration:none">${escapeHtml(to.button)}</a></td></tr></table>
 <p style="margin:0 0 4px;text-align:center;${small}">If the button does not work, copy this link into your browser:</p>
 <p style="margin:0;text-align:center;${small};word-break:break-all"><a href="${link}" style="color:${ACTION}">${link}</a></p>`;
+};
+
+const picture = (of: MailContent["image"], small: string) => {
+  if (!of) return "";
+  return `<p style="margin:8px 0 6px;text-align:center"><img src="cid:${escapeHtml(of.id)}" alt="${escapeHtml(of.alt)}" width="220" height="220" style="display:inline-block;border:0"></p>
+<p style="margin:0 0 12px;text-align:center;${small}">${escapeHtml(of.caption)}</p>`;
 };
 
 const period = (of: MailContent["period"]) => {
@@ -61,7 +69,7 @@ const card = (details: MailContent["details"]) => {
 
 /**
  * The frame every message shares; what each one says lives in its own template. Tables, inline
- * styles and no images, so it looks the same in Gmail, Outlook and Apple Mail.
+ * styles and no pictures of its own, so it looks the same in Gmail, Outlook and Apple Mail.
  */
 export const renderMail = (content: MailContent) => {
   const paragraphs = content.paragraphs
@@ -86,6 +94,7 @@ export const renderMail = (content: MailContent) => {
 ${paragraphs}
 ${period(content.period)}
 ${card(content.details)}
+${picture(content.image, small)}
 ${action(content.action, small)}
 </td></tr>
 <tr><td style="padding:18px 32px;border-top:1px solid ${LINE};text-align:center;${small}">${escapeHtml(content.footnote)}</td></tr>
@@ -103,6 +112,7 @@ ${action(content.action, small)}
     content.title,
     ...content.paragraphs,
     ...facts,
+    content.image?.caption,
     content.action?.link,
     content.footnote,
   ]

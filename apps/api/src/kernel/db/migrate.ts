@@ -4,7 +4,7 @@ import { databaseTarget, runCli } from "../config/cli.js";
 import { createDatabase, createPool } from "./client.js";
 
 /** Each module brings its own migrations. A module goes after the ones it uses. */
-const MODULES = ["activity", "platform", "hotels"];
+const MODULES = ["activity", "platform", "hotels", "checkin"];
 
 export const runMigrations = async (connectionString: string) => {
   databaseTarget(connectionString);

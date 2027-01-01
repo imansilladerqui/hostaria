@@ -20,7 +20,7 @@ export const MenuScreen = <T extends { name: string }>({
   children,
 }: {
   title: string;
-  source: "desk";
+  source: "desk" | "checkin";
   children: (screen: Screen<T> & { hotelId: string }) => ReactNode;
 }) => {
   const me = useData<User>("me");

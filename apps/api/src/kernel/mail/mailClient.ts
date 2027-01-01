@@ -10,6 +10,8 @@ export type Mail = {
   html: string;
   /** The plain version: spam filters distrust an HTML-only message. */
   text: string;
+  /** Pictures that travel inside the message, shown where the HTML says `cid:<id>`. */
+  images?: { id: string; filename: string; content: string }[];
 };
 
 const fail = (status: HttpStatus, code: string, message: string) =>
@@ -59,7 +61,18 @@ export class ResendMailClient extends MailClient {
         authorization: `Bearer ${this.apiKey}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ ...mail, from: `hostar.ia <${this.from}>`, to: [mail.to] }),
+      body: JSON.stringify({
+        from: `hostar.ia <${this.from}>`,
+        to: [mail.to],
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        attachments: mail.images?.map(({ id, filename, content }) => ({
+          content,
+          filename,
+          content_id: id,
+        })),
+      }),
       signal: AbortSignal.timeout(10_000),
     }).catch((error: Error) => error);
     if (!(response instanceof Error) && response.ok) return {};
@@ -93,7 +106,12 @@ export class LocalMailClient extends MailClient {
     const recipient = mail.to.replace(/[^a-z0-9@._-]/gi, "_");
     const name = `${new Date().toISOString().replace(/[:.]/g, "-")}-${recipient}.html`;
     await mkdir(this.folder, { recursive: true, mode: 0o700 });
-    await writeFile(join(this.folder, name), mail.html, { mode: 0o600 });
+    // A file has no attachments: the pictures go in the page itself.
+    let html = mail.html;
+    for (const image of mail.images ?? []) {
+      html = html.replaceAll(`cid:${image.id}`, `data:image/png;base64,${image.content}`);
+    }
+    await writeFile(join(this.folder, name), html, { mode: 0o600 });
     this.logger.log(`Mail kept on this machine: .mail/${name}`);
     return { savedAs: `.mail/${name}` };
   }

@@ -50,6 +50,14 @@ describe("mail through Resend", () => {
     });
   });
 
+  it("attaches the pictures the message shows", async () => {
+    const images = [{ id: "code", filename: "code.png", content: "aGk=" }];
+    await client.send({ ...mail, to: "pictures@example.com", images });
+    expect(received?.body.attachments).toEqual([
+      { content: "aGk=", filename: "code.png", content_id: "code" },
+    ]);
+  });
+
   it("stops filling one inbox, whatever the letter case", async () => {
     received = undefined;
     const to = { ...mail, to: "full@example.com" };

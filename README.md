@@ -176,6 +176,7 @@ automatic fixes and posts a quality report.
 | `apps/api/src/modules/activity` | AI proposals and the who-did-what log. Uses no module.             |
 | `apps/api/src/modules/platform` | Users, sessions and the OAuth server. Uses `activity`.             |
 | `apps/api/src/modules/hotels`   | Hotels and their teams. Uses `platform` and `activity`.            |
+| `apps/api/src/modules/checkin`  | Online check-in. Uses `hotels` and `activity`.                     |
 | `apps/web`                      | Screens; each module's pieces in `modules/`. The only public port. |
 | `apps/cli`                      | Terminal tool; each module's commands in `modules/`.               |
 
@@ -247,6 +248,39 @@ Bookings and payments stay. The activity log and the backups are not rewritten.
 
 No address gets more than 10 messages an hour, whatever asks for them.
 
+## Online check-in
+
+Off until a manager turns it on, in "Online check-in". Guests then get a personal link with their
+booking confirmation, or two days before arriving, and a reminder that day if they have not used
+it. Whoever booked fills in everyone in the room with what RD 933/2021 asks, and may choose among
+the free rooms of their category and price if the hotel allows it. At the desk, documents are
+checked against what was typed and each traveller over 14 signs the printed page. No photo or copy
+of a document is asked for or kept. Travellers are erased three years after the stay.
+
+A manager can also set the logo and one of seven colours for the guests' pages, and put check-in on
+the hotel's website:
+
+- **A button, no developer:** link to `/checkin/find?hotel=<id>` (shown in "Online check-in"). The
+  guest types the booking code from their confirmation and their email, and the link is emailed.
+- **The API, with a key:** up to five per hotel, shown once, only their hash stored. From the
+  hotel's server, never from the page:
+
+| Call                        | With                             | Does                                                   |
+| --------------------------- | -------------------------------- | ------------------------------------------------------ |
+| `POST /api/checkin/session` | `Authorization: Hotel <key>`     | `{code, email}` → `{token, url}` of that booking       |
+| `GET /api/checkin/stay`     | `Authorization: Checkin <token>` | The stay and what was filled in                        |
+| `PUT /api/checkin/stay`     | `Authorization: Checkin <token>` | `{travellers, arrivalTime}`                            |
+| `GET /api/checkin/rooms`    | `Authorization: Checkin <token>` | The rooms the guest may choose, if the hotel lets them |
+| `PUT /api/checkin/room`     | `Authorization: Checkin <token>` | `{roomId}`                                             |
+
+Once done, the guest sees a QR code, and gets it by email the first time, that opens their check-in
+on the hotel's screen, for whoever is signed in there. Wrong links, keys and codes are limited per address, and the link of one booking
+is emailed on request at most three times an hour.
+
+The link's token travels after `#`, and the guest's API takes it in the `Authorization` header
+(`Checkin <token>`), so it is in no server log. Only its hash is stored. Sending the data to
+SES.Hospedajes is not built.
+
 ## Before real use
 
 - Move the token signing key out of the database into a secrets manager.
@@ -265,6 +299,8 @@ hotel, as support.
 | Take back a check-in, check-out, cancellation or no-show | Yes           | Yes     | No        |
 | Money given back, lines taken off an account             | Support       | Yes     | No        |
 | Hotel settings: details, rooms, categories, prices, team | Yes           | Yes     | No        |
+| Online check-in: arrivals, travellers, sending links     | Support       | Yes     | Yes       |
+| Online check-in: settings, logo, colour and API keys     | Yes           | Yes     | No        |
 | Activity                                                 | Everything    | Hotel   | Own       |
 | Add hotels and administrators                            | Yes           | No      | No        |
 

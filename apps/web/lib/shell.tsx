@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/planning", label: "Planning" },
   { href: "/bookings", label: "Bookings" },
   { href: "/guests", label: "Guests" },
+  { href: "/arrivals", label: "Online check-in" },
 ];
 /** The platform's own, which hotel staff never see. */
 const ADMIN_LINKS = [{ href: "/admins", label: "Administrators" }];
@@ -35,7 +36,7 @@ const useHotelLinks = (path: string, isAdmin: boolean) => {
   useEffect(() => {
     if (visited) rememberHotel(visited);
   }, [visited]);
-  const inside = ["/hotels/", "/planning", "/bookings", "/guests"].some((start) =>
+  const inside = ["/hotels/", "/planning", "/bookings", "/guests", "/arrivals"].some((start) =>
     path.startsWith(start),
   );
   if (isAdmin && !inside) return [];

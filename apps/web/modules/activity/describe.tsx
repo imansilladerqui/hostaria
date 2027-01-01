@@ -235,6 +235,30 @@ export const describeEntry = ({ action, detail }: Entry) => {
           Changed the room to <b>{detail.item}</b> at {detail.hotel}
         </>
       );
+    case "checkin.configured":
+      return (
+        <>
+          Changed the online check-in settings of <b>{detail.hotel}</b>
+        </>
+      );
+    case "checkin.keyCreated":
+      return (
+        <>
+          Created the API key <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "checkin.keyRemoved":
+      return (
+        <>
+          Removed the API key <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "checkin.linkShared":
+      return (
+        <>
+          Shared a check-in link for <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
     default:
       return action;
   }

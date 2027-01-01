@@ -34,7 +34,7 @@ export const startApp = async () => {
 export const resetData = async (app: INestApplication) => {
   const db = app.get<Database>(DB);
   await db.execute(
-    sql`truncate platform.users, platform.oauth_records, activity.proposals, activity.entries, hotels.hotels cascade`,
+    sql`truncate platform.users, platform.oauth_records, activity.proposals, activity.entries, hotels.hotels, checkin.settings, checkin.links, checkin.registrations, checkin.travellers, checkin.api_keys cascade`,
   );
   await createFirstAdmin(db, ADMIN);
 };

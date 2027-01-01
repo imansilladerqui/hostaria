@@ -26,6 +26,7 @@ import {
 } from "./schema.js";
 import { HotelsDb } from "./scope.js";
 import { brokenRule, FOREIGN_KEY, logAction, notFound, OVERLAP } from "./shared.js";
+import { StaysService } from "./stays.service.js";
 
 /** Today where the hotel is, as YYYY-MM-DD. */
 const todayIn = (timeZone: string) =>
@@ -53,6 +54,7 @@ export class BookingsService {
     private readonly hotels: HotelsService,
     private readonly activity: ActivityService,
     private readonly mail: MailClient,
+    private readonly stays: StaysService,
   ) {}
 
   /** What the desk works with. */
@@ -166,6 +168,7 @@ export class BookingsService {
           checkOut: bookings.checkOut,
           price: bookings.price,
           status: bookings.status,
+          code: bookings.code,
         })
         .from(bookings)
         .innerJoin(guests, eq(guests.id, bookings.guestId))
@@ -175,8 +178,10 @@ export class BookingsService {
     );
     if (!stay?.email || ["cancelled", "no_show", "checked_out"].includes(stay.status)) return;
     const { email: to, status: _, ...details } = stay;
+    const action = await this.stays.confirmationAction(hotel.id, bookingId);
     const message = bookingConfirmationMail({
       ...details,
+      ...(action ? { action } : {}),
       to,
       hotel: hotel.name,
       city: hotel.city,
