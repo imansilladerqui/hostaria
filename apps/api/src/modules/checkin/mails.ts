@@ -34,6 +34,7 @@ export const checkinMail = (
 ): Mail => {
   const copy = COPY[kind];
   return {
+    kind: "booking",
     to: input.to,
     subject: copy.subject(input.hotel),
     ...renderMail({
@@ -62,6 +63,7 @@ export const checkinDoneMail = (input: {
   /** A PNG in base64. */
   qr: string;
 }): Mail => ({
+  kind: "booking",
   to: input.to,
   subject: `Your check-in at ${input.hotel} is done`,
   ...renderMail({

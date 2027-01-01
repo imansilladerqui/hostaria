@@ -3,6 +3,7 @@ import type { Mail } from "../../../kernel/mail/mailClient.js";
 
 /** Tells the owner of an account that its password is no longer the same. */
 export const passwordChangedMail = (input: { to: string; name: string; link: string }): Mail => ({
+  kind: "security",
   to: input.to,
   subject: "Your hostar.ia password was changed",
   ...renderMail({

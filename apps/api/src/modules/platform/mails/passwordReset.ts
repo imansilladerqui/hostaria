@@ -3,6 +3,7 @@ import type { Mail } from "../../../kernel/mail/mailClient.js";
 
 /** Sent to someone who says they forgot their password. */
 export const passwordResetMail = (input: { to: string; name: string; link: string }): Mail => ({
+  kind: "reset",
   to: input.to,
   subject: "Choose a new hostar.ia password",
   ...renderMail({

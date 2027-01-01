@@ -246,7 +246,14 @@ Bookings and payments stay. The activity log and the backups are not rewritten.
 
 ## Email limits
 
-No address gets more than 10 messages an hour, whatever asks for them.
+Each address gets at most this many messages an hour, each kind counted apart:
+
+| Kind                                      | Per hour |
+| ----------------------------------------- | -------- |
+| Password reset                            | 3        |
+| Invitations                               | 10       |
+| Password changed                          | 10       |
+| Booking confirmations and online check-in | 50       |
 
 ## Online check-in
 
