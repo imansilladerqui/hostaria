@@ -4,7 +4,21 @@ import { fileURLToPath } from "node:url";
 import { HttpException, HttpStatus, Logger } from "@nestjs/common";
 import { WindowCounter } from "../windowCounter.js";
 
+/**
+ * How many of each kind one address gets in an hour. Each kind counts apart, so a run of bookings
+ * cannot keep anyone from getting back into their account.
+ */
+export const MAIL_LIMITS = {
+  /** Anyone can ask for these for any address. */
+  reset: 3,
+  invitation: 10,
+  security: 10,
+  /** An agency books many stays with one address. */
+  booking: 50,
+};
+
 export type Mail = {
+  kind: keyof typeof MAIL_LIMITS;
   to: string;
   subject: string;
   html: string;
@@ -17,16 +31,14 @@ export type Mail = {
 const fail = (status: HttpStatus, code: string, message: string) =>
   new HttpException({ code, message }, status);
 
-/** Enough for any real use: past this, somebody is filling another person's inbox. */
-export const MAX_MAILS_PER_ADDRESS_PER_HOUR = 10;
-
 /** The only thing the rest of the app knows about mail: another provider is another class. */
 export abstract class MailClient {
   private readonly sent = new WindowCounter(60 * 60 * 1000);
 
   /** Every message goes through here, whatever asked for it, so the limit cannot be skipped. */
   async send(mail: Mail): Promise<Delivery> {
-    if (this.sent.increment(mail.to.toLowerCase()) > MAX_MAILS_PER_ADDRESS_PER_HOUR) {
+    const count = this.sent.increment(`${mail.kind}:${mail.to.toLowerCase()}`);
+    if (count > MAIL_LIMITS[mail.kind]) {
       throw fail(
         HttpStatus.TOO_MANY_REQUESTS,
         "tooManyMails",

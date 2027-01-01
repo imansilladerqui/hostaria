@@ -24,6 +24,7 @@ export const bookingConfirmationMail = (input: {
   const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: input.currency });
   const stay = `${nights} ${nights === 1 ? "night" : "nights"}`;
   return {
+    kind: "booking",
     to: input.to,
     subject: `Your booking at ${input.hotel}`,
     ...renderMail({

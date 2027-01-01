@@ -13,6 +13,7 @@ export const staffInvitationMail = (input: {
   role: keyof typeof ROLES;
   link: string;
 }): Mail => ({
+  kind: "invitation",
   to: input.to,
   subject: `Your invitation to ${input.hotel} on hostar.ia`,
   ...renderMail({
@@ -45,6 +46,7 @@ export const staffAddedMail = (input: {
   signIn: string;
   link: string;
 }): Mail => ({
+  kind: "invitation",
   to: input.to,
   subject: `You were added to ${input.hotel} on hostar.ia`,
   ...renderMail({

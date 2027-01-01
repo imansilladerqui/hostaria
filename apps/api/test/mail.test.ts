@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createMailClient,
   LocalMailClient,
-  MAX_MAILS_PER_ADDRESS_PER_HOUR,
+  MAIL_LIMITS,
   MissingMailClient,
   ResendMailClient,
 } from "../src/kernel/mail/mailClient.js";
@@ -61,11 +61,20 @@ describe("mail through Resend", () => {
   it("stops filling one inbox, whatever the letter case", async () => {
     received = undefined;
     const to = { ...mail, to: "full@example.com" };
-    for (let sent = 0; sent < MAX_MAILS_PER_ADDRESS_PER_HOUR; sent++) await client.send(to);
+    for (let sent = 0; sent < MAIL_LIMITS.invitation; sent++) await client.send(to);
     await expect(client.send({ ...to, to: "Full@example.com" })).rejects.toMatchObject({
       status: 429,
     });
     await expect(client.send(mail)).resolves.toEqual({});
+  });
+
+  it("counts each kind apart", async () => {
+    const reset = { ...mail, kind: "reset" as const, to: "busy@example.com" };
+    for (let sent = 0; sent < MAIL_LIMITS.reset; sent++) await client.send(reset);
+    await expect(client.send(reset)).rejects.toMatchObject({ status: 429 });
+    for (let sent = 0; sent <= MAIL_LIMITS.invitation; sent++) {
+      await expect(client.send({ ...reset, kind: "booking" })).resolves.toEqual({});
+    }
   });
 
   it("escapes what people typed", () => {

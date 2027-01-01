@@ -8,6 +8,7 @@ export const adminInvitationMail = (input: {
   inviterName: string;
   link: string;
 }): Mail => ({
+  kind: "invitation",
   to: input.to,
   subject: "Your invitation to administer hostar.ia",
   ...renderMail({
