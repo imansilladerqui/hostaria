@@ -1,0 +1,586 @@
+{
+  "onlineCheckIn": {
+    "en": "Online check-in",
+    "es": "Check-in online"
+  },
+  "indigo": {
+    "en": "Indigo",
+    "es": "Índigo"
+  },
+  "teal": {
+    "en": "Teal",
+    "es": "Turquesa"
+  },
+  "green": {
+    "en": "Green",
+    "es": "Verde"
+  },
+  "terracotta": {
+    "en": "Terracotta",
+    "es": "Terracota"
+  },
+  "wine": {
+    "en": "Wine",
+    "es": "Vino"
+  },
+  "purple": {
+    "en": "Purple",
+    "es": "Morado"
+  },
+  "charcoal": {
+    "en": "Charcoal",
+    "es": "Carbón"
+  },
+  "logoSaved": {
+    "en": "Logo saved",
+    "es": "Logotipo guardado"
+  },
+  "yourHotelSLook": {
+    "en": "Your hotel's look",
+    "es": "La imagen de tu hotel"
+  },
+  "onThePagesYourGuests": {
+    "en": "On the pages your guests open.",
+    "es": "En las páginas que abren tus huéspedes."
+  },
+  "yourLogo": {
+    "en": "Your logo",
+    "es": "Tu logotipo"
+  },
+  "changeLogo": {
+    "en": "Change logo",
+    "es": "Cambiar logotipo"
+  },
+  "uploadLogo": {
+    "en": "Upload logo",
+    "es": "Subir logotipo"
+  },
+  "logoRemoved": {
+    "en": "Logo removed",
+    "es": "Logotipo quitado"
+  },
+  "removeLogo": {
+    "en": "Remove logo",
+    "es": "Quitar logotipo"
+  },
+  "hotelLogo": {
+    "en": "Hotel logo",
+    "es": "Logotipo del hotel"
+  },
+  "colour": {
+    "en": "Colour",
+    "es": "Color"
+  },
+  "saved": {
+    "en": "Saved",
+    "es": "Guardado"
+  },
+  "notDoneYet": {
+    "en": "Not done yet",
+    "es": "Sin hacer"
+  },
+  "linkSent": {
+    "en": "Link sent",
+    "es": "Enlace enviado"
+  },
+  "completed": {
+    "en": "Completed",
+    "es": "Completado"
+  },
+  "guestsGetALinkWith": {
+    "en": "Guests get a link with their confirmation and two days before arriving.",
+    "es": "Los huéspedes reciben un enlace con su confirmación y dos días antes de llegar."
+  },
+  "guestsChooseTheirRoom": {
+    "en": "Guests choose their room",
+    "es": "Los huéspedes eligen habitación"
+  },
+  "amongTheFreeRoomsOf": {
+    "en": "Among the free rooms of the category and price they booked.",
+    "es": "Entre las habitaciones libres de la categoría y el precio que reservaron."
+  },
+  "guest": {
+    "en": "Guest",
+    "es": "Huésped"
+  },
+  "arrives": {
+    "en": "Arrives",
+    "es": "Llega"
+  },
+  "code": {
+    "en": "Code",
+    "es": "Código"
+  },
+  "room": {
+    "en": "Room",
+    "es": "Habitación"
+  },
+  "checkIn": {
+    "en": "Check-in",
+    "es": "Check-in"
+  },
+  "travellers": {
+    "en": "Travellers",
+    "es": "Viajeros"
+  },
+  "arrivalTime": {
+    "en": "Arrival time",
+    "es": "Hora de llegada"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "checkInOf": {
+    "en": "Check-in of {guest}",
+    "es": "Check-in de {guest}"
+  },
+  "emailTheCheckInLink": {
+    "en": "Email the check-in link to {guest}",
+    "es": "Enviar el enlace de check-in a {guest}"
+  },
+  "linkSentTo": {
+    "en": "Link sent to {email}",
+    "es": "Enlace enviado a {email}"
+  },
+  "settings": {
+    "en": "Settings",
+    "es": "Ajustes"
+  },
+  "aManagerCanChangeThese": {
+    "en": "A manager can change these.",
+    "es": "Un gerente puede cambiarlos."
+  },
+  "arrivalsAndGuestsInThe": {
+    "en": "Arrivals and guests in the house",
+    "es": "Llegadas y huéspedes alojados"
+  },
+  "noOneIsDueTo": {
+    "en": "No one is due to arrive.",
+    "es": "No se espera a nadie."
+  },
+  "onlineCheckInIsNot": {
+    "en": "Online check-in is not available. Contact the hotel.",
+    "es": "El check-in online no está disponible. Contacta con el hotel."
+  },
+  "onlineCheckIn2": {
+    "en": "{city}. Online check-in.",
+    "es": "{city}. Check-in online."
+  },
+  "checkYourEmail": {
+    "en": "Check your email",
+    "es": "Revisa tu correo"
+  },
+  "ifThereIsABooking": {
+    "en": "If there is a booking with that code and email, the link is on its way.",
+    "es": "Si hay una reserva con ese código y correo, te llegará el enlace."
+  },
+  "tryAgain": {
+    "en": "Try again",
+    "es": "Volver a intentarlo"
+  },
+  "findYourBooking": {
+    "en": "Find your booking",
+    "es": "Busca tu reserva"
+  },
+  "bookingCode": {
+    "en": "Booking code",
+    "es": "Código de reserva"
+  },
+  "emailYouBookedWith": {
+    "en": "Email you booked with",
+    "es": "Correo con el que reservaste"
+  },
+  "sending": {
+    "en": "Sending…",
+    "es": "Enviando…"
+  },
+  "sendMeTheLink": {
+    "en": "Send me the link",
+    "es": "Enviarme el enlace"
+  },
+  "passport": {
+    "en": "Passport",
+    "es": "Pasaporte"
+  },
+  "born": {
+    "en": "Born",
+    "es": "Nacimiento"
+  },
+  "document": {
+    "en": "Document",
+    "es": "Documento"
+  },
+  "address": {
+    "en": "Address",
+    "es": "Dirección"
+  },
+  "contact": {
+    "en": "Contact",
+    "es": "Contacto"
+  },
+  "relation": {
+    "en": "Relation",
+    "es": "Parentesco"
+  },
+  "yourDetailsAreSaved": {
+    "en": "Your details are saved",
+    "es": "Tus datos se han guardado"
+  },
+  "checkInByChatting": {
+    "en": "Check in by chatting",
+    "es": "Haz el check-in chateando"
+  },
+  "anAiClaudeByAnthropic": {
+    "en": "An AI (Claude, by Anthropic) reads what you write here. Document numbers, phones and emails are hidden from it when it recognises them.",
+    "es": "Una IA (Claude, de Anthropic) lee lo que escribes aquí. Los números de documento, teléfonos y correos se le ocultan cuando los reconoce."
+  },
+  "hi": {
+    "en": "Hi",
+    "es": "Hola"
+  },
+  "tellMeAboutYourselfAnd": {
+    "en": ". Tell me about yourself and whoever is coming with you, in your own words and in your language. You can also ask me about the hotel. To start: your full name, date of birth and nationality.",
+    "es": ". Cuéntame sobre ti y sobre quien te acompañe, con tus palabras y en tu idioma. También puedes preguntarme por el hotel. Para empezar: tu nombre completo, fecha de nacimiento y nacionalidad."
+  },
+  "writing": {
+    "en": "Writing…",
+    "es": "Escribiendo…"
+  },
+  "yourMessage": {
+    "en": "Your message",
+    "es": "Tu mensaje"
+  },
+  "send": {
+    "en": "Send",
+    "es": "Enviar"
+  },
+  "checkYourDetails": {
+    "en": "Check your details",
+    "es": "Revisa tus datos"
+  },
+  "arrivingAround": {
+    "en": "Arriving around",
+    "es": "Llegada hacia las"
+  },
+  "spanishLawRoyalDecree933": {
+    "en": "Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep them for three years. If something is wrong, say so in the chat.",
+    "es": "La ley española (Real Decreto 933/2021) obliga al hotel a recoger estos datos y conservarlos tres años. Si algo está mal, dilo en el chat."
+  },
+  "saving": {
+    "en": "Saving…",
+    "es": "Guardando…"
+  },
+  "completeCheckIn": {
+    "en": "Complete check-in",
+    "es": "Completar check-in"
+  },
+  "you": {
+    "en": "You",
+    "es": "Tú"
+  },
+  "traveller": {
+    "en": "Traveller {value}",
+    "es": "Viajero {value}"
+  },
+  "remove": {
+    "en": "Remove",
+    "es": "Quitar"
+  },
+  "addAnotherTraveller": {
+    "en": "Add another traveller",
+    "es": "Añadir otro viajero"
+  },
+  "yourArrival": {
+    "en": "Your arrival",
+    "es": "Tu llegada"
+  },
+  "aroundWhatTimeOptional": {
+    "en": "Around what time, optional",
+    "es": "Sobre qué hora, opcional"
+  },
+  "spanishLawRoyalDecree9332": {
+    "en": "Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep them for three years. You sign at the desk when you arrive.",
+    "es": "La ley española (Real Decreto 933/2021) obliga al hotel a recoger estos datos y conservarlos tres años. Firmas en recepción al llegar."
+  },
+  "somethingWentWrong": {
+    "en": "Something went wrong",
+    "es": "Algo ha fallado"
+  },
+  "toRoomBookingCode": {
+    "en": "{city}. {day} to {day2}, {category} room{value}. Booking code {code}.",
+    "es": "{city}. Del {day} al {day2}, habitación {category}{value}. Código de reserva {code}."
+  },
+  "yourCheckInIsDone": {
+    "en": "Your check-in is done",
+    "es": "Tu check-in está hecho"
+  },
+  "bringYourIdentityDocumentsAt": {
+    "en": "Bring your identity documents: at the desk they are checked and you sign.",
+    "es": "Trae tus documentos de identidad: en recepción se comprueban y firmas."
+  },
+  "changeDetails": {
+    "en": "Change details",
+    "es": "Cambiar datos"
+  },
+  "qrCodeOfYourCheck": {
+    "en": "QR code of your check-in",
+    "es": "Código QR de tu check-in"
+  },
+  "showItAtTheDesk": {
+    "en": "Show it at the desk and they open your check-in at once.",
+    "es": "Enséñalo en recepción y abrirán tu check-in al momento."
+  },
+  "howToCheckIn": {
+    "en": "How to check in",
+    "es": "Cómo hacer el check-in"
+  },
+  "chat": {
+    "en": "Chat",
+    "es": "Chat"
+  },
+  "form": {
+    "en": "Form",
+    "es": "Formulario"
+  },
+  "female": {
+    "en": "Female",
+    "es": "Mujer"
+  },
+  "male": {
+    "en": "Male",
+    "es": "Hombre"
+  },
+  "other": {
+    "en": "Other",
+    "es": "Otro"
+  },
+  "sex": {
+    "en": "Sex",
+    "es": "Sexo"
+  },
+  "dateOfBirth": {
+    "en": "Date of birth",
+    "es": "Fecha de nacimiento"
+  },
+  "nationality": {
+    "en": "Nationality",
+    "es": "Nacionalidad"
+  },
+  "number": {
+    "en": "Number",
+    "es": "Número"
+  },
+  "supportNumber": {
+    "en": "Support number",
+    "es": "Número de soporte"
+  },
+  "phone": {
+    "en": "Phone",
+    "es": "Teléfono"
+  },
+  "email": {
+    "en": "Email",
+    "es": "Correo"
+  },
+  "relationship": {
+    "en": "Relationship",
+    "es": "Parentesco"
+  },
+  "backToOnlineCheckIn": {
+    "en": "Back to online check-in",
+    "es": "Volver al check-in online"
+  },
+  "createALinkToCopy": {
+    "en": "Create a link to copy",
+    "es": "Crear un enlace para copiar"
+  },
+  "printToSign": {
+    "en": "Print to sign",
+    "es": "Imprimir para firmar"
+  },
+  "checkInLink": {
+    "en": "Check-in link",
+    "es": "Enlace de check-in"
+  },
+  "linkCopied": {
+    "en": "Link copied",
+    "es": "Enlace copiado"
+  },
+  "theGuestHasNotFilled": {
+    "en": "The guest has not filled in their details yet.",
+    "es": "El huésped aún no ha rellenado sus datos."
+  },
+  "travellerRegistrationAt": {
+    "en": "Traveller registration at",
+    "es": "Registro de viajeros en"
+  },
+  "booking": {
+    "en": ". Booking",
+    "es": ". Reserva"
+  },
+  "room2": {
+    "en": ", room",
+    "es": ", habitación"
+  },
+  "to": {
+    "en": "to",
+    "es": "a"
+  },
+  "signature": {
+    "en": "Signature",
+    "es": "Firma"
+  },
+  "under14NoSignatureNeeded": {
+    "en": "Under 14: no signature needed.",
+    "es": "Menor de 14 años: no necesita firmar."
+  },
+  "roomIsYours": {
+    "en": "Room {number} is yours",
+    "es": "La habitación {number} es tuya"
+  },
+  "chooseYourRoom": {
+    "en": "Choose your room",
+    "es": "Elige tu habitación"
+  },
+  "theseRoomsAreFreeFor": {
+    "en": "These {category} rooms are free for your whole stay, at your price.",
+    "es": "Estas habitaciones {category} están libres toda tu estancia, a tu precio."
+  },
+  "yourRoom": {
+    "en": "Your room",
+    "es": "Tu habitación"
+  },
+  "free": {
+    "en": "Free",
+    "es": "Libre"
+  },
+  "firstName": {
+    "en": "First name",
+    "es": "Nombre"
+  },
+  "surname": {
+    "en": "Surname",
+    "es": "Primer apellido"
+  },
+  "secondSurnameIfAny": {
+    "en": "Second surname, if any",
+    "es": "Segundo apellido, si tienes"
+  },
+  "dni": {
+    "en": "DNI",
+    "es": "DNI"
+  },
+  "tie": {
+    "en": "TIE",
+    "es": "TIE"
+  },
+  "noneUnder14": {
+    "en": "None (under 14)",
+    "es": "Ninguno (menor de 14)"
+  },
+  "numberSavedEndsIn": {
+    "en": "Number: saved, ends in {kept}",
+    "es": "Número: guardado, termina en {kept}"
+  },
+  "documentNumber": {
+    "en": "Document number",
+    "es": "Número de documento"
+  },
+  "supportNumberSaved": {
+    "en": "Support number: saved",
+    "es": "Número de soporte: guardado"
+  },
+  "supportNumberDniAndTie": {
+    "en": "Support number (DNI and TIE)",
+    "es": "Número de soporte (DNI y TIE)"
+  },
+  "homeAddress": {
+    "en": "Home address",
+    "es": "Dirección"
+  },
+  "city": {
+    "en": "City",
+    "es": "Ciudad"
+  },
+  "postcode": {
+    "en": "Postcode",
+    "es": "Código postal"
+  },
+  "countryOfResidence": {
+    "en": "Country of residence",
+    "es": "País de residencia"
+  },
+  "phoneOptional": {
+    "en": "Phone, optional",
+    "es": "Teléfono, opcional"
+  },
+  "emailOptional": {
+    "en": "Email, optional",
+    "es": "Correo, opcional"
+  },
+  "relationshipToTraveller1If": {
+    "en": "Relationship to traveller 1 (if anyone is under 18)",
+    "es": "Parentesco con el viajero 1 (si alguien es menor de 18)"
+  },
+  "keyCreated": {
+    "en": "Key created",
+    "es": "Clave creada"
+  },
+  "yourWebsite": {
+    "en": "Your website",
+    "es": "Tu web"
+  },
+  "linkForACheckIn": {
+    "en": "Link for a “Check in online” button",
+    "es": "Enlace para un botón de «Check-in online»"
+  },
+  "guestsTypeTheirBookingCode": {
+    "en": "Guests type their booking code and email, and the link is sent to them.",
+    "es": "Los huéspedes escriben su código de reserva y correo, y se les envía el enlace."
+  },
+  "apiKeys": {
+    "en": "API keys",
+    "es": "Claves de API"
+  },
+  "forADeveloperToDo": {
+    "en": "For a developer to do check-in inside your website. Keep them on your server, never in the page.",
+    "es": "Para que un desarrollador haga el check-in dentro de tu web. Guárdalas en tu servidor, nunca en la página."
+  },
+  "lastUsed": {
+    "en": "Last used {day}",
+    "es": "Último uso: {day}"
+  },
+  "neverUsed": {
+    "en": "Never used",
+    "es": "Sin usar"
+  },
+  "removeKey": {
+    "en": "Remove key",
+    "es": "Quitar clave"
+  },
+  "newKeyShownOnlyNow": {
+    "en": "New key, shown only now",
+    "es": "Clave nueva, solo se muestra ahora"
+  },
+  "nameOfTheNewKey": {
+    "en": "Name of the new key",
+    "es": "Nombre de la clave nueva"
+  },
+  "createKey": {
+    "en": "Create key",
+    "es": "Crear clave"
+  },
+  "removeTheKey": {
+    "en": "Remove the key {name}?",
+    "es": "¿Quitar la clave {name}?"
+  },
+  "whateverUsesItStopsWorking": {
+    "en": "Whatever uses it stops working at once.",
+    "es": "Lo que la use dejará de funcionar al momento."
+  },
+  "keyRemoved": {
+    "en": "Key removed",
+    "es": "Clave quitada"
+  }
+}

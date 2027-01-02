@@ -1,0 +1,350 @@
+{
+  "pictureTooLarge": {
+    "en": "That picture is larger than 2 MB.",
+    "es": "Esa imagen ocupa más de 2 MB."
+  },
+  "notAPicture": {
+    "en": "That file is not a picture.",
+    "es": "Ese archivo no es una imagen."
+  },
+  "cannotPrepareLogo": {
+    "en": "This browser cannot prepare the logo.",
+    "es": "Este navegador no puede preparar el logotipo."
+  },
+  "cannotPreparePhoto": {
+    "en": "This browser cannot prepare the photo.",
+    "es": "Este navegador no puede preparar la foto."
+  },
+  "cardNeedsTicket": {
+    "en": "A card payment needs its ticket number",
+    "es": "Un pago con tarjeta necesita su número de ticket"
+  },
+  "addPasskeyFirst": {
+    "en": "Add a passkey to keep using your account",
+    "es": "Añade una llave de acceso para seguir usando tu cuenta"
+  },
+  "adminKeepsSecondStep": {
+    "en": "Administrators cannot turn two-step verification off",
+    "es": "Los administradores no pueden desactivar la verificación en dos pasos"
+  },
+  "alreadySent": {
+    "en": "Already sent several times. Try again later.",
+    "es": "Ya se ha enviado varias veces. Inténtalo más tarde."
+  },
+  "amountZero": {
+    "en": "An amount cannot be zero",
+    "es": "Un importe no puede ser cero"
+  },
+  "checkData": {
+    "en": "Check the data you sent",
+    "es": "Revisa los datos enviados"
+  },
+  "checkOutAfter": {
+    "en": "Check-out must be after check-in",
+    "es": "La salida debe ser posterior a la entrada"
+  },
+  "confirmPasskey": {
+    "en": "Confirm with your passkey to continue",
+    "es": "Confirma con tu llave de acceso para continuar"
+  },
+  "noAccountCreated": {
+    "en": "Could not create the account",
+    "es": "No se ha podido crear la cuenta"
+  },
+  "noAccountFound": {
+    "en": "Could not find the account",
+    "es": "No se ha encontrado la cuenta"
+  },
+  "currentPassword": {
+    "en": "Enter your current password",
+    "es": "Escribe tu contraseña actual"
+  },
+  "passwordToContinue": {
+    "en": "Enter your password to continue",
+    "es": "Escribe tu contraseña para continuar"
+  },
+  "notVerified": {
+    "en": "It could not be verified",
+    "es": "No se ha podido verificar"
+  },
+  "noMatch": {
+    "en": "It does not match: nothing was changed",
+    "es": "No coincide: no se ha cambiado nada"
+  },
+  "noBookingForCode": {
+    "en": "No booking to check in with that code and email",
+    "es": "No hay ninguna reserva pendiente de check-in con ese código y correo"
+  },
+  "noImport": {
+    "en": "No such import",
+    "es": "Esa importación no existe"
+  },
+  "notFound": {
+    "en": "Not found",
+    "es": "No encontrado"
+  },
+  "nothingToChange": {
+    "en": "Nothing to change",
+    "es": "No hay nada que cambiar"
+  },
+  "adminOnly": {
+    "en": "Only an administrator can do that",
+    "es": "Solo un administrador puede hacer eso"
+  },
+  "weakPassword": {
+    "en": "Password too predictable: avoid your email, 'hostar' and repetitions",
+    "es": "Contraseña demasiado previsible: evita tu correo, «hostar» y las repeticiones"
+  },
+  "notAllowed": {
+    "en": "Request not allowed",
+    "es": "Solicitud no permitida"
+  },
+  "somethingWrong": {
+    "en": "Something went wrong. Try again.",
+    "es": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "badKey": {
+    "en": "That key does not work",
+    "es": "Esa clave no funciona"
+  },
+  "linkExpired": {
+    "en": "That link has expired or was already used. Ask for another one.",
+    "es": "Ese enlace ha caducado o ya se ha usado. Pide otro."
+  },
+  "badLogo": {
+    "en": "That logo could not be used. Try another image.",
+    "es": "No se ha podido usar ese logotipo. Prueba con otra imagen."
+  },
+  "badPhoto": {
+    "en": "That photo could not be used. Try another one.",
+    "es": "No se ha podido usar esa foto. Prueba con otra."
+  },
+  "proposalGone": {
+    "en": "That proposal is no longer pending",
+    "es": "Esa propuesta ya no está pendiente"
+  },
+  "stepExpired": {
+    "en": "That step has expired. Start again.",
+    "es": "Ese paso ha caducado. Empieza de nuevo."
+  },
+  "assistantBusy": {
+    "en": "The assistant cannot answer right now. Try again in a moment.",
+    "es": "El asistente no puede responder ahora. Inténtalo en un momento."
+  },
+  "assistantOff": {
+    "en": "The assistant is not connected to a model yet.",
+    "es": "El asistente aún no está conectado a un modelo."
+  },
+  "badEmail": {
+    "en": "The email is not valid",
+    "es": "El correo no es válido"
+  },
+  "nameLength": {
+    "en": "The name needs 2 to 120 characters",
+    "es": "El nombre necesita entre 2 y 120 caracteres"
+  },
+  "passwordsDiffer": {
+    "en": "The passwords do not match",
+    "es": "Las contraseñas no coinciden"
+  },
+  "emailTaken": {
+    "en": "There is already an account with that email",
+    "es": "Ya hay una cuenta con ese correo"
+  },
+  "emailTakenOther": {
+    "en": "There is already an account with that email: use another one",
+    "es": "Ya hay una cuenta con ese correo: usa otro"
+  },
+  "tooManyEmails": {
+    "en": "Too many emails to that address. Try again in an hour.",
+    "es": "Demasiados correos a esa dirección. Inténtalo dentro de una hora."
+  },
+  "tooManyAttempts": {
+    "en": "Too many attempts. Try again in a few minutes.",
+    "es": "Demasiados intentos. Inténtalo dentro de unos minutos."
+  },
+  "tooManyMessages": {
+    "en": "Too many messages. Use the form, or try again later.",
+    "es": "Demasiados mensajes. Usa el formulario o inténtalo más tarde."
+  },
+  "tooManyPhotos": {
+    "en": "Too many photos in a row. Try again later.",
+    "es": "Demasiadas fotos seguidas. Inténtalo más tarde."
+  },
+  "tooManyQuestions": {
+    "en": "Too many questions in a row. Try again later.",
+    "es": "Demasiadas preguntas seguidas. Inténtalo más tarde."
+  },
+  "tooManyRequests": {
+    "en": "Too many requests. Try again in a few minutes.",
+    "es": "Demasiadas solicitudes. Inténtalo dentro de unos minutos."
+  },
+  "wrongLogin": {
+    "en": "Wrong email or password",
+    "es": "Correo o contraseña incorrectos"
+  },
+  "wrongPassword": {
+    "en": "Wrong password",
+    "es": "Contraseña incorrecta"
+  },
+  "signIn": {
+    "en": "You need to sign in",
+    "es": "Tienes que iniciar sesión"
+  },
+  "answerCutOff": {
+    "en": "The answer was cut off. Try again.",
+    "es": "La respuesta se ha cortado. Inténtalo de nuevo."
+  },
+  "aiOffForHotel": {
+    "en": "The AI is turned off for this hotel.",
+    "es": "La IA está desactivada en este hotel."
+  },
+  "aiLimitReached": {
+    "en": "The AI reached its limit for this month.",
+    "es": "La IA ha llegado a su límite de este mes."
+  },
+  "checkinClosed": {
+    "en": "Online check-in is closed for this booking",
+    "es": "El check-in online está cerrado para esta reserva"
+  },
+  "checkinOff": {
+    "en": "Online check-in is off for this hotel",
+    "es": "El check-in online está desactivado en este hotel"
+  },
+  "tooManyUnconfirmed": {
+    "en": "There are too many unconfirmed changes.",
+    "es": "Hay demasiados cambios sin confirmar."
+  },
+  "guestNoEmail": {
+    "en": "This guest has no email",
+    "es": "Este huésped no tiene correo"
+  },
+  "badLink": {
+    "en": "This check-in link does not work",
+    "es": "Este enlace de check-in no funciona"
+  },
+  "nobodyThere": {
+    "en": "Nobody is there.",
+    "es": "No hay nadie."
+  },
+  "guestStaysOnRecord": {
+    "en": "A guest with bookings stays on record",
+    "es": "Un huésped con reservas se conserva en el registro"
+  },
+  "checkinBeforeToday": {
+    "en": "Check-in cannot be before today",
+    "es": "La entrada no puede ser anterior a hoy"
+  },
+  "roomTaken": {
+    "en": "That room is already booked on those nights",
+    "es": "Esa habitación ya está reservada esas noches"
+  },
+  "managerOnly": {
+    "en": "Only a manager of this hotel can do that",
+    "es": "Solo un responsable de este hotel puede hacer eso"
+  },
+  "changedWhileAdding": {
+    "en": "The hotel changed while adding: send it again",
+    "es": "El hotel ha cambiado mientras se añadía: envíalo de nuevo"
+  },
+  "roomStaysOnRecord": {
+    "en": "A room with bookings stays on record",
+    "es": "Una habitación con reservas se conserva en el registro"
+  },
+  "roomsFirst": {
+    "en": "Move or remove its rooms first",
+    "es": "Primero mueve o quita sus habitaciones"
+  },
+  "alreadyOnTeam": {
+    "en": "That person is already on the team",
+    "es": "Esa persona ya está en el equipo"
+  },
+  "tooManyInvitations": {
+    "en": "Too many invitations. Try again later.",
+    "es": "Demasiadas invitaciones. Inténtalo más tarde."
+  },
+  "notYourself": {
+    "en": "You cannot remove yourself",
+    "es": "No puedes quitarte a ti mismo"
+  },
+  "roomGone": {
+    "en": "That room is no longer free. Choose another.",
+    "es": "Esa habitación ya no está libre. Elige otra."
+  },
+  "noRows": {
+    "en": "The file has no rows under its headers",
+    "es": "El archivo no tiene filas bajo los encabezados"
+  },
+  "linkUsed": {
+    "en": "That link has expired or was already used. Ask for another.",
+    "es": "Ese enlace ha caducado o ya se ha usado. Pide otro."
+  },
+  "removeOneFirst": {
+    "en": "Remove one before adding another",
+    "es": "Quita una antes de añadir otra"
+  },
+  "alreadyAdded": {
+    "en": "That one is already added",
+    "es": "Esa ya está añadida"
+  },
+  "waitOneMinute": {
+    "en": "Too many failed attempts. Try again in {minutes} minute.",
+    "es": "Demasiados intentos fallidos. Inténtalo dentro de {minutes} minuto."
+  },
+  "waitMinutes": {
+    "en": "Too many failed attempts. Try again in {minutes} minutes.",
+    "es": "Demasiados intentos fallidos. Inténtalo dentro de {minutes} minutos."
+  },
+  "tooManyDocuments": {
+    "en": "A hotel can have {max} documents.",
+    "es": "Un hotel puede tener {max} documentos."
+  },
+  "tooManyKeys": {
+    "en": "A hotel can have {max} keys. Remove one first.",
+    "es": "Un hotel puede tener {max} claves. Quita una primero."
+  },
+  "tooManyNotes": {
+    "en": "Only {max} notes are kept. Remove one first.",
+    "es": "Solo se guardan {max} notas. Quita una primero."
+  },
+  "tooManyRows": {
+    "en": "At most {max} rows at a time: split the file",
+    "es": "Como máximo {max} filas a la vez: divide el archivo"
+  },
+  "alreadyBooked": {
+    "en": "Already booked: {label}",
+    "es": "Ya está reservada: {label}"
+  },
+  "noSuchRoom": {
+    "en": "Booking of {guest}: there is no room {room}",
+    "es": "Reserva de {guest}: no existe la habitación {room}"
+  },
+  "chooseColumns": {
+    "en": "Choose a column for: {missing}",
+    "es": "Elige una columna para: {missing}"
+  },
+  "aiStopped": {
+    "en": "{message} Everything still works from the forms and screens.",
+    "es": "{message} Todo sigue funcionando desde los formularios y las pantallas."
+  },
+  "badLine": {
+    "en": "Line {line}. {problems}",
+    "es": "Línea {line}. {problems}"
+  },
+  "tooSmall": {
+    "en": "{field}: Too small: {detail}",
+    "es": "{field}: demasiado corto o pequeño"
+  },
+  "tooBig": {
+    "en": "{field}: Too big: {detail}",
+    "es": "{field}: demasiado largo o grande"
+  },
+  "badInput": {
+    "en": "{field}: Invalid input: {detail}",
+    "es": "{field}: falta o no es válido"
+  },
+  "badValue": {
+    "en": "{field}: Invalid {detail}",
+    "es": "{field}: no es válido"
+  }
+}

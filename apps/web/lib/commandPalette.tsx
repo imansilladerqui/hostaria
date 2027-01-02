@@ -3,6 +3,7 @@
 import type { NavLink } from "@hostaria/design-system";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { api } from "./api";
 import { lookForGuest } from "./guestSearch";
 
@@ -33,6 +34,7 @@ type Props = { links: NavLink[]; hotelId?: string };
 
 /** Made anew each time it opens, so it starts empty. */
 const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
+  const t = useT();
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState("");
@@ -96,7 +98,7 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
   return (
     <dialog
       ref={dialog}
-      aria-label="Search"
+      aria-label={t("common.search")}
       onClose={close}
       onCancel={close}
       className="mx-auto mt-[12dvh] overscroll-contain w-[min(34rem,calc(100vw-2rem))] rounded-panel border border-line bg-surface p-near text-ink shadow-xl backdrop:bg-sidebar/60"
@@ -108,10 +110,10 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
         aria-expanded="true"
         aria-controls="palette-list"
         aria-activedescendant={entries[current] ? `palette-${entries[current].key}` : undefined}
-        aria-label="Search screens and guests"
+        aria-label={t("common.searchScreensAndGuests")}
         name="search"
         spellCheck={false}
-        placeholder="Search screens and guests…"
+        placeholder={t("common.searchScreensAndGuests2")}
         autoComplete="off"
         value={typed}
         onChange={(event) => {
@@ -121,7 +123,12 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
         onKeyDown={move}
         className="h-control w-full rounded-control border border-line-strong bg-ground px-group"
       />
-      <div id="palette-list" role="listbox" aria-label="Results" className="mt-near flex flex-col">
+      <div
+        id="palette-list"
+        role="listbox"
+        aria-label={t("common.results")}
+        className="mt-near flex flex-col"
+      >
         {entries.map((entry, index) => (
           <button
             key={entry.key}
@@ -140,11 +147,15 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
             >
               {entry.label}
             </span>
-            <span className="text-small text-muted">{entry.kind}</span>
+            <span className="text-small text-muted">
+              {t(entry.kind === "Guest" ? "common.guest" : "common.screen")}
+            </span>
           </button>
         ))}
       </div>
-      {entries.length === 0 ? <p className="p-item text-muted">Nothing matches.</p> : null}
+      {entries.length === 0 ? (
+        <p className="p-item text-muted">{t("common.nothingMatches")}</p>
+      ) : null}
     </dialog>
   );
 };

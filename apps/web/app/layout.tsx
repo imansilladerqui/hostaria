@@ -4,7 +4,10 @@ import { Manrope, Sora } from "next/font/google";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { DESCRIPTION, siteUrl } from "@/lib/site";
+import { LanguageProvider } from "@/lib/languageProvider";
+import { messagesFor } from "@/lib/messages";
+import { requestLanguage, serverTexts } from "@/lib/serverLanguage";
+import { siteUrl } from "@/lib/site";
 import { THEME_COOKIE, themeOf } from "@/lib/theme";
 import "./globals.css";
 
@@ -12,30 +15,41 @@ import "./globals.css";
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
 const heading = Sora({ subsets: ["latin"], variable: "--font-heading" });
 
-export const generateMetadata = (): Metadata => ({
-  metadataBase: new URL(siteUrl()),
-  title: { default: "Hostaria - Home", template: "Hostaria - %s" },
-  description: DESCRIPTION,
-  applicationName: "hostar.ia",
-  openGraph: {
-    type: "website",
-    siteName: "hostar.ia",
-    title: "hostar.ia",
-    description: DESCRIPTION,
-    locale: "en_GB",
-  },
-});
+export const generateMetadata = async (): Promise<Metadata> => {
+  const t = await serverTexts();
+  const description = t("pages.description");
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: t("pages.home"), template: "Hostaria - %s" },
+    description,
+    applicationName: "hostar.ia",
+    openGraph: {
+      type: "website",
+      siteName: "hostar.ia",
+      title: "hostar.ia",
+      description,
+      locale: (await requestLanguage()) === "es" ? "es_ES" : "en_GB",
+    },
+  };
+};
 export const viewport: Viewport = { themeColor: "#17132f" };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
   // Each page is built per request: its scripts carry that request's nonce (see `proxy.ts`).
   await connection();
   const theme = themeOf((await cookies()).get(THEME_COOKIE)?.value);
+  const language = await requestLanguage();
   return (
-    <html lang="en" data-theme={theme} className={`${body.variable} ${heading.variable}`}>
+    <html lang={language} data-theme={theme} className={`${body.variable} ${heading.variable}`}>
       <body>
-        {children}
-        <Toaster />
+        <LanguageProvider
+          locale={language}
+          messages={messagesFor(language)}
+          timeZone="Europe/Madrid"
+        >
+          {children}
+          <Toaster />
+        </LanguageProvider>
       </body>
     </html>
   );

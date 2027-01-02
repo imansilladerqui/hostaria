@@ -1,0 +1,74 @@
+{
+  "hi": {
+    "en": "Hi {name},",
+    "es": "Hola, {name}:"
+  },
+  "adminSubject": {
+    "en": "Your invitation to administer hostar.ia",
+    "es": "Tu invitación para administrar hostar.ia"
+  },
+  "adminPreheader": {
+    "en": "{inviter} invited you. The link works for 24 hours.",
+    "es": "{inviter} te ha invitado. El enlace funciona durante 24 horas."
+  },
+  "adminTitle": {
+    "en": "You are invited to hostar.ia",
+    "es": "Te han invitado a hostar.ia"
+  },
+  "adminLine": {
+    "en": "{inviter} invited you to administer hostar.ia. Choose your password to get started.",
+    "es": "{inviter} te ha invitado a administrar hostar.ia. Elige tu contraseña para empezar."
+  },
+  "choosePassword": {
+    "en": "Choose my password",
+    "es": "Elegir mi contraseña"
+  },
+  "personalLink": {
+    "en": "This link is personal and works once, for 24 hours. If you did not expect it, ignore this message.",
+    "es": "Este enlace es personal y funciona una sola vez, durante 24 horas. Si no lo esperabas, ignora este mensaje."
+  },
+  "changedSubject": {
+    "en": "Your hostar.ia password was changed",
+    "es": "Se ha cambiado tu contraseña de hostar.ia"
+  },
+  "changedPreheader": {
+    "en": "If it was not you, choose a new one now.",
+    "es": "Si no has sido tú, elige una nueva ahora."
+  },
+  "changedTitle": {
+    "en": "Your password was changed",
+    "es": "Tu contraseña se ha cambiado"
+  },
+  "changedLine": {
+    "en": "The password of your account has just been changed.",
+    "es": "Se acaba de cambiar la contraseña de tu cuenta."
+  },
+  "notMe": {
+    "en": "It was not me",
+    "es": "No he sido yo"
+  },
+  "changedFootnote": {
+    "en": "If it was you, there is nothing else to do.",
+    "es": "Si has sido tú, no tienes que hacer nada más."
+  },
+  "resetSubject": {
+    "en": "Choose a new hostar.ia password",
+    "es": "Elige una contraseña nueva de hostar.ia"
+  },
+  "resetPreheader": {
+    "en": "The link works for one hour.",
+    "es": "El enlace funciona durante una hora."
+  },
+  "resetTitle": {
+    "en": "Choose a new password",
+    "es": "Elige una contraseña nueva"
+  },
+  "resetLine": {
+    "en": "Someone asked to reset the password of your account.",
+    "es": "Alguien ha pedido restablecer la contraseña de tu cuenta."
+  },
+  "resetFootnote": {
+    "en": "This link works once, for one hour. If it was not you, ignore this message: nothing changes.",
+    "es": "Este enlace funciona una sola vez, durante una hora. Si no has sido tú, ignora este mensaje: no cambia nada."
+  }
+}

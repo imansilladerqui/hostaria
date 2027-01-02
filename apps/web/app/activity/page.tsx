@@ -1,24 +1,31 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import type { T } from "@/lib/i18n";
+import { locale } from "@/lib/locale";
+
+type Translations = ReturnType<typeof useTranslations>;
+
 import { Badge, Button, type Column, Loading, Panel, Table } from "@hostaria/design-system";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 
 const PAGE = 50;
-const CHANNELS = { ui: "Screen", ai: "AI", cli: "Terminal" };
+const CHANNELS = { ui: "activity.screen", ai: "activity.ai", cli: "activity.terminal" } as const;
 
-const COLUMNS: Column<Entry>[] = [
+const columnsOf = (t: T, translations: Translations): Column<Entry>[] => [
   {
     key: "when",
-    header: "When",
+    header: t("activity.when"),
     value: (entry) => new Date(entry.createdAt),
     render: (entry) => (
       <span className="whitespace-nowrap text-muted tabular-nums">
-        {new Date(entry.createdAt).toLocaleString("en-GB")}
+        {new Date(entry.createdAt).toLocaleString(locale())}
       </span>
     ),
     sortable: true,
@@ -26,21 +33,26 @@ const COLUMNS: Column<Entry>[] = [
   },
   {
     key: "who",
-    header: "Who",
+    header: t("activity.who"),
     value: (entry) => entry.actorName,
     render: (entry) => <b>{entry.actorName}</b>,
     sortable: true,
     filter: "text",
   },
-  { key: "what", header: "What", value: (entry) => entry.action, render: describeEntry },
+  {
+    key: "what",
+    header: t("activity.what"),
+    value: (entry) => entry.action,
+    render: (entry) => describeEntry(entry, translations),
+  },
   {
     key: "channel",
-    header: "Channel",
-    value: (entry) => CHANNELS[entry.channel],
+    header: t("activity.channel"),
+    value: (entry) => t(CHANNELS[entry.channel]),
     render: (entry) => (
       <>
         <Badge tone={entry.channel === "ai" ? "action" : "neutral"}>
-          {CHANNELS[entry.channel]}
+          {t(CHANNELS[entry.channel])}
         </Badge>
         {entry.clientName ? <span className="block text-muted">{entry.clientName}</span> : null}
       </>
@@ -51,6 +63,8 @@ const COLUMNS: Column<Entry>[] = [
 
 /** Administrators read everything; a manager, their hotels too; anyone else, their own. */
 const Log = ({ user }: { user: User }) => {
+  const t = useT();
+  const translations = useTranslations();
   const source = user.isAdmin ? "activity/all" : "activity";
   const first = useData<Entry[]>(source);
   const [older, setOlder] = useState<Entry[]>([]);
@@ -76,24 +90,22 @@ const Log = ({ user }: { user: User }) => {
   };
 
   return (
-    <Shell user={user} title="Activity" wide>
+    <Shell user={user} title={t("activity.activity")} wide>
       <Panel>
         <Table
-          caption="Activity"
-          columns={COLUMNS}
+          caption={t("activity.activity")}
+          columns={columnsOf(t, translations)}
           rows={entries}
           rowKey={(entry) => entry.id}
-          empty="Nothing has happened yet."
+          empty={t("activity.nothingHasHappenedYet")}
           // The server already sends it in parts: "Show older" adds to what is on screen.
           pageSize={Number.MAX_SAFE_INTEGER}
         />
-        {more ? (
-          <p className="text-muted">Sorting and filters cover the entries loaded so far.</p>
-        ) : null}
+        {more ? <p className="text-muted">{t("activity.sortingAndFiltersCoverThe")}</p> : null}
         {more ? (
           <span>
             <Button busy={loading} onClick={loadOlder}>
-              {loading ? "Loading…" : "Show older"}
+              {loading ? t("activity.loading") : t("activity.showOlder")}
             </Button>
           </span>
         ) : null}

@@ -1,3 +1,4 @@
+import { said } from "./say";
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -25,7 +26,8 @@ const request = async (path: string, method: string, body?: unknown, accept?: st
       message?: string;
       code?: string;
     } | null;
-    const message = error?.message ?? "Something went wrong. Try again.";
+    // Every screen shows what the server said, so it is translated here, once.
+    const message = said(error?.message ?? "Something went wrong. Try again.");
     throw new ApiError(response.status, message, error?.code);
   }
   return response;
@@ -65,12 +67,12 @@ export const apiStream = async <T>(
     for (const line of lines) {
       const event = JSON.parse(line) as Event<T>;
       if (event.type === "done") return event;
-      if (event.type === "error") throw new ApiError(500, event.message);
+      if (event.type === "error") throw new ApiError(500, said(event.message));
       text = event.type === "reset" ? "" : text + event.text;
       heard(text);
     }
   }
-  throw new ApiError(500, "The answer was cut off. Try again.");
+  throw new ApiError(500, said("The answer was cut off. Try again."));
 };
 
 export type User = {

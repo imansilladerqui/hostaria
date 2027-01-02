@@ -2,13 +2,14 @@
 
 import { Floor, type RoomKind, RoomTile } from "@hostaria/design-system";
 import { useState } from "react";
+import { type Key, useT } from "@/lib/i18n";
 
 type Example = {
   number: string;
   category: string;
   kind: RoomKind;
   guest?: string;
-  says: string;
+  says: Key;
   /** Taken or not, today and the six days after. */
   week: string;
 };
@@ -23,7 +24,7 @@ const FLOORS: { floor: string; rooms: Example[] }[] = [
         category: "Double",
         kind: "stay",
         guest: "R. Vidal",
-        says: "Leaves Friday",
+        says: "landing.leavesFriday",
         week: "1110000",
       },
       {
@@ -31,10 +32,16 @@ const FLOORS: { floor: string; rooms: Example[] }[] = [
         category: "Double",
         kind: "arrive",
         guest: "M. Costa",
-        says: "Arrives today",
+        says: "landing.arrivesToday",
         week: "1111100",
       },
-      { number: "203", category: "Suite", kind: "free", says: "Free tonight", week: "0011100" },
+      {
+        number: "203",
+        category: "Suite",
+        kind: "free",
+        says: "landing.freeTonight",
+        week: "0011100",
+      },
     ],
   },
   {
@@ -45,7 +52,7 @@ const FLOORS: { floor: string; rooms: Example[] }[] = [
         category: "Single",
         kind: "leave",
         guest: "J. Soler",
-        says: "Leaves today",
+        says: "landing.leavesToday",
         week: "0000011",
       },
       {
@@ -53,16 +60,23 @@ const FLOORS: { floor: string; rooms: Example[] }[] = [
         category: "Double",
         kind: "swap",
         guest: "A. Ferrer",
-        says: "One leaves, one arrives",
+        says: "landing.oneLeavesOneArrives",
         week: "1100111",
       },
-      { number: "103", category: "Single", kind: "free", says: "Free tonight", week: "0000000" },
+      {
+        number: "103",
+        category: "Single",
+        kind: "free",
+        says: "landing.freeTonight",
+        week: "0000000",
+      },
     ],
   },
 ];
 
 /** The planning in small: press a room and it says what happens in it today. */
 export const ExampleBuilding = () => {
+  const t = useT();
   const [picked, setPicked] = useState("202");
   const room = FLOORS.flatMap((each) => each.rooms).find((each) => each.number === picked);
 
@@ -86,12 +100,15 @@ export const ExampleBuilding = () => {
         </Floor>
       ))}
       <p aria-live="polite" className="rounded-field bg-surface px-item py-item font-semibold">
-        Room {room?.number}: {room?.says}
-        {room?.guest ? `, ${room.guest}` : ""}.
+        {room
+          ? t("landing.roomSays", {
+              number: room.number,
+              says: t(room.says),
+              guest: room.guest ? `, ${room.guest}` : "",
+            })
+          : null}
       </p>
-      <figcaption className="text-small text-muted">
-        An example with invented guests. Press a room.
-      </figcaption>
+      <figcaption className="text-small text-muted">{t("landing.exampleCaption")}</figcaption>
     </figure>
   );
 };

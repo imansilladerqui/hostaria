@@ -1,0 +1,118 @@
+{
+  "planning": {
+    "en": "Planning",
+    "es": "Planning"
+  },
+  "all": {
+    "en": "All",
+    "es": "Todas"
+  },
+  "taken": {
+    "en": "Taken",
+    "es": "Ocupadas"
+  },
+  "free": {
+    "en": "Free",
+    "es": "Libres"
+  },
+  "checkOutOverdue": {
+    "en": "Check-out overdue",
+    "es": "Check-out fuera de plazo"
+  },
+  "roomChanged": {
+    "en": "Room changed",
+    "es": "Habitación cambiada"
+  },
+  "addBooking": {
+    "en": "Add booking",
+    "es": "Añadir reserva"
+  },
+  "leaves": {
+    "en": "{nameOf} leaves",
+    "es": "{nameOf} se va"
+  },
+  "freeTonight": {
+    "en": "Free tonight",
+    "es": "Libre esta noche"
+  },
+  "notCheckedIn": {
+    "en": "Not checked in",
+    "es": "Sin check-in"
+  },
+  "leaves2": {
+    "en": "Leaves {day}",
+    "es": "Se va el {day}"
+  },
+  "roomsShown": {
+    "en": "Rooms shown",
+    "es": "Habitaciones mostradas"
+  },
+  "chooseAFreeRoomFor": {
+    "en": "Choose a free room for",
+    "es": "Elige una habitación libre para"
+  },
+  "to": {
+    "en": "to",
+    "es": "a"
+  },
+  "keepTheRoom": {
+    "en": "Keep the room",
+    "es": "Mantener la habitación"
+  },
+  "addRoomsToSeeThe": {
+    "en": "Add rooms to see the building.",
+    "es": "Añade habitaciones para ver el edificio."
+  },
+  "room": {
+    "en": "Room {number}",
+    "es": "Habitación {number}"
+  },
+  "floor": {
+    "en": "{category}, floor {value}",
+    "es": "{category}, planta {value}"
+  },
+  "close": {
+    "en": "Close",
+    "es": "Cerrar"
+  },
+  "noStaysFromThisDay": {
+    "en": "No stays from this day.",
+    "es": "No hay estancias desde este día."
+  },
+  "checkIn": {
+    "en": "Check in {who}",
+    "es": "Hacer el check-in de {who}"
+  },
+  "accountOf": {
+    "en": "Account of {who}",
+    "es": "Cuenta de {who}"
+  },
+  "changeRoom": {
+    "en": "Change room",
+    "es": "Cambiar habitación"
+  },
+  "newBookingHere": {
+    "en": "New booking here",
+    "es": "Nueva reserva aquí"
+  },
+  "addAGuestFirst": {
+    "en": "Add a guest first.",
+    "es": "Añade primero un huésped."
+  },
+  "theDay": {
+    "en": "The day",
+    "es": "El día"
+  },
+  "arrive": {
+    "en": "arrive",
+    "es": "llegan"
+  },
+  "leave": {
+    "en": "leave",
+    "es": "salen"
+  },
+  "roomsFreeShort": {
+    "en": "free",
+    "es": "libres"
+  }
+}

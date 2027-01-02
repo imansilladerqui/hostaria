@@ -2,6 +2,7 @@
 
 import { Button, Switch, TextArea, TextField } from "@hostaria/design-system";
 import { type FormEvent, useState } from "react";
+import { useT } from "@/lib/i18n";
 
 export type HotelDocument = {
   id: string;
@@ -19,6 +20,7 @@ export const DocumentForm = ({
   busy: boolean;
   onSubmit: (fields: Record<string, unknown>) => void;
 }) => {
+  const t = useT();
   const [forGuests, setForGuests] = useState(document?.forGuests ?? false);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -27,7 +29,7 @@ export const DocumentForm = ({
   return (
     <form className="grid gap-group" onSubmit={submit}>
       <TextField
-        label="Title"
+        label={t("assistant.title")}
         name="title"
         defaultValue={document?.title}
         minLength={2}
@@ -36,7 +38,7 @@ export const DocumentForm = ({
         autoComplete="off"
       />
       <TextArea
-        label="Content"
+        label={t("assistant.content")}
         name="content"
         defaultValue={document?.content}
         maxLength={20000}
@@ -45,13 +47,17 @@ export const DocumentForm = ({
       />
       <div className="flex items-center justify-between gap-item">
         <span>
-          Guests can read it
-          <span className="block text-small text-muted">In the online check-in chat.</span>
+          {t("assistant.guestsCanReadIt")}
+          <span className="block text-small text-muted">{t("assistant.inTheOnlineCheckIn")}</span>
         </span>
-        <Switch checked={forGuests} label="Guests can read it" onChange={setForGuests} />
+        <Switch
+          checked={forGuests}
+          label={t("assistant.guestsCanReadIt")}
+          onChange={setForGuests}
+        />
       </div>
       <Button type="submit" variant="primary" busy={busy} className="justify-self-end">
-        Save document
+        {t("assistant.saveDocument")}
       </Button>
     </form>
   );

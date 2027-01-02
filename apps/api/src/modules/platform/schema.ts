@@ -21,6 +21,9 @@ export const users = platform.table("users", {
   email: text().notNull().unique(),
   name: text().notNull(),
   passwordHash: text().notNull(),
+  /** How they like the screens. Empty until they choose: then the browser decides. */
+  language: text({ enum: ["en", "es"] }),
+  theme: text({ enum: ["light", "dark"] }),
   createdAt: createdAt(),
 });
 

@@ -10,33 +10,35 @@ import {
   TextField,
 } from "@hostaria/design-system";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
 import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
 import type { Category, Inventory } from "@/modules/hotels/inventory";
 
 const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
+  const t = useT();
   const [removing, setRemoving] = useState<Category>();
   const count = (category: Category) =>
     inventory.rooms.filter((room) => room.categoryId === category.id).length;
 
   const edit = (category?: Category) =>
     ask({
-      title: category ? `Edit ${category.name}` : "Add category",
+      title: category ? t("hotels.edit", { name: category.name }) : t("hotels.addCategory"),
       fields: (send) => (
         <FieldsForm
-          submit={category ? "Save category" : "Add category"}
+          submit={category ? t("hotels.saveCategory") : t("hotels.addCategory")}
           busy={busy}
           onSubmit={({ name, rooms }) =>
             send({
               path: category ? `categories/${category.id}` : "categories",
               method: category ? "PATCH" : "POST",
               body: category ? { name } : { name, rooms: Number(rooms) },
-              done: category ? "Category saved" : "Category added",
+              done: category ? t("hotels.categorySaved") : t("hotels.categoryAdded"),
             })
           }
         >
           <TextField
-            label="Name"
+            label={t("hotels.name")}
             name="name"
             autoComplete="off"
             defaultValue={category?.name}
@@ -45,7 +47,7 @@ const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
           />
           {category ? null : (
             <TextField
-              label="Rooms"
+              label={t("hotels.rooms")}
               name="rooms"
               type="number"
               inputMode="numeric"
@@ -60,21 +62,31 @@ const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
     });
 
   const columns: Column<Category>[] = [
-    { key: "name", header: "Name", value: (row) => row.name, sortable: true, filter: "text" },
-    { key: "rooms", header: "Rooms", value: count, sortable: true },
+    {
+      key: "name",
+      header: t("hotels.name"),
+      value: (row) => row.name,
+      sortable: true,
+      filter: "text",
+    },
+    { key: "rooms", header: t("hotels.rooms"), value: count, sortable: true },
   ];
   if (inventory.canManage) {
     columns.push({
       key: "actions",
-      header: "Actions",
+      header: t("hotels.actions"),
       value: () => "",
       render: (row) => (
         <span className="flex gap-near">
-          <IconButton icon="open" label={`Edit ${row.name}`} onClick={() => edit(row)} />
+          <IconButton
+            icon="open"
+            label={t("hotels.edit", { name: row.name })}
+            onClick={() => edit(row)}
+          />
           <IconButton
             icon="remove"
             tone="danger"
-            label={`Remove ${row.name}`}
+            label={t("hotels.remove", { name: row.name })}
             disabled={busy}
             onClick={() => setRemoving(row)}
           />
@@ -88,33 +100,37 @@ const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
       action={
         inventory.canManage ? (
           <Button variant="primary" onClick={() => edit()}>
-            Add category
+            {t("hotels.addCategory")}
           </Button>
         ) : null
       }
     >
       <Table
-        caption="Room categories"
+        caption={t("hotels.roomCategories")}
         columns={columns}
         rows={inventory.categories}
         rowKey={(row) => row.id}
         pageSize={20}
-        empty="No categories yet."
+        empty={t("hotels.noCategoriesYet")}
         emptyAction={
           inventory.canManage ? (
-            <Button onClick={() => edit()}>Add your first category</Button>
+            <Button onClick={() => edit()}>{t("hotels.addYourFirstCategory")}</Button>
           ) : null
         }
       />
       {removing ? (
         <ConfirmModal
-          title={`Remove the category ${removing.name}?`}
-          description="Only a category with no rooms can be removed."
-          confirm="Remove category"
+          title={t("hotels.removeTheCategory", { name: removing.name })}
+          description={t("hotels.onlyACategoryWithNo")}
+          confirm={t("hotels.removeCategory")}
           onClose={() => setRemoving(undefined)}
           onConfirm={() => {
             setRemoving(undefined);
-            run({ path: `categories/${removing.id}`, method: "DELETE", done: "Category removed" });
+            run({
+              path: `categories/${removing.id}`,
+              method: "DELETE",
+              done: t("hotels.categoryRemoved"),
+            });
           }}
         />
       ) : null}

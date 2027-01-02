@@ -6,7 +6,10 @@ import { Home } from "@/modules/hotels/home";
 import { Landing } from "@/modules/landing/landing";
 
 let session = false;
-vi.mock("next/headers", () => ({ cookies: async () => ({ has: () => session }) }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ has: () => session, get: () => undefined }),
+  headers: async () => new Headers(),
+}));
 
 afterEach(() => {
   cleanup();

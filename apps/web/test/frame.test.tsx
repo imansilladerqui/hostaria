@@ -19,10 +19,14 @@ vi.mock("next/font/google", () => ({
   Sora: () => ({ variable: "heading" }),
 }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => undefined }),
+  headers: async () => new Headers({ "accept-language": asked }),
+}));
+let asked = "";
 
 describe("page frames", () => {
-  it("gives each screen its own tab title", () => {
+  it("gives each screen its own tab title", async () => {
     const pages = [
       account,
       activity,
@@ -35,12 +39,20 @@ describe("page frames", () => {
       reset,
       traces,
     ];
-    const titles = pages.map((page) => page.metadata.title);
+    const titles = await Promise.all(
+      pages.map(async (page) => (await page.generateMetadata()).title),
+    );
     expect(new Set(titles).size).toBe(pages.length);
     for (const page of pages) {
       expect(renderToStaticMarkup(<page.default>inside</page.default>)).toBe("inside");
     }
-    expect(generateMetadata().title).toMatchObject({ template: "Hostaria - %s" });
+    expect((await generateMetadata()).title).toMatchObject({ template: "Hostaria - %s" });
+  });
+
+  it("names the tabs in the reader's language", async () => {
+    asked = "es-ES";
+    expect((await login.generateMetadata()).title).toBe("Iniciar sesión");
+    asked = "";
   });
 
   it("is in English", async () => {
@@ -52,11 +64,11 @@ describe("page frames", () => {
 
 describe("naming a device", () => {
   it.each([
-    ["Edg/1 Windows", "Edge on Windows"],
-    ["Firefox/1 Linux", "Firefox on Linux"],
-    ["Chrome/1 Android", "Chrome on Android"],
-    ["Safari/1 iPhone", "Safari on iOS"],
-    ["Safari/1 Macintosh", "Safari on Mac"],
+    ["Edg/1 Windows", "Edge (Windows)"],
+    ["Firefox/1 Linux", "Firefox (Linux)"],
+    ["Chrome/1 Android", "Chrome (Android)"],
+    ["Safari/1 iPhone", "Safari (iOS)"],
+    ["Safari/1 Macintosh", "Safari (Mac)"],
     ["curl/8", "Browser"],
   ])("%s", (agent, name) => {
     expect(browserName(agent)).toBe(name);

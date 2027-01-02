@@ -12,6 +12,7 @@ import {
 } from "@hostaria/design-system";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { useData } from "@/lib/useData";
 import { Waiting } from "@/lib/waiting";
@@ -38,6 +39,7 @@ const usd = (amount: number, digits = 2) =>
 
 /** What each hotel spent on the AI this month, and where it stops. */
 export const Budgets = () => {
+  const t = useT();
   const month = useData<Month>("assistant/budgets");
   const hotels = useData<{ id: string; name: string }[]>("hotels");
   const [editing, setEditing] = useState<Row>();
@@ -69,31 +71,41 @@ export const Budgets = () => {
   const save = (event: FormEvent<HTMLFormElement>, hotelId: string) => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    void change(hotelId, fields, "Limit saved");
+    void change(hotelId, fields, t("assistant.limitSaved"));
   };
 
   const columns: Column<Row>[] = [
-    { key: "hotel", header: "Hotel", value: (row) => row.hotel, sortable: true, filter: "text" },
+    {
+      key: "hotel",
+      header: t("assistant.hotel"),
+      value: (row) => row.hotel,
+      sortable: true,
+      filter: "text",
+    },
     {
       key: "ai",
-      header: "Assistant",
-      value: (row) => (row.enabled ? "On" : "Off"),
+      header: t("assistant.assistant"),
+      value: (row) => (row.enabled ? t("assistant.on") : t("assistant.off")),
       render: (row) => (
         <Switch
           checked={row.enabled}
-          label={`AI of ${row.hotel}`}
+          label={t("assistant.aiOf", { hotel: row.hotel })}
           disabled={busy}
           onChange={(enabled) =>
-            change(row.hotelId, { enabled }, enabled ? "AI turned on" : "AI turned off")
+            change(
+              row.hotelId,
+              { enabled },
+              enabled ? t("assistant.aiTurnedOn") : t("assistant.aiTurnedOff"),
+            )
           }
         />
       ),
       filter: "select",
     },
-    { key: "answers", header: "Answers", value: (row) => row.answers, sortable: true },
+    { key: "answers", header: t("assistant.answers"), value: (row) => row.answers, sortable: true },
     {
       key: "spent",
-      header: "Spent",
+      header: t("assistant.spent"),
       value: (row) => row.spentUsd,
       // Fractions of a cent matter at these prices.
       render: (row) => usd(row.spentUsd, 4),
@@ -101,18 +113,18 @@ export const Budgets = () => {
     },
     {
       key: "limit",
-      header: "Monthly limit",
+      header: t("assistant.monthlyLimit"),
       value: (row) => row.limitUsd,
       render: (row) => usd(row.limitUsd),
     },
     {
       key: "actions",
-      header: "Actions",
+      header: t("assistant.actions"),
       value: () => "",
       render: (row) => (
         <IconButton
           icon="open"
-          label={`Change limit of ${row.hotel}`}
+          label={t("assistant.changeLimitOf", { hotel: row.hotel })}
           onClick={() => setEditing(row)}
         />
       ),
@@ -122,12 +134,12 @@ export const Budgets = () => {
   return (
     <>
       <Panel
-        title="This month"
-        description="Estimated from tokens. Chats stop when the AI is off, or at the limit until next month."
+        title={t("assistant.thisMonth")}
+        description={t("assistant.estimatedFromTokensChatsStop")}
       >
         {month.data ? (
           <Table
-            caption="AI spending this month"
+            caption={t("assistant.aiSpendingThisMonth")}
             columns={columns}
             rows={rows}
             rowKey={(row) => row.hotelId}
@@ -138,10 +150,13 @@ export const Budgets = () => {
         )}
       </Panel>
       {editing ? (
-        <Modal title={`AI limit of ${editing.hotel}`} onClose={() => setEditing(undefined)}>
+        <Modal
+          title={t("assistant.aiLimitOf", { hotel: editing.hotel })}
+          onClose={() => setEditing(undefined)}
+        >
           <form className="grid gap-group" onSubmit={(event) => save(event, editing.hotelId)}>
             <TextField
-              label="Dollars per month"
+              label={t("assistant.dollarsPerMonth")}
               name="limitUsd"
               type="number"
               inputMode="decimal"
@@ -153,7 +168,7 @@ export const Budgets = () => {
               required
             />
             <Button type="submit" variant="primary" busy={busy} className="justify-self-end">
-              Save limit
+              {t("assistant.saveLimit")}
             </Button>
           </form>
         </Modal>

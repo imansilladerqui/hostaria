@@ -53,7 +53,7 @@ describe("importing", () => {
     await screen.findByText(/without reading your data/);
     set(screen.getByLabelText("Name"), "Guest");
     click("Check the file");
-    await screen.findByText("1 guests");
+    await screen.findByText("1 guest");
     click("Import");
     const body = {
       fileName: "guests.csv",
@@ -88,7 +88,7 @@ describe("importing", () => {
   it("shows what each import brought, and when its file is gone", async () => {
     api({ [`GET ${base}/i1`]: { added: DONE.added, content: null } }, [DONE]);
     render(<ImportPage />);
-    await screen.findByText("1 rooms");
+    await screen.findByText("1 room");
     click(`See what rooms.csv of ${new Date(DONE.createdAt).toLocaleString("en-GB")} brought`);
     await screen.findByText(/The file was removed/);
     expect(screen.getByText("101")).toBeDefined();

@@ -3,35 +3,42 @@
 import { AiNote, Button, SelectField, TextField } from "@hostaria/design-system";
 import { type ChangeEvent, useState } from "react";
 import { api } from "@/lib/api";
+import type { Key, T } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
+import { said } from "@/lib/say";
 import { Waiting } from "@/lib/waiting";
 
-export const KINDS = { rooms: "Rooms", guests: "Guests", bookings: "Bookings" };
+export const KINDS = {
+  rooms: "imports.rooms",
+  guests: "imports.guests",
+  bookings: "imports.bookings",
+} as const;
 export type Kind = keyof typeof KINDS;
 
-const FIELDS: Record<Kind, [field: string, label: string, required?: boolean][]> = {
+const FIELDS: Record<Kind, [field: string, label: Key, required?: boolean][]> = {
   rooms: [
-    ["number", "Room number", true],
-    ["category", "Category", true],
-    ["price", "Price per night"],
-    ["floor", "Floor"],
+    ["number", "imports.roomNumber", true],
+    ["category", "imports.category", true],
+    ["price", "imports.pricePerNight"],
+    ["floor", "imports.floor"],
   ],
   guests: [
-    ["name", "Name", true],
-    ["email", "Email"],
-    ["phone", "Phone"],
-    ["country", "Country"],
-    ["document", "ID document"],
+    ["name", "imports.name", true],
+    ["email", "imports.email"],
+    ["phone", "imports.phone"],
+    ["country", "imports.country"],
+    ["document", "imports.idDocument"],
   ],
   bookings: [
-    ["name", "Guest name", true],
-    ["room", "Room", true],
-    ["checkIn", "Check-in", true],
-    ["checkOut", "Check-out", true],
-    ["price", "Price per night"],
-    ["email", "Email"],
-    ["phone", "Phone"],
-    ["country", "Country"],
-    ["document", "ID document"],
+    ["name", "imports.guestName", true],
+    ["room", "imports.room", true],
+    ["checkIn", "imports.checkIn", true],
+    ["checkOut", "imports.checkOut", true],
+    ["price", "imports.pricePerNight"],
+    ["email", "imports.email"],
+    ["phone", "imports.phone"],
+    ["country", "imports.country"],
+    ["document", "imports.idDocument"],
   ],
 };
 
@@ -39,11 +46,21 @@ const FIELDS: Record<Kind, [field: string, label: string, required?: boolean][]>
 const MAX_CHARS = 80_000;
 
 export type Added = Record<string, string[]>;
-export const counted = (added: Added) =>
+const COUNTS = {
+  categories: "common.countCategories",
+  rooms: "common.countRooms",
+  guests: "common.countGuests",
+  bookings: "common.countBookings",
+} as const;
+export const counted = (added: Added, t: T) =>
   Object.entries(added)
     .filter(([, names]) => names.length > 0)
-    .map(([what, names]) => `${names.length} ${what}`)
-    .join(", ") || "nothing new";
+    .map(([what, names]) =>
+      what in COUNTS
+        ? t(COUNTS[what as keyof typeof COUNTS], { count: names.length })
+        : `${names.length} ${what}`,
+    )
+    .join(", ") || t("imports.nothingNew");
 
 type File = { fileName: string; content: string };
 type Columns = { columns: string[]; kind: Kind; mapping: Record<string, string>; by: string };
@@ -66,6 +83,7 @@ export const ImportForm = ({
   busy: boolean;
   onImport: (body: object) => void;
 }) => {
+  const t = useT();
   const [file, setFile] = useState<File>();
   const [columns, setColumns] = useState<Columns>();
   const [preview, setPreview] = useState<Preview>();
@@ -78,7 +96,7 @@ export const ImportForm = ({
     try {
       await work();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      setError(cause instanceof Error ? cause.message : t("imports.somethingWentWrongTryAgain"));
     }
     setWorking(false);
   };
@@ -91,7 +109,7 @@ export const ImportForm = ({
     if (!picked) return;
     void attempt(async () => {
       const next = { fileName: picked.name, content: await textOf(picked) };
-      if (next.content.length > MAX_CHARS) throw new Error("The file is too big: split it");
+      if (next.content.length > MAX_CHARS) throw new Error(t("imports.theFileIsTooBig"));
       setColumns(await api<Columns>(`${path}/suggest`, "POST", next));
       setFile(next);
     });
@@ -107,7 +125,7 @@ export const ImportForm = ({
   return (
     <div className="grid gap-group">
       <TextField
-        label="CSV file, up to 200 rows"
+        label={t("imports.csvFileUpTo200")}
         type="file"
         accept=".csv,text/csv"
         onChange={chosen}
@@ -115,19 +133,15 @@ export const ImportForm = ({
       {working && !columns ? <Waiting /> : null}
       {columns ? (
         <>
-          {columns.by === "ai" ? (
-            <AiNote>
-              hostar.ia chose the columns from their headers, without reading your data. Check them.
-            </AiNote>
-          ) : null}
+          {columns.by === "ai" ? <AiNote>{t("imports.hostarIaChoseTheColumns")}</AiNote> : null}
           <SelectField
-            label="The file lists"
+            label={t("imports.theFileLists")}
             value={columns.kind}
             onChange={(event) => change({ kind: event.target.value as Kind, mapping: {} })}
           >
             {Object.entries(KINDS).map(([value, label]) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </SelectField>
@@ -135,7 +149,7 @@ export const ImportForm = ({
             {FIELDS[columns.kind].map(([field, label, required]) => (
               <SelectField
                 key={`${columns.kind}-${field}`}
-                label={required ? label : `${label}, optional`}
+                label={required ? t(label) : t("imports.optional", { label: t(label) })}
                 value={columns.mapping[field] ?? ""}
                 onChange={(event) => {
                   const { [field]: _, ...mapping } = columns.mapping;
@@ -143,7 +157,7 @@ export const ImportForm = ({
                   change({ mapping: column ? { ...mapping, [field]: column } : mapping });
                 }}
               >
-                <option value="">Not in the file</option>
+                <option value="">{t("imports.notInTheFile")}</option>
                 {columns.columns.map((column) => (
                   <option key={column} value={column}>
                     {column}
@@ -157,17 +171,18 @@ export const ImportForm = ({
       <div role="status">
         {preview?.added ? (
           <p>
-            From {preview.total} rows: <b>{counted(preview.added)}</b>. What is already there stays
-            as it is.
+            {t("imports.from")} {preview.total} {t("imports.rows")}{" "}
+            <b>{counted(preview.added, t)}</b>
+            {t("imports.whatIsAlreadyThereStays")}
           </p>
         ) : null}
       </div>
       {preview?.problems.length ? (
         <div role="alert" className="text-danger">
-          <p>Fix these in the file and choose it again:</p>
+          <p>{t("imports.fixTheseInTheFile")}</p>
           <ul className="max-h-40 overflow-y-auto text-small">
             {preview.problems.map((problem) => (
-              <li key={problem}>{problem}</li>
+              <li key={problem}>{said(problem)}</li>
             ))}
           </ul>
         </div>
@@ -184,7 +199,7 @@ export const ImportForm = ({
           busy={busy}
           onClick={() => onImport(body as object)}
         >
-          Import
+          {t("imports.import")}
         </Button>
       ) : (
         <Button
@@ -196,7 +211,7 @@ export const ImportForm = ({
             attempt(async () => setPreview(await api<Preview>(`${path}/preview`, "POST", body)))
           }
         >
-          Check the file
+          {t("imports.checkTheFile")}
         </Button>
       )}
     </div>

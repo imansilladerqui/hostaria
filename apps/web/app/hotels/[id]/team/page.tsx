@@ -4,6 +4,7 @@ import { Button, CopyField, Loading, Modal, Panel, toast } from "@hostaria/desig
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { api, type User } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
@@ -16,6 +17,7 @@ type Hotel = { name: string; canManage: boolean; team: Person[] };
 type Invited = { email: string; url?: string; savedAs?: string };
 
 const TeamPage = () => {
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   const path = `hotels/${encodeURIComponent(id)}`;
   const me = useData<User>("me");
@@ -40,8 +42,8 @@ const TeamPage = () => {
   };
 
   const told = ({ email, savedAs }: Invited) => {
-    if (!savedAs) return success(`Email sent to ${email}`);
-    toast(`No email service yet: nothing was sent. The message is in ${savedAs}`, {
+    if (!savedAs) return success(t("hotels.emailSentTo", { email }));
+    toast(t("hotels.noEmailServiceYetNothing", { savedAs }), {
       duration: 15_000,
     });
   };
@@ -55,7 +57,9 @@ const TeamPage = () => {
       setLink(invited);
       told(invited);
     } catch (cause) {
-      setInviteError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      setInviteError(
+        cause instanceof Error ? cause.message : t("hotels.somethingWentWrongTryAgain"),
+      );
     }
     await hotel.reload();
     setBusy(false);
@@ -71,16 +75,16 @@ const TeamPage = () => {
       <HotelTabs id={id} />
       {link?.url ? (
         <Panel
-          title={`Link for ${link.email}`}
-          description="It was also emailed. It works once, for 24 hours, and is not shown again."
+          title={t("hotels.linkFor", { email: link.email })}
+          description={t("hotels.itWasAlsoEmailedIt")}
         >
           <CopyField
-            label="Invitation link"
+            label={t("hotels.invitationLink")}
             value={link.url}
-            onCopy={() => success("Link copied")}
+            onCopy={() => success(t("hotels.linkCopied"))}
           />
           <span>
-            <Button onClick={() => setLink(undefined)}>Done</Button>
+            <Button onClick={() => setLink(undefined)}>{t("hotels.done")}</Button>
           </span>
         </Panel>
       ) : null}
@@ -88,7 +92,7 @@ const TeamPage = () => {
         action={
           canManage ? (
             <Button variant="primary" onClick={() => setInviting(true)}>
-              Invite someone
+              {t("hotels.inviteSomeone")}
             </Button>
           ) : null
         }
@@ -102,14 +106,14 @@ const TeamPage = () => {
         onRemove={(person) =>
           run(async () => {
             await api(`${path}/staff/${person.id}`, "DELETE");
-            success(`${person.name} is no longer on the team`);
+            success(t("hotels.isNoLongerOnThe", { name: person.name }));
           })
         }
       />
       {inviting ? (
         <Modal
-          title="Invite someone"
-          description="They get an email with what they need to get in."
+          title={t("hotels.inviteSomeone")}
+          description={t("hotels.theyGetAnEmailWith")}
           error={inviteError}
           onClose={() => {
             setInviting(false);

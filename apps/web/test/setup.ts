@@ -3,6 +3,25 @@ import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, vi } from "vitest";
 
+// Screens are tested in English, inside the provider the app's layout gives them.
+vi.mock("@testing-library/react", async (original) => {
+  const real = await original<typeof import("@testing-library/react")>();
+  const { NextIntlClientProvider } = await import("next-intl");
+  const { messagesFor } = await import("@/lib/messages");
+  const React = await import("react");
+  const wrapper = ({ children }: { children: React.ReactNode }) =>
+    React.createElement(NextIntlClientProvider, {
+      locale: "en",
+      messages: messagesFor("en"),
+      timeZone: "Europe/Madrid",
+      children,
+    });
+  return {
+    ...real,
+    render: (ui: React.ReactElement, options = {}) => real.render(ui, { wrapper, ...options }),
+  };
+});
+
 // Some tests run without a browser.
 const inBrowser = typeof window !== "undefined";
 

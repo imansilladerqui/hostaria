@@ -4,6 +4,7 @@ import { Button } from "@hostaria/design-system";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem } from "@/lib/notice";
 
 /** After the password: prove the passkey. */
@@ -14,6 +15,7 @@ export const SecondStep = ({
   onDone: () => void;
   onStartAgain: () => void;
 }) => {
+  const t = useT();
   const [busy, setBusy] = useState(false);
 
   const prove = async () => {
@@ -34,12 +36,12 @@ export const SecondStep = ({
 
   return (
     <div className="flex flex-col gap-item">
-      <p>One more step: confirm it is you with your fingerprint, face or device PIN.</p>
+      <p>{t("auth.oneMoreStepConfirmIt")}</p>
       <Button variant="primary" busy={busy} onClick={prove}>
-        {busy ? "Waiting for your passkey…" : "Use your passkey"}
+        {busy ? t("auth.waitingForYourPasskey") : t("auth.useYourPasskey")}
       </Button>
       <button type="button" className="cursor-pointer text-muted underline" onClick={onStartAgain}>
-        Start again
+        {t("auth.startAgain")}
       </button>
     </div>
   );

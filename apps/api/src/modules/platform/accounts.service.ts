@@ -84,6 +84,18 @@ export class AccountsService {
       .where(eq(users.id, userId));
   }
 
+  async lookOf(userId: string) {
+    const [look] = await this.db
+      .select({ language: users.language, theme: users.theme })
+      .from(users)
+      .where(eq(users.id, userId));
+    return look ?? { language: null, theme: null };
+  }
+
+  async chooseLook(userId: string, look: { language?: "en" | "es"; theme?: "light" | "dark" }) {
+    await this.db.update(users).set(look).where(eq(users.id, userId));
+  }
+
   findByEmail(email: string) {
     return this.db.select(userColumns).from(users).where(eq(users.email, email));
   }

@@ -1,3 +1,6 @@
+import { type Language, textsIn } from "./language.js";
+import texts from "./texts.json" with { type: "json" };
+
 /** Text typed by people is escaped, or a name with markup would travel inside the message. */
 const escapeHtml = (text: string) =>
   text.replace(
@@ -33,12 +36,12 @@ type MailContent = {
   footnote: string;
 };
 
-const action = (to: MailContent["action"], small: string) => {
+const action = (to: MailContent["action"], small: string, copyLink: string) => {
   if (!to) return "";
   const link = escapeHtml(to.link);
   const colour = to.tone === "warning" ? WARNING : ACTION;
   return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:12px auto 24px"><tr><td align="center" bgcolor="${colour}" style="border-radius:12px"><a href="${link}" style="display:inline-block;padding:16px 34px;font:600 16px ${FONT};color:#ffffff;text-decoration:none">${escapeHtml(to.button)}</a></td></tr></table>
-<p style="margin:0 0 4px;text-align:center;${small}">If the button does not work, copy this link into your browser:</p>
+<p style="margin:0 0 4px;text-align:center;${small}">${copyLink}</p>
 <p style="margin:0;text-align:center;${small};word-break:break-all"><a href="${link}" style="color:${ACTION}">${link}</a></p>`;
 };
 
@@ -71,7 +74,8 @@ const card = (details: MailContent["details"]) => {
  * The frame every message shares; what each one says lives in its own template. Tables, inline
  * styles and no pictures of its own, so it looks the same in Gmail, Outlook and Apple Mail.
  */
-export const renderMail = (content: MailContent) => {
+export const renderMail = (content: MailContent, language: Language) => {
+  const t = textsIn(texts, language);
   const paragraphs = content.paragraphs
     .map(
       (text) =>
@@ -80,7 +84,7 @@ export const renderMail = (content: MailContent) => {
     .join("");
   const small = `font:13px/1.5 ${FONT};color:${MUTED}`;
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(content.title)}</title></head>
+<html lang="${language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(content.title)}</title></head>
 <body style="margin:0;padding:0;background:${GROUND}">
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(content.preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${GROUND}"><tr><td align="center" style="padding:32px 12px">
@@ -95,12 +99,12 @@ ${paragraphs}
 ${period(content.period)}
 ${card(content.details)}
 ${picture(content.image, small)}
-${action(content.action, small)}
+${action(content.action, small, t("copyLink"))}
 </td></tr>
 <tr><td style="padding:18px 32px;border-top:1px solid ${LINE};text-align:center;${small}">${escapeHtml(content.footnote)}</td></tr>
 </table>
-<p style="margin:18px 0 0;font:12px ${FONT};color:${MUTED}"><span style="color:${INK};font-weight:600">AI proposes. You decide.</span></p>
-<p style="margin:4px 0 0;font:12px ${FONT};color:${MUTED}">hostar.ia, hotel management</p>
+<p style="margin:18px 0 0;font:12px ${FONT};color:${MUTED}"><span style="color:${INK};font-weight:600">${t("motto")}</span></p>
+<p style="margin:4px 0 0;font:12px ${FONT};color:${MUTED}">${t("product")}</p>
 </td></tr></table>
 </body></html>`;
   const { rows = [], total } = content.details ?? {};

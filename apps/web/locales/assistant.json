@@ -1,0 +1,390 @@
+{
+  "answered": {
+    "en": "Answered",
+    "es": "Respondida"
+  },
+  "refused": {
+    "en": "Refused",
+    "es": "Rechazada"
+  },
+  "tooManySteps": {
+    "en": "Too many steps",
+    "es": "Demasiados pasos"
+  },
+  "failed": {
+    "en": "Failed",
+    "es": "Fallida"
+  },
+  "when": {
+    "en": "When",
+    "es": "Cuándo"
+  },
+  "hotel": {
+    "en": "Hotel",
+    "es": "Hotel"
+  },
+  "who": {
+    "en": "Who",
+    "es": "Quién"
+  },
+  "guest": {
+    "en": "Guest",
+    "es": "Huésped"
+  },
+  "outcome": {
+    "en": "Outcome",
+    "es": "Resultado"
+  },
+  "tools": {
+    "en": "Tools",
+    "es": "Herramientas"
+  },
+  "time": {
+    "en": "Time",
+    "es": "Duración"
+  },
+  "tokens": {
+    "en": "Tokens",
+    "es": "Tokens"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "seeTheStepsOf": {
+    "en": "See the steps of {value}",
+    "es": "Ver los pasos del {value}"
+  },
+  "aiUsage": {
+    "en": "AI usage",
+    "es": "Uso de IA"
+  },
+  "theLatest200AnswersKept": {
+    "en": "The latest 200 answers, kept 90 days. What was said is not recorded.",
+    "es": "Las últimas 200 respuestas, guardadas 90 días. No se registra lo que se dijo."
+  },
+  "aiTraces": {
+    "en": "AI traces",
+    "es": "Trazas de IA"
+  },
+  "stepsOfThisAnswer": {
+    "en": "Steps of this answer",
+    "es": "Pasos de esta respuesta"
+  },
+  "newGuest": {
+    "en": "New guest",
+    "es": "Huésped nuevo"
+  },
+  "name": {
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "emailOptional": {
+    "en": "Email, optional",
+    "es": "Correo, opcional"
+  },
+  "phoneOptional": {
+    "en": "Phone, optional",
+    "es": "Teléfono, opcional"
+  },
+  "room": {
+    "en": "Room",
+    "es": "Habitación"
+  },
+  "stay": {
+    "en": "Stay",
+    "es": "Estancia"
+  },
+  "discard": {
+    "en": "Discard",
+    "es": "Descartar"
+  },
+  "addBooking": {
+    "en": "Add booking",
+    "es": "Añadir reserva"
+  },
+  "newBooking": {
+    "en": "New booking",
+    "es": "Nueva reserva"
+  },
+  "limitSaved": {
+    "en": "Limit saved",
+    "es": "Límite guardado"
+  },
+  "assistant": {
+    "en": "Assistant",
+    "es": "Asistente"
+  },
+  "on": {
+    "en": "On",
+    "es": "Activada"
+  },
+  "off": {
+    "en": "Off",
+    "es": "Desactivada"
+  },
+  "aiOf": {
+    "en": "AI of {hotel}",
+    "es": "IA de {hotel}"
+  },
+  "aiTurnedOn": {
+    "en": "AI turned on",
+    "es": "IA activada"
+  },
+  "aiTurnedOff": {
+    "en": "AI turned off",
+    "es": "IA desactivada"
+  },
+  "answers": {
+    "en": "Answers",
+    "es": "Respuestas"
+  },
+  "spent": {
+    "en": "Spent",
+    "es": "Gastado"
+  },
+  "monthlyLimit": {
+    "en": "Monthly limit",
+    "es": "Límite mensual"
+  },
+  "changeLimitOf": {
+    "en": "Change limit of {hotel}",
+    "es": "Cambiar el límite de {hotel}"
+  },
+  "thisMonth": {
+    "en": "This month",
+    "es": "Este mes"
+  },
+  "estimatedFromTokensChatsStop": {
+    "en": "Estimated from tokens. Chats stop when the AI is off, or at the limit until next month.",
+    "es": "Estimado a partir de los tokens. Los chats se paran si la IA está desactivada o al llegar al límite, hasta el mes siguiente."
+  },
+  "aiSpendingThisMonth": {
+    "en": "AI spending this month",
+    "es": "Gasto en IA este mes"
+  },
+  "aiLimitOf": {
+    "en": "AI limit of {hotel}",
+    "es": "Límite de IA de {hotel}"
+  },
+  "dollarsPerMonth": {
+    "en": "Dollars per month",
+    "es": "Dólares al mes"
+  },
+  "saveLimit": {
+    "en": "Save limit",
+    "es": "Guardar límite"
+  },
+  "whoArrivesToday": {
+    "en": "Who arrives today?",
+    "es": "¿Quién llega hoy?"
+  },
+  "whichRoomsAreFreeThis": {
+    "en": "Which rooms are free this weekend?",
+    "es": "¿Qué habitaciones quedan libres este fin de semana?"
+  },
+  "whoHasNotDoneThe": {
+    "en": "Who has not done the online check-in?",
+    "es": "¿Quién no ha hecho el check-in online?"
+  },
+  "somethingWentWrongTryAgain": {
+    "en": "Something went wrong. Try again.",
+    "es": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "changeConfirmed": {
+    "en": "Change confirmed",
+    "es": "Cambio confirmado"
+  },
+  "changeDiscarded": {
+    "en": "Change discarded",
+    "es": "Cambio descartado"
+  },
+  "forgotten": {
+    "en": "Forgotten",
+    "es": "Olvidado"
+  },
+  "conversationDeleted": {
+    "en": "Conversation deleted",
+    "es": "Conversación borrada"
+  },
+  "askAboutYourHotelArrivals": {
+    "en": "Ask about your hotel: arrivals, free rooms, online check-ins and prices.",
+    "es": "Pregunta sobre tu hotel: llegadas, habitaciones libres, check-ins online y precios."
+  },
+  "conversation": {
+    "en": "Conversation",
+    "es": "Conversación"
+  },
+  "whatDoYouNeedTo": {
+    "en": "What do you need to know?",
+    "es": "¿Qué necesitas saber?"
+  },
+  "you": {
+    "en": "You:",
+    "es": "Tú:"
+  },
+  "hostarIa": {
+    "en": "hostar.ia:",
+    "es": "hostar.ia:"
+  },
+  "thinking": {
+    "en": "Thinking…",
+    "es": "Pensando…"
+  },
+  "yourQuestion": {
+    "en": "Your question",
+    "es": "Tu pregunta"
+  },
+  "writeYourQuestion": {
+    "en": "Write your question…",
+    "es": "Escribe tu pregunta…"
+  },
+  "send": {
+    "en": "Send",
+    "es": "Enviar"
+  },
+  "conversations": {
+    "en": "Conversations",
+    "es": "Conversaciones"
+  },
+  "newConversation": {
+    "en": "New conversation",
+    "es": "Nueva conversación"
+  },
+  "nothingYet": {
+    "en": "Nothing yet.",
+    "es": "Todavía nada."
+  },
+  "delete": {
+    "en": "Delete {title}",
+    "es": "Borrar {title}"
+  },
+  "everythingIsStillDoneFrom": {
+    "en": "Everything is still done from the other screens.",
+    "es": "Todo se sigue haciendo desde las demás pantallas."
+  },
+  "forgetThis": {
+    "en": "Forget this?",
+    "es": "¿Olvidar esto?"
+  },
+  "willNoLongerBeUsed": {
+    "en": "“{note}” will no longer be used.",
+    "es": "«{note}» dejará de usarse."
+  },
+  "deleteThisConversation": {
+    "en": "Delete this conversation?",
+    "es": "¿Borrar esta conversación?"
+  },
+  "cannotBeRecovered": {
+    "en": "“{title}” cannot be recovered.",
+    "es": "«{title}» no se puede recuperar."
+  },
+  "thatBookingIsNoLonger": {
+    "en": "That booking is no longer there.",
+    "es": "Esa reserva ya no existe."
+  },
+  "checkedIn": {
+    "en": "Checked in",
+    "es": "Check-in hecho"
+  },
+  "room2": {
+    "en": ", room",
+    "es": ", habitación"
+  },
+  "checkIn": {
+    "en": "Check in",
+    "es": "Hacer check-in"
+  },
+  "checkIn2": {
+    "en": "Check-in",
+    "es": "Check-in"
+  },
+  "title": {
+    "en": "Title",
+    "es": "Título"
+  },
+  "content": {
+    "en": "Content",
+    "es": "Contenido"
+  },
+  "guestsCanReadIt": {
+    "en": "Guests can read it",
+    "es": "Los huéspedes pueden leerlo"
+  },
+  "inTheOnlineCheckIn": {
+    "en": "In the online check-in chat.",
+    "es": "En el chat del check-in online."
+  },
+  "saveDocument": {
+    "en": "Save document",
+    "es": "Guardar documento"
+  },
+  "remembered": {
+    "en": "Remembered",
+    "es": "Recordado"
+  },
+  "rememberThis": {
+    "en": "Remember this?",
+    "es": "¿Recordar esto?"
+  },
+  "onlyForYouInThis": {
+    "en": "Only for you, in this hotel.",
+    "es": "Solo para ti, en este hotel."
+  },
+  "note": {
+    "en": "Note",
+    "es": "Nota"
+  },
+  "remember": {
+    "en": "Remember",
+    "es": "Recordar"
+  },
+  "memory": {
+    "en": "Memory",
+    "es": "Memoria"
+  },
+  "askHostarIaToRemember": {
+    "en": "Ask hostar.ia to remember how you like things.",
+    "es": "Pídele a hostar.ia que recuerde cómo te gustan las cosas."
+  },
+  "forget": {
+    "en": "Forget: {note}",
+    "es": "Olvidar: {note}"
+  },
+  "noModelAnswered": {
+    "en": "No model answered",
+    "es": "Ningún modelo respondió"
+  },
+  "inAll": {
+    "en": "in all.",
+    "es": "en total."
+  },
+  "model": {
+    "en": "Model",
+    "es": "Modelo"
+  },
+  "hostarIaIsTurnedOff": {
+    "en": "hostar.ia is turned off for this hotel.",
+    "es": "hostar.ia está desactivado en este hotel."
+  },
+  "hostarIaIsNotConnected": {
+    "en": "hostar.ia is not connected to a model yet.",
+    "es": "hostar.ia aún no está conectado a un modelo."
+  },
+  "forgetNote": {
+    "en": "Forget note",
+    "es": "Olvidar nota"
+  },
+  "deleteConversation": {
+    "en": "Delete conversation",
+    "es": "Borrar conversación"
+  },
+  "pricePerNight": {
+    "en": "Price per night ({currency})",
+    "es": "Precio por noche ({currency})"
+  },
+  "tokensInFromCacheTo": {
+    "en": "{time}. Tokens: {inputTokens} in, {cacheReadTokens} from cache, {cacheWriteTokens} to cache, {outputTokens} out.",
+    "es": "{time}. Tokens: {inputTokens} de entrada, {cacheReadTokens} de caché, {cacheWriteTokens} a caché, {outputTokens} de salida."
+  }
+}

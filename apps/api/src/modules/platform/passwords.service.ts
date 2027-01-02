@@ -69,10 +69,13 @@ export class PasswordsService {
   }
 
   /** Never awaited: the password is already changed, whether or not the notice can leave. */
-  private notifyChange({ email, name }: { email: string; name: string }) {
+  private notifyChange({ id, email, name }: { id: string; email: string; name: string }) {
     const link = `${this.env.PUBLIC_URL}/forgot`;
-    void this.mail
-      .send(passwordChangedMail({ to: email, name, link }))
+    void this.accounts
+      .lookOf(id)
+      .then(({ language }) =>
+        this.mail.send(passwordChangedMail({ to: email, name, link, language: language ?? "en" })),
+      )
       .catch((error: Error) => this.logger.warn(`Change notice not sent: ${error.message}`));
   }
 
@@ -101,7 +104,10 @@ export class PasswordsService {
     });
     // After `#`, so the token never reaches server logs.
     const link = `${this.env.PUBLIC_URL}/reset#${token}`;
-    await this.mail.send(passwordResetMail({ to: user.email, name: user.name, link }));
+    const { language } = await this.accounts.lookOf(user.id);
+    await this.mail.send(
+      passwordResetMail({ to: user.email, name: user.name, link, language: language ?? "en" }),
+    );
   }
 
   async reset(token: string, password: string) {

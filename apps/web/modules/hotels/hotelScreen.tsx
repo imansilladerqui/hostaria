@@ -4,6 +4,7 @@ import { Loading, Modal } from "@hostaria/design-system";
 import { useParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { api, type User } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
@@ -46,6 +47,7 @@ export const HotelScreen = <T extends { name: string }>({
   outside?: { hotelId: string; title: string; top: (data: T) => ReactNode };
   children: (screen: Screen<T>) => ReactNode;
 }) => {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const id = outside?.hotelId ?? params.id;
   const path = `hotels/${encodeURIComponent(id)}`;
@@ -94,7 +96,9 @@ export const HotelScreen = <T extends { name: string }>({
           {form.fields((change) => {
             setError(undefined);
             apply(change, (cause) =>
-              setError(cause instanceof Error ? cause.message : "Something went wrong. Try again."),
+              setError(
+                cause instanceof Error ? cause.message : t("hotels.somethingWentWrongTryAgain"),
+              ),
             );
           })}
         </Modal>

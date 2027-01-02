@@ -11,6 +11,8 @@ import {
 } from "@hostaria/design-system";
 import { useState } from "react";
 import type { User } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import { locale } from "@/lib/locale";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { Budgets } from "@/modules/assistant/budgets";
@@ -18,14 +20,15 @@ import { seconds, type Trace, tokensOf, toolsOf } from "@/modules/assistant/trac
 import { TraceSteps } from "@/modules/assistant/traceSteps";
 
 const OUTCOMES = {
-  answered: "Answered",
-  refused: "Refused",
-  tooManySteps: "Too many steps",
-  failed: "Failed",
-};
+  answered: "assistant.answered",
+  refused: "assistant.refused",
+  tooManySteps: "assistant.tooManySteps",
+  failed: "assistant.failed",
+} as const;
 
 /** What the AI did for each answer, across hotels. The server gives it to administrators only. */
 const TracesPage = () => {
+  const t = useT();
   const me = useData<User>("me");
   const traces = useData<Trace[]>("assistant/traces");
   const [shown, setShown] = useState<Trace>();
@@ -35,54 +38,56 @@ const TracesPage = () => {
   const columns: Column<Trace>[] = [
     {
       key: "when",
-      header: "When",
+      header: t("assistant.when"),
       value: (trace) => new Date(trace.createdAt),
-      render: (trace) => new Date(trace.createdAt).toLocaleString("en-GB"),
+      render: (trace) => new Date(trace.createdAt).toLocaleString(locale()),
       sortable: true,
       filter: "range",
     },
     {
       key: "hotel",
-      header: "Hotel",
+      header: t("assistant.hotel"),
       value: (trace) => trace.hotel,
       sortable: true,
       filter: "select",
     },
     {
       key: "who",
-      header: "Who",
-      value: (trace) => trace.person ?? "Guest",
+      header: t("assistant.who"),
+      value: (trace) => trace.person ?? t("assistant.guest"),
       sortable: true,
       filter: "text",
     },
     {
       key: "outcome",
-      header: "Outcome",
-      value: (trace) => OUTCOMES[trace.outcome],
+      header: t("assistant.outcome"),
+      value: (trace) => t(OUTCOMES[trace.outcome]),
       render: (trace) => (
         <Badge tone={trace.outcome === "answered" ? "ok" : "neutral"}>
-          {OUTCOMES[trace.outcome]}
+          {t(OUTCOMES[trace.outcome])}
         </Badge>
       ),
       filter: "select",
     },
-    { key: "tools", header: "Tools", value: toolsOf },
+    { key: "tools", header: t("assistant.tools"), value: toolsOf },
     {
       key: "time",
-      header: "Time",
+      header: t("assistant.time"),
       value: (trace) => trace.ms,
       render: (trace) => seconds(trace.ms),
       sortable: true,
     },
-    { key: "tokens", header: "Tokens", value: tokensOf, sortable: true },
+    { key: "tokens", header: t("assistant.tokens"), value: tokensOf, sortable: true },
     {
       key: "actions",
-      header: "Actions",
+      header: t("assistant.actions"),
       value: () => "",
       render: (trace) => (
         <IconButton
           icon="view"
-          label={`See the steps of ${new Date(trace.createdAt).toLocaleString("en-GB")}`}
+          label={t("assistant.seeTheStepsOf", {
+            value: new Date(trace.createdAt).toLocaleString(locale()),
+          })}
           onClick={() => setShown(trace)}
         />
       ),
@@ -90,11 +95,11 @@ const TracesPage = () => {
   ];
 
   return (
-    <Shell user={me.data} title="AI usage" wide>
+    <Shell user={me.data} title={t("assistant.aiUsage")} wide>
       <Budgets />
-      <Panel description="The latest 200 answers, kept 90 days. What was said is not recorded.">
+      <Panel description={t("assistant.theLatest200AnswersKept")}>
         <Table
-          caption="AI traces"
+          caption={t("assistant.aiTraces")}
           columns={columns}
           rows={traces.data}
           rowKey={(trace) => trace.id}
@@ -102,7 +107,7 @@ const TracesPage = () => {
         />
       </Panel>
       {shown ? (
-        <Modal title="Steps of this answer" onClose={() => setShown(undefined)}>
+        <Modal title={t("assistant.stepsOfThisAnswer")} onClose={() => setShown(undefined)}>
           <TraceSteps trace={shown} />
         </Modal>
       ) : null}

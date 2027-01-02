@@ -4,6 +4,7 @@ import { ModelClient } from "../../kernel/ai/model.js";
 import { Tracer } from "../../kernel/ai/trace.js";
 import type { Env } from "../../kernel/config/env.js";
 import { ENV } from "../../kernel/db/tokens.js";
+import { guestLanguage } from "../../kernel/mail/language.js";
 import { MailClient } from "../../kernel/mail/mailClient.js";
 import { WindowCounter } from "../../kernel/windowCounter.js";
 import { type Stay, StaysService } from "../hotels/index.js";
@@ -227,6 +228,7 @@ export class GuestService {
         checkIn: stay.checkIn,
         checkOut: stay.checkOut,
         code: stay.code,
+        language: guestLanguage(stay.guest.country, (await this.stays.hotel(hotelId)).timezone),
         qr: await qrPng(this.env.PUBLIC_URL, hotelId, bookingId),
       }),
     );

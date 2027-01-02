@@ -4,6 +4,8 @@ import { Button, CopyField, Loading } from "@hostaria/design-system";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import type { Key, T } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { useData } from "@/lib/useData";
 import { day } from "@/modules/hotels/desk";
@@ -37,24 +39,29 @@ type Data = {
   travellers: Person[];
 };
 
-const SEX = { female: "Female", male: "Male", other: "Other" };
-const DOCUMENT = { dni: "DNI", passport: "Passport", tie: "TIE" };
+const SEX = { female: "checkin.female", male: "checkin.male", other: "checkin.other" } as const;
+const DOCUMENT = { dni: "DNI", passport: "checkin.passport", tie: "TIE" } as const;
 
-const facts = (person: Person): [string, string | null][] => [
-  ["Sex", SEX[person.sex]],
-  ["Date of birth", day(person.birthDate)],
-  ["Nationality", person.nationality],
-  ["Document", person.documentType && DOCUMENT[person.documentType]],
-  ["Number", person.documentNumber],
-  ["Support number", person.documentSupport],
-  ["Address", `${person.address}, ${person.postcode} ${person.city}, ${person.country}`],
-  ["Phone", person.phone],
-  ["Email", person.email],
-  ["Relationship", person.kinship],
+const facts = (person: Person, t: T): [Key, string | null][] => [
+  ["checkin.sex", t(SEX[person.sex])],
+  ["checkin.dateOfBirth", day(person.birthDate)],
+  ["checkin.nationality", person.nationality],
+  [
+    "checkin.document",
+    person.documentType &&
+      (person.documentType === "passport" ? t(DOCUMENT.passport) : DOCUMENT[person.documentType]),
+  ],
+  ["checkin.number", person.documentNumber],
+  ["checkin.supportNumber", person.documentSupport],
+  ["checkin.address", `${person.address}, ${person.postcode} ${person.city}, ${person.country}`],
+  ["checkin.phone", person.phone],
+  ["checkin.email", person.email],
+  ["checkin.relationship", person.kinship],
 ];
 
 /** One booking's travellers: checked against their documents, then printed and signed. */
 export const Registration = ({ hotelId, bookingId }: { hotelId: string; bookingId: string }) => {
+  const t = useT();
   const path = `hotels/${encodeURIComponent(hotelId)}/checkin/${encodeURIComponent(bookingId)}`;
   const { data, error } = useData<Data>(path);
   const [url, setUrl] = useState<string>();
@@ -73,24 +80,28 @@ export const Registration = ({ hotelId, bookingId }: { hotelId: string; bookingI
     <main className="mx-auto flex max-w-3xl flex-col gap-group p-group sm:p-page print:p-0">
       <div className="flex flex-wrap items-center gap-item print:hidden">
         <Link href="/arrivals" className="mr-auto">
-          Back to online check-in
+          {t("checkin.backToOnlineCheckIn")}
         </Link>
-        <Button onClick={createLink}>Create a link to copy</Button>
+        <Button onClick={createLink}>{t("checkin.createALinkToCopy")}</Button>
         <Button
           variant="primary"
           disabled={data.travellers.length === 0}
           onClick={() => window.print()}
         >
-          Print to sign
+          {t("checkin.printToSign")}
         </Button>
       </div>
       {url ? (
         <div className="print:hidden">
-          <CopyField label="Check-in link" value={url} onCopy={() => success("Link copied")} />
+          <CopyField
+            label={t("checkin.checkInLink")}
+            value={url}
+            onCopy={() => success(t("checkin.linkCopied"))}
+          />
         </div>
       ) : null}
       {data.travellers.length === 0 ? (
-        <p className="text-muted">The guest has not filled in their details yet.</p>
+        <p className="text-muted">{t("checkin.theGuestHasNotFilled")}</p>
       ) : null}
       {data.travellers.map((person) => (
         <article
@@ -101,14 +112,16 @@ export const Registration = ({ hotelId, bookingId }: { hotelId: string; bookingI
             {[person.firstName, person.lastName, person.secondLastName].filter(Boolean).join(" ")}
           </h1>
           <p className="text-small text-muted">
-            Traveller registration at {data.hotel.name}, {data.hotel.city}. Booking {data.code},
-            room {data.room}, {day(data.checkIn)} to {day(data.checkOut)}.
+            {t("checkin.travellerRegistrationAt")} {data.hotel.name}, {data.hotel.city}
+            {t("checkin.booking")} {data.code}
+            {t("checkin.room2")} {data.room}, {day(data.checkIn)} {t("checkin.to")}{" "}
+            {day(data.checkOut)}.
           </p>
           <dl className="mt-group grid gap-x-group gap-y-near sm:grid-cols-2 print:grid-cols-2">
-            {facts(person).map(([label, value]) =>
+            {facts(person, t).map(([label, value]) =>
               value ? (
                 <div key={label}>
-                  <dt className="text-small text-muted">{label}</dt>
+                  <dt className="text-small text-muted">{t(label)}</dt>
                   <dd className="break-words">{value}</dd>
                 </div>
               ) : null,
@@ -116,10 +129,12 @@ export const Registration = ({ hotelId, bookingId }: { hotelId: string; bookingI
           </dl>
           {person.signs ? (
             <p className="mt-page border-t border-current pt-tight text-small text-muted">
-              Signature
+              {t("checkin.signature")}
             </p>
           ) : (
-            <p className="mt-group text-small text-muted">Under 14: no signature needed.</p>
+            <p className="mt-group text-small text-muted">
+              {t("checkin.under14NoSignatureNeeded")}
+            </p>
           )}
         </article>
       ))}

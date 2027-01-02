@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { titled } from "@/lib/titled";
 
-export const metadata: Metadata = { title: "Connect an application", robots: { index: false } };
+export const generateMetadata = titled("pages.connectAnApplication", { robots: { index: false } });
 
 const Layout = ({ children }: { children: ReactNode }) => children;
 

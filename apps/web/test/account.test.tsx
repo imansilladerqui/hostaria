@@ -8,7 +8,10 @@ const passkey = vi.hoisted(() => ({
   startRegistration: vi.fn(async () => ({ id: "registration" })),
 }));
 vi.mock("@simplewebauthn/browser", () => passkey);
-vi.mock("next/navigation", () => ({ usePathname: () => "/account" }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+  usePathname: () => "/account",
+}));
 
 const USER = { id: "1", name: "Jane", email: "jane@example.com", isAdmin: false };
 const WHEN = "2026-12-31T10:00:00Z";
@@ -184,7 +187,7 @@ describe("connections and proposals", () => {
         apps: [{ id: "p1", createdAt: WHEN, current: false, clientName: "Helper" }],
       },
     });
-    click("Sign out Firefox on Windows");
+    click("Sign out Firefox (Windows)");
     click("Sign out browser");
     await called(sent, "DELETE /api/connections/sessions/s2", undefined);
     click("Revoke access of Helper");

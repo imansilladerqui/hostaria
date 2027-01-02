@@ -4,26 +4,29 @@ import { AppShell, type NavLink } from "@hostaria/design-system";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
+import type { Key } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { api, type User } from "./api";
 import { chosenHotel, managed, rememberHotel } from "./chosenHotel";
 import { CommandPalette } from "./commandPalette";
 import { useData } from "./useData";
 
-const HOME: NavLink = { href: "/", label: "Home", icon: "home" };
+type Entry = Omit<NavLink, "label"> & { label: Key | "hostar.ia" };
+const HOME: Entry = { href: "/", label: "common.home", icon: "home" };
 /** The daily work, most used first. */
-const LINKS: NavLink[] = [
+const LINKS: Entry[] = [
   { href: "/hostaria", label: "hostar.ia", icon: "ai" },
-  { href: "/planning", label: "Planning", icon: "planning" },
-  { href: "/bookings", label: "Bookings", icon: "bookings" },
-  { href: "/arrivals", label: "Online check-in", icon: "checkIn" },
-  { href: "/guests", label: "Guests", icon: "guests" },
+  { href: "/planning", label: "common.planning", icon: "planning" },
+  { href: "/bookings", label: "common.bookings", icon: "bookings" },
+  { href: "/arrivals", label: "common.onlineCheckIn", icon: "checkIn" },
+  { href: "/guests", label: "common.guests", icon: "guests" },
 ];
 /** The platform's own, which hotel staff never see. */
-const ADMIN_LINKS: NavLink[] = [
-  { href: "/admins", label: "Administrators", icon: "admins" },
-  { href: "/traces", label: "AI usage", icon: "traces" },
+const ADMIN_LINKS: Entry[] = [
+  { href: "/admins", label: "common.administrators", icon: "admins" },
+  { href: "/traces", label: "common.aiUsage", icon: "traces" },
 ];
-const ACTIVITY: NavLink = { href: "/activity", label: "Activity", icon: "activity" };
+const ACTIVITY: Entry = { href: "/activity", label: "common.activity", icon: "activity" };
 
 const logout = async () => {
   await api("session", "DELETE").catch(() => undefined);
@@ -59,9 +62,9 @@ const useHotelLinks = (path: string, isAdmin: boolean) => {
     (start) => path.startsWith(start),
   );
   if (isAdmin && !inside) return { links: [] };
-  const settings: NavLink[] =
+  const settings: Entry[] =
     hotel && managed(hotel)
-      ? [{ href: `/hotels/${hotel.id}`, label: "Settings", icon: "settings" }]
+      ? [{ href: `/hotels/${hotel.id}`, label: "common.settings", icon: "settings" }]
       : [];
   const daily = aiOff ? LINKS.filter((link) => link.href !== "/hostaria") : LINKS;
   return { links: [...daily, ...settings], hotelId: hotel?.id };
@@ -91,9 +94,15 @@ export const Shell = ({
   wide?: boolean;
   children: ReactNode;
 }) => {
+  const t = useT();
   const path = usePathname();
   const hotel = useHotelLinks(path, Boolean(user.isAdmin));
-  const links = [HOME, ...hotel.links, ...(user.isAdmin ? ADMIN_LINKS : []), ACTIVITY];
+  const links = [HOME, ...hotel.links, ...(user.isAdmin ? ADMIN_LINKS : []), ACTIVITY].map(
+    (link) => ({
+      ...link,
+      label: link.label === "hostar.ia" ? link.label : t(link.label),
+    }),
+  );
   return (
     <AppShell
       links={links}

@@ -212,11 +212,11 @@ describe("guests and bookings", () => {
       confirmation: { to: "ana@example.com", sent: true },
     });
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ to: "ana@example.com", subject: "Your booking at Hotel Mar" });
-    expect(sent[0]?.text).toContain("Room: 101 (Double)\n\nStay: 3 nights");
-    expect(sent[0]?.text).toContain("Price per night: €80.00");
-    expect(sent[0]?.text).toContain("Total: €240.00");
-    expect(sent[0]?.html).toContain("€240.00</td>");
+    expect(sent[0]).toMatchObject({ to: "ana@example.com", subject: "Tu reserva en Hotel Mar" });
+    expect(sent[0]?.text).toContain("Habitación: 101 (Double)\n\nEstancia: 3 noches");
+    expect(sent[0]?.text).toMatch(/Precio por noche: 80,00\s€/);
+    expect(sent[0]?.text).toMatch(/Total: 240,00\s€/);
+    expect(sent[0]?.html).toMatch(/240,00\s€<\/td>/);
 
     const imported = {
       bookings: [{ guest: GUEST, room: "101", checkIn: inDays(50), checkOut: inDays(51) }],

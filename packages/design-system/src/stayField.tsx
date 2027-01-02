@@ -1,6 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { useLocale, useT } from "./language.js";
 
 export type StayFieldProps = {
   label: string;
@@ -33,12 +34,16 @@ const addMonths = (date: string, months: number) => {
 const nightsBetween = (from: string, to: string) =>
   (at(to).getTime() - at(from).getTime()) / 86_400_000;
 
-const format = (options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options });
-const SHORT = format({ weekday: "short", day: "numeric", month: "short", year: "numeric" });
-const LONG = format({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const MONTH = format({ month: "long", year: "numeric" });
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+const formats = (locale: string) => {
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options });
+  return {
+    SHORT: format({ weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+    LONG: format({ weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    MONTH: format({ month: "long", year: "numeric" }),
+  };
+};
+const WEEKDAYS = ["ds.mo", "ds.tu", "ds.we", "ds.th", "ds.fr", "ds.sa", "ds.su"] as const;
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
 const Arrow = ({ back }: { back?: boolean }) => (
@@ -73,6 +78,8 @@ export const StayField = ({
   maxNights = 365,
   className = "",
 }: StayFieldProps) => {
+  const t = useT();
+  const { SHORT, LONG, MONTH } = formats(useLocale());
   const id = useId();
   const [stay, setStay] = useState({ from: defaultCheckIn, to: defaultCheckOut });
   const [open, setOpen] = useState(false);
@@ -179,7 +186,7 @@ export const StayField = ({
             <div className="flex items-center justify-between">
               <button
                 type="button"
-                aria-label="Previous month"
+                aria-label={t("ds.previousMonth")}
                 disabled={min !== undefined && first <= min}
                 onClick={() => setCursor(addMonths(cursor, -1))}
                 className={NAV}
@@ -191,7 +198,7 @@ export const StayField = ({
               </p>
               <button
                 type="button"
-                aria-label="Next month"
+                aria-label={t("ds.nextMonth")}
                 onClick={() => setCursor(addMonths(cursor, 1))}
                 className={NAV}
               >
@@ -242,14 +249,14 @@ export const StayField = ({
             </div>
             <div className="flex items-center justify-between gap-item pt-near">
               <p aria-live="polite" className="text-small text-muted">
-                {start ? "Now pick the check-out." : "Pick a day to start over."}
+                {start ? t("ds.nowPickTheCheckOut") : t("ds.pickADayToStart")}
               </p>
               <button
                 type="button"
                 onClick={close}
                 className="h-control-sm shrink-0 cursor-pointer rounded-control px-item text-small font-semibold text-action-ink hover:bg-action-tint"
               >
-                Done
+                {t("ds.done")}
               </button>
             </div>
           </div>

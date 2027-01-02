@@ -1,0 +1,114 @@
+{
+  "theDayAtTheDesk": {
+    "en": "The day at the desk",
+    "es": "El día en recepción"
+  },
+  "bookingsArrivalsAndDeparturesGuest": {
+    "en": "Bookings, arrivals and departures, guest records, check-in and check-out, charges and payments by cash, card or transfer.",
+    "es": "Reservas, llegadas y salidas, fichas de huéspedes, check-in y check-out, cargos y pagos en efectivo, tarjeta o transferencia."
+  },
+  "theHotelAsABuilding": {
+    "en": "The hotel as a building",
+    "es": "El hotel como un edificio"
+  },
+  "everyRoomOnItsFloor": {
+    "en": "Every room on its floor, two weeks of occupancy above them, and a stay moved to another room in two presses.",
+    "es": "Cada habitación en su planta, dos semanas de ocupación encima y una estancia cambiada de habitación en dos toques."
+  },
+  "eachPersonTheirPart": {
+    "en": "Each person, their part",
+    "es": "Cada persona, su parte"
+  },
+  "managersSetCategoriesRoomsPrices": {
+    "en": "Managers set categories, rooms, prices and the team. Reception runs the day. Sign in with a passkey.",
+    "es": "Los gerentes fijan categorías, habitaciones, precios y equipo. Recepción lleva el día. Se entra con llave de acceso."
+  },
+  "signIn": {
+    "en": "Sign in",
+    "es": "Iniciar sesión"
+  },
+  "seeYourWholeHotelFloor": {
+    "en": "See your whole hotel, floor by floor",
+    "es": "Ve tu hotel entero, planta a planta"
+  },
+  "hostarIa": {
+    "en": "hostar.ia",
+    "es": "hostar.ia"
+  },
+  "isFreeHotelManagementSoftware": {
+    "en": "is free hotel management software. Work from the screen, an AI assistant or the terminal.",
+    "es": "es un programa gratuito de gestión hotelera. Trabaja desde la pantalla, un asistente de IA o el terminal."
+  },
+  "whatItDoes": {
+    "en": "What it does",
+    "es": "Qué hace"
+  },
+  "aiProposesYouDecide": {
+    "en": "AI proposes. You decide.",
+    "es": "La IA propone. Tú decides."
+  },
+  "connectYourAssistantAndAsk": {
+    "en": "Connect your assistant and ask it for changes. What it proposes waits on screen until a person confirms it.",
+    "es": "Conecta tu asistente y pídele cambios. Lo que propone espera en pantalla hasta que alguien lo confirma."
+  },
+  "accountsAreByInvitation": {
+    "en": "Accounts are by invitation.",
+    "es": "Las cuentas son por invitación."
+  },
+  "showTheProposalAgain": {
+    "en": "Show the proposal again",
+    "es": "Ver la propuesta otra vez"
+  },
+  "changeTheNameOnThe": {
+    "en": "Change the name on the account",
+    "es": "Cambiar el nombre de la cuenta"
+  },
+  "confirmedInHostarIaThe": {
+    "en": "Confirmed. In hostar.ia the change would be applied now.",
+    "es": "Confirmado. En hostar.ia el cambio se aplicaría ahora."
+  },
+  "discardedNothingChanged": {
+    "en": "Discarded. Nothing changed.",
+    "es": "Descartado. No ha cambiado nada."
+  },
+  "yourAssistant": {
+    "en": "your assistant",
+    "es": "tu asistente"
+  },
+  "frontDesk": {
+    "en": "Front desk",
+    "es": "Recepción"
+  },
+  "nightReception": {
+    "en": "Night reception",
+    "es": "Recepción de noche"
+  },
+  "leavesFriday": {
+    "en": "Leaves Friday",
+    "es": "Se va el viernes"
+  },
+  "arrivesToday": {
+    "en": "Arrives today",
+    "es": "Llega hoy"
+  },
+  "freeTonight": {
+    "en": "Free tonight",
+    "es": "Libre esta noche"
+  },
+  "leavesToday": {
+    "en": "Leaves today",
+    "es": "Se va hoy"
+  },
+  "oneLeavesOneArrives": {
+    "en": "One leaves, one arrives",
+    "es": "Uno sale y otro entra"
+  },
+  "roomSays": {
+    "en": "Room {number}: {says}{guest}.",
+    "es": "Habitación {number}: {says}{guest}."
+  },
+  "exampleCaption": {
+    "en": "An example with invented guests. Press a room.",
+    "es": "Un ejemplo con huéspedes inventados. Pulsa una habitación."
+  }
+}

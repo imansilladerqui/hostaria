@@ -1,3 +1,5 @@
+import { say } from "@/lib/say";
+
 type Tokens = {
   inputTokens: number;
   outputTokens: number;
@@ -30,4 +32,5 @@ export const tokensOf = (trace: Trace) =>
   trace.steps.reduce((sum, step) => sum + (step.kind === "model" ? stepTokens(step) : 0), 0);
 
 export const toolsOf = (trace: Trace) =>
-  trace.steps.flatMap((step) => (step.kind === "tool" ? [step.name] : [])).join(", ") || "None";
+  trace.steps.flatMap((step) => (step.kind === "tool" ? [step.name] : [])).join(", ") ||
+  say("common.none");

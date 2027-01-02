@@ -2,6 +2,7 @@
 
 import { Button, ConfirmModal, CopyField, Panel, TextField } from "@hostaria/design-system";
 import { type FormEvent, useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { success } from "@/lib/notice";
 import { day } from "@/modules/hotels/desk";
 import type { Screen } from "@/modules/hotels/hotelScreen";
@@ -22,6 +23,7 @@ export const Website = ({
   busy: boolean;
   run: Screen<unknown>["run"];
 }) => {
+  const t = useT();
   const [origin, setOrigin] = useState("");
   const [created, setCreated] = useState<string>();
   const [removing, setRemoving] = useState<ApiKey>();
@@ -39,53 +41,50 @@ export const Website = ({
       done: (answer) => {
         setCreated((answer as { key: string }).key);
         form.reset();
-        return "Key created";
+        return t("checkin.keyCreated");
       },
     });
   };
 
   return (
-    <Panel title="Your website">
+    <Panel title={t("checkin.yourWebsite")}>
       <div className="flex flex-col gap-section">
         <div className="flex flex-col gap-tight">
           <CopyField
-            label="Link for a “Check in online” button"
+            label={t("checkin.linkForACheckIn")}
             value={`${origin}/checkin/find?hotel=${hotelId}`}
             onCopy={copied}
           />
-          <p className="text-small text-muted">
-            Guests type their booking code and email, and the link is sent to them.
-          </p>
+          <p className="text-small text-muted">{t("checkin.guestsTypeTheirBookingCode")}</p>
         </div>
         <div className="flex flex-col gap-item">
           <p>
-            <span className="block font-semibold">API keys</span>
-            <span className="block text-small text-muted">
-              For a developer to do check-in inside your website. Keep them on your server, never in
-              the page.
-            </span>
+            <span className="block font-semibold">{t("checkin.apiKeys")}</span>
+            <span className="block text-small text-muted">{t("checkin.forADeveloperToDo")}</span>
           </p>
           {keys.map((key) => (
             <div key={key.id} className="flex items-center justify-between gap-item">
               <span className="min-w-0 break-words">
                 <span className="font-semibold">{key.name}</span>
                 <span className="block text-small text-muted">
-                  {key.lastUsedAt ? `Last used ${day(key.lastUsedAt)}` : "Never used"}
+                  {key.lastUsedAt
+                    ? t("checkin.lastUsed", { day: day(key.lastUsedAt) })
+                    : t("checkin.neverUsed")}
                 </span>
               </span>
               <Button busy={busy} onClick={() => setRemoving(key)}>
-                Remove key
+                {t("checkin.removeKey")}
               </Button>
             </div>
           ))}
           {created ? (
             <div className="flex flex-col gap-tight">
-              <CopyField label="New key, shown only now" value={created} onCopy={copied} />
+              <CopyField label={t("checkin.newKeyShownOnlyNow")} value={created} onCopy={copied} />
             </div>
           ) : null}
           <form onSubmit={create} className="flex flex-wrap items-end gap-item">
             <TextField
-              label="Name of the new key"
+              label={t("checkin.nameOfTheNewKey")}
               name="name"
               required
               maxLength={60}
@@ -93,15 +92,15 @@ export const Website = ({
               className="min-w-0 flex-1"
             />
             <Button type="submit" busy={busy}>
-              Create key
+              {t("checkin.createKey")}
             </Button>
           </form>
         </div>
       </div>
       {removing ? (
         <ConfirmModal
-          title={`Remove the key ${removing.name}?`}
-          description="Whatever uses it stops working at once."
+          title={t("checkin.removeTheKey", { name: removing.name })}
+          description={t("checkin.whateverUsesItStopsWorking")}
           confirm="Remove key"
           onClose={() => setRemoving(undefined)}
           onConfirm={() => {
@@ -110,7 +109,7 @@ export const Website = ({
             void run({
               path: `checkin/keys/${removing.id}`,
               method: "DELETE",
-              done: "Key removed",
+              done: t("checkin.keyRemoved"),
             });
           }}
         />

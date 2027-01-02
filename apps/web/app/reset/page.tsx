@@ -1,8 +1,12 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { ChoosePassword } from "@/modules/platform/choosePassword";
 
 /** Where the link in the "forgot password" email lands. */
-const ResetPage = () => <ChoosePassword heading="Choose a new password" path="password/reset" />;
+const ResetPage = () => {
+  const t = useT();
+  return <ChoosePassword heading={t("auth.chooseANewPassword")} path="password/reset" />;
+};
 
 export default ResetPage;

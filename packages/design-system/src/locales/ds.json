@@ -1,0 +1,238 @@
+{
+  "proposedBy": {
+    "en": "Proposed by",
+    "es": "Propuesto por"
+  },
+  "now": {
+    "en": "Now",
+    "es": "Ahora"
+  },
+  "proposed": {
+    "en": "Proposed",
+    "es": "Propuesto"
+  },
+  "confirmChange": {
+    "en": "Confirm change",
+    "es": "Confirmar cambio"
+  },
+  "discard": {
+    "en": "Discard",
+    "es": "Descartar"
+  },
+  "skipToContent": {
+    "en": "Skip to content",
+    "es": "Saltar al contenido"
+  },
+  "hostarIaHome": {
+    "en": "hostar.ia, home",
+    "es": "hostar.ia, inicio"
+  },
+  "expandMenu": {
+    "en": "Expand menu",
+    "es": "Desplegar menú"
+  },
+  "collapseMenu": {
+    "en": "Collapse menu",
+    "es": "Plegar menú"
+  },
+  "main": {
+    "en": "Main",
+    "es": "Principal"
+  },
+  "myAccount": {
+    "en": "My account",
+    "es": "Mi cuenta"
+  },
+  "signOut": {
+    "en": "Sign out",
+    "es": "Cerrar sesión"
+  },
+  "breadcrumb": {
+    "en": "Breadcrumb",
+    "es": "Ruta de navegación"
+  },
+  "goBack": {
+    "en": "Go back",
+    "es": "Volver"
+  },
+  "showPassword": {
+    "en": "Show password",
+    "es": "Mostrar contraseña"
+  },
+  "copy": {
+    "en": "Copy {value}",
+    "es": "Copiar {value}"
+  },
+  "loading": {
+    "en": "Loading…",
+    "es": "Cargando…"
+  },
+  "aiProposesYouDecide": {
+    "en": "AI proposes. You decide.",
+    "es": "La IA propone. Tú decides."
+  },
+  "pickADay": {
+    "en": "Pick a day",
+    "es": "Elige un día"
+  },
+  "weekBefore": {
+    "en": "Week before",
+    "es": "Semana anterior"
+  },
+  "weekAfter": {
+    "en": "Week after",
+    "es": "Semana siguiente"
+  },
+  "today": {
+    "en": "Today",
+    "es": "Hoy"
+  },
+  "roomsFree": {
+    "en": "{longLabel}, {free} rooms free",
+    "es": "{longLabel}, {free} habitaciones libres"
+  },
+  "arrives": {
+    "en": "Arrives",
+    "es": "Llega"
+  },
+  "changes": {
+    "en": "Changes",
+    "es": "Cambio"
+  },
+  "leaves": {
+    "en": "Leaves",
+    "es": "Se va"
+  },
+  "staying": {
+    "en": "Staying",
+    "es": "Alojado"
+  },
+  "free": {
+    "en": "Free",
+    "es": "Libre"
+  },
+  "room": {
+    "en": "Room {number}, {category}, {tag}{value}",
+    "es": "Habitación {number}, {category}, {tag}{value}"
+  },
+  "moveHere": {
+    "en": "Move here",
+    "es": "Mover aquí"
+  },
+  "floor": {
+    "en": "Floor {label}",
+    "es": "Planta {label}"
+  },
+  "floor2": {
+    "en": "floor",
+    "es": "planta"
+  },
+  "room2": {
+    "en": "Room {number}, {category}",
+    "es": "Habitación {number}, {category}"
+  },
+  "mo": {
+    "en": "Mo",
+    "es": "Lu"
+  },
+  "tu": {
+    "en": "Tu",
+    "es": "Ma"
+  },
+  "we": {
+    "en": "We",
+    "es": "Mi"
+  },
+  "th": {
+    "en": "Th",
+    "es": "Ju"
+  },
+  "fr": {
+    "en": "Fr",
+    "es": "Vi"
+  },
+  "sa": {
+    "en": "Sa",
+    "es": "Sá"
+  },
+  "su": {
+    "en": "Su",
+    "es": "Do"
+  },
+  "previousMonth": {
+    "en": "Previous month",
+    "es": "Mes anterior"
+  },
+  "nextMonth": {
+    "en": "Next month",
+    "es": "Mes siguiente"
+  },
+  "nowPickTheCheckOut": {
+    "en": "Now pick the check-out.",
+    "es": "Ahora elige la salida."
+  },
+  "pickADayToStart": {
+    "en": "Pick a day to start over.",
+    "es": "Elige un día para empezar de nuevo."
+  },
+  "done": {
+    "en": "Done",
+    "es": "Listo"
+  },
+  "on": {
+    "en": "On",
+    "es": "Sí"
+  },
+  "off": {
+    "en": "Off",
+    "es": "No"
+  },
+  "filterBy": {
+    "en": "Filter by {name}",
+    "es": "Filtrar por {name}"
+  },
+  "all": {
+    "en": "All",
+    "es": "Todos"
+  },
+  "nothingHereYet": {
+    "en": "Nothing here yet.",
+    "es": "Todavía no hay nada."
+  },
+  "noRowsMatchTheFilters": {
+    "en": "No rows match the filters.",
+    "es": "Ninguna fila coincide con los filtros."
+  },
+  "pages": {
+    "en": "{caption} pages",
+    "es": "Páginas de {caption}"
+  },
+  "of": {
+    "en": "of",
+    "es": "de"
+  },
+  "previous": {
+    "en": "Previous",
+    "es": "Anterior"
+  },
+  "next": {
+    "en": "Next",
+    "es": "Siguiente"
+  },
+  "canMoveHere": {
+    "en": "can move here",
+    "es": "se puede mover aquí"
+  },
+  "rangeFrom": {
+    "en": "{column} from",
+    "es": "{column} desde"
+  },
+  "rangeTo": {
+    "en": "{column} to",
+    "es": "{column} hasta"
+  },
+  "roomCount": {
+    "en": "{count, plural, one {# room} other {# rooms}}",
+    "es": "{count, plural, one {# habitación} other {# habitaciones}}"
+  }
+}

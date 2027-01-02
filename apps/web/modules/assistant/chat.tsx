@@ -3,6 +3,7 @@
 import { AiNote, ConfirmModal, Spark, Wordmark } from "@hostaria/design-system";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, apiStream } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { success } from "@/lib/notice";
 import { Typed } from "@/lib/typed";
 import { useData } from "@/lib/useData";
@@ -28,13 +29,14 @@ export type Talk = {
 type Message = { role: "user" | "assistant"; content: string; fresh?: boolean; live?: boolean };
 
 const EXAMPLES = [
-  "Who arrives today?",
-  "Which rooms are free this weekend?",
-  "Who has not done the online check-in?",
-];
+  "assistant.whoArrivesToday",
+  "assistant.whichRoomsAreFreeThis",
+  "assistant.whoHasNotDoneThe",
+] as const;
 
 /** Talking with the assistant about one hotel. What it changes, a person confirms here. */
 export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: string }) => {
+  const t = useT();
   const path = `hotels/${encodeURIComponent(hotelId)}/assistant`;
   const [open, setOpen] = useState<string>();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -58,7 +60,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
   }, [messages]);
 
   const failed = (cause: unknown) =>
-    setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+    setError(cause instanceof Error ? cause.message : t("assistant.somethingWentWrongTryAgain"));
 
   const start = () => {
     setOpen(undefined);
@@ -82,7 +84,9 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
     setError(undefined);
     try {
       await api(`proposals/${id}/${decision}`, "POST");
-      success(decision === "confirm" ? "Change confirmed" : "Change discarded");
+      success(
+        decision === "confirm" ? t("assistant.changeConfirmed") : t("assistant.changeDiscarded"),
+      );
     } catch (cause) {
       failed(cause);
     }
@@ -139,13 +143,17 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
   };
 
   const forget = (memory: Memory) =>
-    run({ path: `assistant/memories/${memory.id}`, method: "DELETE", done: "Forgotten" });
+    run({
+      path: `assistant/memories/${memory.id}`,
+      method: "DELETE",
+      done: t("assistant.forgotten"),
+    });
 
   const remove = async (id: string) => {
     await run({
       path: `assistant/conversations/${id}`,
       method: "DELETE",
-      done: "Conversation deleted",
+      done: t("assistant.conversationDeleted"),
     });
     if (id === open) start();
   };
@@ -158,15 +166,13 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
         <div aria-hidden="true">
           <Wordmark size={56} />
         </div>
-        <p className="max-w-xl text-body text-muted">
-          Ask about your hotel: arrivals, free rooms, online check-ins and prices.
-        </p>
+        <p className="max-w-xl text-body text-muted">{t("assistant.askAboutYourHotelArrivals")}</p>
       </div>
 
       {data.ready ? (
         <div className="grid items-start gap-section xl:grid-cols-[minmax(0,1fr)_320px]">
           <section
-            aria-label="Conversation"
+            aria-label={t("assistant.conversation")}
             className="flex min-h-[520px] flex-col rounded-panel border border-ai-line bg-surface px-group pt-section pb-item sm:px-section"
           >
             <div
@@ -178,17 +184,17 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
               {messages.length === 0 ? (
                 <div className="m-auto flex flex-col items-center gap-group py-page text-center">
                   <p className="font-display text-heading font-semibold">
-                    What do you need to know?
+                    {t("assistant.whatDoYouNeedTo")}
                   </p>
                   <div className="flex flex-wrap justify-center gap-near">
                     {EXAMPLES.map((example) => (
                       <button
-                        key={example}
+                        key={t(example)}
                         type="button"
-                        onClick={() => ask(example)}
+                        onClick={() => ask(t(example))}
                         className="cursor-pointer rounded-full border border-line bg-ground px-group py-near text-small text-subtle transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:border-ai hover:text-ink active:scale-97"
                       >
-                        {example}
+                        {t(example)}
                       </button>
                     ))}
                   </div>
@@ -202,7 +208,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                       key={index}
                       className="max-w-[80%] animate-msg-in self-end whitespace-pre-wrap break-words rounded-[18px_18px_4px_18px] bg-action px-group py-item text-lead text-white motion-reduce:animate-none"
                     >
-                      <span className="sr-only">You: </span>
+                      <span className="sr-only">{t("assistant.you")} </span>
                       {message.content}
                     </p>
                   ) : (
@@ -213,7 +219,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                     >
                       <Face />
                       <p className="min-w-0 whitespace-pre-wrap break-words rounded-[4px_18px_18px_18px] border border-line bg-ground px-group py-item text-lead leading-relaxed">
-                        <span className="sr-only">hostar.ia: </span>
+                        <span className="sr-only">{t("assistant.hostarIa")} </span>
                         {message.fresh ? (
                           <Typed text={message.content} live={message.live} />
                         ) : (
@@ -229,7 +235,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                   <Face />
                   <div
                     role="status"
-                    aria-label="Thinking…"
+                    aria-label={t("assistant.thinking")}
                     className="flex gap-tight rounded-[4px_18px_18px_18px] border border-line bg-ground px-group py-group"
                   >
                     {[0, 150, 300].map((delay) => (
@@ -274,18 +280,18 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
               className="flex items-center gap-near rounded-full border border-line-strong bg-ground py-near pr-near pl-group focus-within:border-ai focus-within:ring-2 focus-within:ring-ai"
             >
               <input
-                aria-label="Your question"
+                aria-label={t("assistant.yourQuestion")}
                 name="question"
                 autoComplete="off"
                 maxLength={2000}
-                placeholder="Write your question…"
+                placeholder={t("assistant.writeYourQuestion")}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
                 className="min-w-0 flex-1 bg-transparent text-lead placeholder:text-muted focus-visible:outline-none"
               />
               <button
                 type="submit"
-                aria-label="Send"
+                aria-label={t("assistant.send")}
                 disabled={waiting || !text.trim()}
                 className="flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-full bg-aurora text-on-aurora transition duration-150 ease-out-soft enabled:hover:scale-110 enabled:active:scale-95 disabled:cursor-default disabled:opacity-40"
               >
@@ -305,17 +311,19 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
 
           <aside className="flex flex-col gap-item rounded-field border border-line bg-surface p-section">
             <div className="flex items-center gap-near">
-              <h2 className="mr-auto font-display font-semibold">Conversations</h2>
+              <h2 className="mr-auto font-display font-semibold">{t("assistant.conversations")}</h2>
               <button
                 type="button"
                 onClick={start}
                 disabled={waiting}
                 className="cursor-pointer rounded-full border border-line-strong px-item py-near text-caption font-semibold text-subtle hover:text-ink disabled:opacity-50"
               >
-                New conversation
+                {t("assistant.newConversation")}
               </button>
             </div>
-            {past.length === 0 ? <p className="text-small text-muted">Nothing yet.</p> : null}
+            {past.length === 0 ? (
+              <p className="text-small text-muted">{t("assistant.nothingYet")}</p>
+            ) : null}
             <ul className="flex flex-col gap-tight">
               {past.map((each) => (
                 <li
@@ -333,7 +341,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                   </button>
                   <button
                     type="button"
-                    aria-label={`Delete ${each.title}`}
+                    aria-label={t("assistant.delete", { title: each.title })}
                     disabled={busy || waiting}
                     onClick={() => setRemoving(each)}
                     className="flex size-compact shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ground hover:text-ink disabled:opacity-50"
@@ -349,18 +357,16 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
       ) : (
         <div className="mx-auto max-w-xl">
           <AiNote>
-            {data.off
-              ? "hostar.ia is turned off for this hotel."
-              : "hostar.ia is not connected to a model yet."}{" "}
-            Everything is still done from the other screens.
+            {data.off ? t("assistant.hostarIaIsTurnedOff") : t("assistant.hostarIaIsNotConnected")}{" "}
+            {t("assistant.everythingIsStillDoneFrom")}
           </AiNote>
         </div>
       )}
       {forgetting ? (
         <ConfirmModal
-          title="Forget this?"
-          description={`“${forgetting.note}” will no longer be used.`}
-          confirm="Forget note"
+          title={t("assistant.forgetThis")}
+          description={t("assistant.willNoLongerBeUsed", { note: forgetting.note })}
+          confirm={t("assistant.forgetNote")}
           onClose={() => setForgetting(undefined)}
           onConfirm={() => {
             setForgetting(undefined);
@@ -370,9 +376,9 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
       ) : null}
       {removing ? (
         <ConfirmModal
-          title="Delete this conversation?"
-          description={`“${removing.title}” cannot be recovered.`}
-          confirm="Delete conversation"
+          title={t("assistant.deleteThisConversation")}
+          description={t("assistant.cannotBeRecovered", { title: removing.title })}
+          confirm={t("assistant.deleteConversation")}
           onClose={() => setRemoving(undefined)}
           onConfirm={() => {
             setRemoving(undefined);

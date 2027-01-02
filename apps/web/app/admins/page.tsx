@@ -18,6 +18,7 @@ import {
 } from "@hostaria/design-system";
 import { type FormEvent, useState } from "react";
 import { api, type User } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
@@ -28,6 +29,7 @@ type Admin = { id: string; name: string; email: string; invited: boolean };
 type Link = { email: string; url: string };
 
 const AdminsPage = () => {
+  const t = useT();
   const me = useData<User>("me");
   const admins = useData<Admin[]>("admins");
   const factors = useData<Factors>("factors");
@@ -59,8 +61,8 @@ const AdminsPage = () => {
   const delivered = (email: string, { savedAs }: { savedAs?: string }) => {
     // It has gone: the link is no longer needed on screen.
     setLink(undefined);
-    if (!savedAs) return success(`Invitation sent to ${email}`);
-    toast(`No email service yet: nothing was sent. The message is in ${savedAs}`, {
+    if (!savedAs) return success(t("admins.invitationSentTo", { email }));
+    toast(t("admins.noEmailServiceYetNothing", { savedAs }), {
       duration: 15_000,
     });
   };
@@ -82,10 +84,12 @@ const AdminsPage = () => {
         const proof = hasPasskey ? await confirmWithPasskey() : fields;
         await api(`admins/${admin.id}/remove`, "POST", proof);
         setRemoving(undefined);
-        success(`${admin.email} is no longer an administrator`);
+        success(t("admins.isNoLongerAnAdministrator", { email: admin.email }));
         await admins.reload();
       } catch (cause) {
-        setRemoveError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+        setRemoveError(
+          cause instanceof Error ? cause.message : t("admins.somethingWentWrongTryAgain"),
+        );
       }
       setBusy(false);
     })();
@@ -104,7 +108,9 @@ const AdminsPage = () => {
         await admins.reload();
       } catch (cause) {
         // Inside the modal, where it can be read and acted on.
-        setAddError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+        setAddError(
+          cause instanceof Error ? cause.message : t("admins.somethingWentWrongTryAgain"),
+        );
       }
       setBusy(false);
     })();
@@ -114,14 +120,14 @@ const AdminsPage = () => {
   const columns: Column<Admin>[] = [
     {
       key: "name",
-      header: "Name",
+      header: t("admins.name"),
       value: (admin) => admin.name,
       render: (admin) => (
         <span className="flex min-w-0 items-center gap-item">
           <Avatar name={admin.name} />
           <span className="min-w-0 wrap-anywhere">
             <b className="mr-near">{admin.name}</b>
-            {admin.id === myId ? <Badge tone="ok">You</Badge> : null}
+            {admin.id === myId ? <Badge tone="ok">{t("admins.you")}</Badge> : null}
           </span>
         </span>
       ),
@@ -130,18 +136,18 @@ const AdminsPage = () => {
     },
     {
       key: "email",
-      header: "Email",
+      header: t("admins.email"),
       value: (admin) => admin.email,
       sortable: true,
       filter: "text",
     },
     {
       key: "status",
-      header: "Status",
-      value: (admin) => (admin.invited ? "Invited" : "Active"),
+      header: t("admins.status"),
+      value: (admin) => (admin.invited ? t("admins.invited") : t("admins.active")),
       render: (admin) => (
         <Badge tone={admin.invited ? "neutral" : "ok"}>
-          {admin.invited ? "Invited" : "Active"}
+          {admin.invited ? t("admins.invited") : t("admins.active")}
         </Badge>
       ),
       sortable: true,
@@ -149,21 +155,21 @@ const AdminsPage = () => {
     },
     {
       key: "actions",
-      header: "Actions",
+      header: t("admins.actions"),
       value: () => "",
       render: (admin) =>
         admin.invited ? (
           <span className="flex gap-near">
             <IconButton
               icon="resend"
-              label={`Resend the invitation to ${admin.name}`}
+              label={t("admins.resendTheInvitationTo", { name: admin.name })}
               disabled={busy}
               onClick={() => setResending(admin)}
             />
             <IconButton
               icon="cancel"
               tone="danger"
-              label={`Cancel the invitation of ${admin.name}`}
+              label={t("admins.cancelTheInvitationOf", { name: admin.name })}
               disabled={busy}
               onClick={() => setCancelling(admin)}
             />
@@ -172,7 +178,7 @@ const AdminsPage = () => {
           <IconButton
             icon="remove"
             tone="danger"
-            label={`Remove ${admin.name}`}
+            label={t("admins.remove", { name: admin.name })}
             disabled={busy}
             onClick={() => setRemoving(admin)}
           />
@@ -181,34 +187,34 @@ const AdminsPage = () => {
   ];
 
   return (
-    <Shell user={me.data} title="Administrators" wide>
+    <Shell user={me.data} title={t("admins.administrators")} wide>
       {link ? (
         <Panel
-          title={`Send this link to ${link.email}`}
-          description="It lets them choose a password. It works once, for 24 hours, and is not shown again."
+          title={t("admins.sendThisLinkTo", { email: link.email })}
+          description={t("admins.itLetsThemChooseA")}
         >
           <CopyField
-            label="Invitation link"
+            label={t("admins.invitationLink")}
             value={link.url}
-            onCopy={() => success("Link copied")}
+            onCopy={() => success(t("admins.linkCopied"))}
           />
           <span className="flex gap-near">
             <Button variant="primary" busy={busy} onClick={() => send(link)}>
-              Send by email
+              {t("admins.sendByEmail")}
             </Button>
-            <Button onClick={() => setLink(undefined)}>Done</Button>
+            <Button onClick={() => setLink(undefined)}>{t("admins.done")}</Button>
           </span>
         </Panel>
       ) : null}
       <Panel
         action={
           <Button variant="primary" onClick={() => setAdding(true)}>
-            Add administrator
+            {t("admins.addAdministrator")}
           </Button>
         }
       >
         <Table
-          caption="Administrators"
+          caption={t("admins.administrators")}
           columns={columns}
           rows={admins.data}
           rowKey={(admin) => admin.id}
@@ -217,9 +223,9 @@ const AdminsPage = () => {
       </Panel>
       {resending ? (
         <ConfirmModal
-          title={`Resend the invitation to ${resending.name}?`}
-          description={`A new link goes to ${resending.email}. The previous one stops working.`}
-          confirm="Resend invitation"
+          title={t("admins.resendTheInvitationTo2", { name: resending.name })}
+          description={t("admins.aNewLinkGoesTo", { email: resending.email })}
+          confirm={t("admins.resendInvitation")}
           tone="primary"
           onClose={() => setResending(undefined)}
           onConfirm={() => {
@@ -230,9 +236,9 @@ const AdminsPage = () => {
       ) : null}
       {cancelling ? (
         <ConfirmModal
-          title={`Cancel the invitation of ${cancelling.name}?`}
-          description="The link stops working and the account is deleted."
-          confirm="Cancel invitation"
+          title={t("admins.cancelTheInvitationOf2", { name: cancelling.name })}
+          description={t("admins.theLinkStopsWorkingAnd")}
+          confirm={t("admins.cancelInvitation")}
           onClose={() => setCancelling(undefined)}
           onConfirm={() => {
             setCancelling(undefined);
@@ -242,9 +248,9 @@ const AdminsPage = () => {
       ) : null}
       {removing ? (
         <ConfirmModal
-          title={`Remove ${removing.name}?`}
-          description="Their account is deleted and they are signed out at once."
-          confirm="Remove administrator"
+          title={t("admins.remove2", { name: removing.name })}
+          description={t("admins.theirAccountIsDeletedAnd")}
+          confirm={t("admins.removeAdministrator")}
           busy={busy}
           error={removeError}
           onClose={() => {
@@ -254,10 +260,10 @@ const AdminsPage = () => {
           onConfirm={(fields) => remove(removing, fields)}
         >
           {hasPasskey ? (
-            <p className="text-muted">You will confirm it with your passkey.</p>
+            <p className="text-muted">{t("admins.youWillConfirmItWith")}</p>
           ) : (
             <PasswordField
-              label="Confirm with your password"
+              label={t("admins.confirmWithYourPassword")}
               name="password"
               autoComplete="current-password"
               required
@@ -268,8 +274,8 @@ const AdminsPage = () => {
       ) : null}
       {adding ? (
         <Modal
-          title="Add an administrator"
-          description="They will be able to do everything you can."
+          title={t("admins.addAnAdministrator")}
+          description={t("admins.theyWillBeAbleTo")}
           error={addError}
           onClose={() => {
             setAdding(false);
@@ -278,7 +284,7 @@ const AdminsPage = () => {
         >
           <form className="grid items-start gap-group sm:grid-cols-2" onSubmit={invite}>
             <TextField
-              label="Name"
+              label={t("admins.name")}
               name="name"
               minLength={2}
               maxLength={120}
@@ -286,7 +292,7 @@ const AdminsPage = () => {
               autoComplete="off"
             />
             <TextField
-              label="Email"
+              label={t("admins.email")}
               name="email"
               type="email"
               required
@@ -294,10 +300,10 @@ const AdminsPage = () => {
               spellCheck={false}
             />
             {hasPasskey ? (
-              <p className="text-muted sm:col-span-2">You will confirm it with your passkey.</p>
+              <p className="text-muted sm:col-span-2">{t("admins.youWillConfirmItWith")}</p>
             ) : (
               <PasswordField
-                label="Your password"
+                label={t("admins.yourPassword")}
                 name="password"
                 autoComplete="current-password"
                 required
@@ -309,7 +315,7 @@ const AdminsPage = () => {
               busy={busy}
               className="mt-item justify-self-end sm:col-span-2"
             >
-              Create invitation link
+              {t("admins.createInvitationLink")}
             </Button>
           </form>
         </Modal>

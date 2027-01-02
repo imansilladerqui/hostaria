@@ -1,3 +1,4 @@
+import { said } from "@/lib/say";
 /** The guest's API: no session, only the link's token, which travels in a header. */
 export type SavedTraveller = {
   id: string;
@@ -72,7 +73,7 @@ export const guestApi = async <T>(
   });
   if (!response.ok) {
     const error = (await response.json().catch(() => null)) as { message?: string } | null;
-    throw new Error(error?.message ?? "Something went wrong. Try again.");
+    throw new Error(said(error?.message ?? "Something went wrong. Try again."));
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 };

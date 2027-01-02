@@ -1,0 +1,338 @@
+{
+  "screen": {
+    "en": "Screen",
+    "es": "Pantalla"
+  },
+  "terminal": {
+    "en": "Terminal",
+    "es": "Terminal"
+  },
+  "when": {
+    "en": "When",
+    "es": "Cuándo"
+  },
+  "who": {
+    "en": "Who",
+    "es": "Quién"
+  },
+  "what": {
+    "en": "What",
+    "es": "Qué"
+  },
+  "channel": {
+    "en": "Channel",
+    "es": "Canal"
+  },
+  "activity": {
+    "en": "Activity",
+    "es": "Actividad"
+  },
+  "nothingHasHappenedYet": {
+    "en": "Nothing has happened yet.",
+    "es": "Todavía no ha pasado nada."
+  },
+  "sortingAndFiltersCoverThe": {
+    "en": "Sorting and filters cover the entries loaded so far.",
+    "es": "El orden y los filtros abarcan las entradas cargadas hasta ahora."
+  },
+  "loading": {
+    "en": "Loading…",
+    "es": "Cargando…"
+  },
+  "showOlder": {
+    "en": "Show older",
+    "es": "Ver anteriores"
+  },
+  "checkedInWithTheirDetails": {
+    "en": "Checked in, with their details saved",
+    "es": "Check-in hecho, con sus datos guardados"
+  },
+  "nothingSentNow": {
+    "en": "Nothing sent now",
+    "es": "Ahora no se envía nada"
+  },
+  "notInTheHotelYet": {
+    "en": "Not in the hotel yet",
+    "es": "Aún no está en el hotel"
+  },
+  "notOnTheTeam": {
+    "en": "Not on the team",
+    "es": "No está en el equipo"
+  },
+  "changeYourName": {
+    "en": "Change your name",
+    "es": "Cambiar tu nombre"
+  },
+  "ai": {
+    "en": "AI",
+    "es": "IA"
+  },
+  "changedName": {
+    "en": "Changed name from {from} to <b>{to}</b>",
+    "es": "Cambió el nombre de {from} a <b>{to}</b>"
+  },
+  "signedIn": {
+    "en": "Signed in",
+    "es": "Inició sesión"
+  },
+  "failedSignIn": {
+    "en": "Failed sign-in: wrong password",
+    "es": "Intento de acceso fallido: contraseña incorrecta"
+  },
+  "changedPassword": {
+    "en": "Changed the password",
+    "es": "Cambió la contraseña"
+  },
+  "resetPassword": {
+    "en": "Reset a forgotten password",
+    "es": "Restableció una contraseña olvidada"
+  },
+  "removedAdmin": {
+    "en": "Removed <b>{email}</b> as administrator",
+    "es": "Quitó a <b>{email}</b> como administrador"
+  },
+  "addedPasskey": {
+    "en": "Added a passkey",
+    "es": "Añadió una llave de acceso"
+  },
+  "removedPasskey": {
+    "en": "Removed a passkey",
+    "es": "Quitó una llave de acceso"
+  },
+  "changedPhoto": {
+    "en": "Changed the profile photo",
+    "es": "Cambió la foto de perfil"
+  },
+  "removedPhoto": {
+    "en": "Removed the profile photo",
+    "es": "Quitó la foto de perfil"
+  },
+  "revokedApp": {
+    "en": "Revoked an application",
+    "es": "Revocó una aplicación"
+  },
+  "closedSession": {
+    "en": "Closed a browser session",
+    "es": "Cerró una sesión de navegador"
+  },
+  "invitedAdmin": {
+    "en": "Invited <b>{email}</b> as administrator",
+    "es": "Invitó a <b>{email}</b> como administrador"
+  },
+  "sentAdminInvitation": {
+    "en": "Sent the invitation to <b>{email}</b>",
+    "es": "Envió la invitación a <b>{email}</b>"
+  },
+  "cancelledInvitation": {
+    "en": "Cancelled the invitation for <b>{email}</b>",
+    "es": "Canceló la invitación de <b>{email}</b>"
+  },
+  "joined": {
+    "en": "Accepted the invitation and set a password",
+    "es": "Aceptó la invitación y puso una contraseña"
+  },
+  "createdHotel": {
+    "en": "Created the hotel <b>{hotel}</b>",
+    "es": "Creó el hotel <b>{hotel}</b>"
+  },
+  "updatedHotel": {
+    "en": "Changed the details of <b>{hotel}</b>",
+    "es": "Cambió los datos de <b>{hotel}</b>"
+  },
+  "addedStaff": {
+    "en": "Added {email} to <b>{hotel}</b>",
+    "es": "Añadió a {email} a <b>{hotel}</b>"
+  },
+  "resentStaffInvitation": {
+    "en": "Sent the invitation to {email} again, for <b>{hotel}</b>",
+    "es": "Volvió a enviar la invitación a {email}, de <b>{hotel}</b>"
+  },
+  "removedStaff": {
+    "en": "Removed {email} from <b>{hotel}</b>",
+    "es": "Quitó a {email} de <b>{hotel}</b>"
+  },
+  "addedCategory": {
+    "en": "Added the category <b>{item}</b> at {hotel}",
+    "es": "Añadió la categoría <b>{item}</b> en {hotel}"
+  },
+  "changedCategory": {
+    "en": "Changed the category <b>{item}</b> at {hotel}",
+    "es": "Cambió la categoría <b>{item}</b> en {hotel}"
+  },
+  "removedCategory": {
+    "en": "Removed the category <b>{item}</b> at {hotel}",
+    "es": "Quitó la categoría <b>{item}</b> en {hotel}"
+  },
+  "addedRoom": {
+    "en": "Added room <b>{item}</b> at {hotel}",
+    "es": "Añadió la habitación <b>{item}</b> en {hotel}"
+  },
+  "changedRoom": {
+    "en": "Changed room <b>{item}</b> at {hotel}",
+    "es": "Cambió la habitación <b>{item}</b> en {hotel}"
+  },
+  "removedRoom": {
+    "en": "Removed room <b>{item}</b> at {hotel}",
+    "es": "Quitó la habitación <b>{item}</b> en {hotel}"
+  },
+  "setPrice": {
+    "en": "Set the price of <b>{item}</b> at {hotel} to {price}",
+    "es": "Fijó el precio de <b>{item}</b> en {hotel} en {price}"
+  },
+  "addedGuest": {
+    "en": "Added a guest at {hotel}",
+    "es": "Añadió un huésped en {hotel}"
+  },
+  "changedGuest": {
+    "en": "Changed a guest at {hotel}",
+    "es": "Cambió un huésped en {hotel}"
+  },
+  "removedGuest": {
+    "en": "Removed a guest from {hotel}",
+    "es": "Quitó un huésped de {hotel}"
+  },
+  "booked": {
+    "en": "Booked <b>{item}</b> at {hotel}",
+    "es": "Reservó <b>{item}</b> en {hotel}"
+  },
+  "changedBooking": {
+    "en": "Changed the booking of <b>{item}</b> at {hotel}",
+    "es": "Cambió la reserva de <b>{item}</b> en {hotel}"
+  },
+  "cancelledBooking": {
+    "en": "Cancelled the booking of <b>{item}</b> at {hotel}",
+    "es": "Canceló la reserva de <b>{item}</b> en {hotel}"
+  },
+  "addedRecords": {
+    "en": "Added {item} to <b>{hotel}</b>",
+    "es": "Añadió {item} a <b>{hotel}</b>"
+  },
+  "checkedIn": {
+    "en": "Checked in <b>{item}</b> at {hotel}",
+    "es": "Hizo el check-in de <b>{item}</b> en {hotel}"
+  },
+  "checkedOut": {
+    "en": "Checked out <b>{item}</b> at {hotel}",
+    "es": "Hizo el check-out de <b>{item}</b> en {hotel}"
+  },
+  "addedCharge": {
+    "en": "Added a charge of <b>{item}</b> at {hotel}",
+    "es": "Añadió un cargo de <b>{item}</b> en {hotel}"
+  },
+  "removedCharge": {
+    "en": "Removed a charge of <b>{item}</b> at {hotel}",
+    "es": "Quitó un cargo de <b>{item}</b> en {hotel}"
+  },
+  "addedPayment": {
+    "en": "Recorded a payment of <b>{item}</b> at {hotel}",
+    "es": "Registró un pago de <b>{item}</b> en {hotel}"
+  },
+  "removedPayment": {
+    "en": "Removed a payment of <b>{item}</b> at {hotel}",
+    "es": "Quitó un pago de <b>{item}</b> en {hotel}"
+  },
+  "noShow": {
+    "en": "Marked as no-show <b>{item}</b> at {hotel}",
+    "es": "Marcó como no presentado a <b>{item}</b> en {hotel}"
+  },
+  "extendedStay": {
+    "en": "Extended the stay of <b>{item}</b> at {hotel}",
+    "es": "Amplió la estancia de <b>{item}</b> en {hotel}"
+  },
+  "reopenedBooking": {
+    "en": "Took back a step of the booking of <b>{item}</b> at {hotel}",
+    "es": "Deshizo un paso de la reserva de <b>{item}</b> en {hotel}"
+  },
+  "shortenedStay": {
+    "en": "Ended early the stay of <b>{item}</b> at {hotel}",
+    "es": "Acortó la estancia de <b>{item}</b> en {hotel}"
+  },
+  "addedRefund": {
+    "en": "Recorded a refund of <b>{item}</b> at {hotel}",
+    "es": "Registró una devolución de <b>{item}</b> en {hotel}"
+  },
+  "movedRoom": {
+    "en": "Changed the room to <b>{item}</b> at {hotel}",
+    "es": "Cambió la habitación a <b>{item}</b> en {hotel}"
+  },
+  "configuredCheckin": {
+    "en": "Changed the online check-in settings of <b>{hotel}</b>",
+    "es": "Cambió los ajustes de check-in online de <b>{hotel}</b>"
+  },
+  "createdKey": {
+    "en": "Created the API key <b>{item}</b> at {hotel}",
+    "es": "Creó la clave de API <b>{item}</b> en {hotel}"
+  },
+  "removedKey": {
+    "en": "Removed the API key <b>{item}</b> at {hotel}",
+    "es": "Quitó la clave de API <b>{item}</b> en {hotel}"
+  },
+  "sharedLink": {
+    "en": "Shared a check-in link for <b>{item}</b> at {hotel}",
+    "es": "Compartió un enlace de check-in de <b>{item}</b> en {hotel}"
+  },
+  "savedDocument": {
+    "en": "Saved the document <b>{item}</b> at {hotel}",
+    "es": "Guardó el documento <b>{item}</b> en {hotel}"
+  },
+  "removedDocument": {
+    "en": "Removed the document <b>{item}</b> at {hotel}",
+    "es": "Quitó el documento <b>{item}</b> en {hotel}"
+  },
+  "switchedAi": {
+    "en": "Turned the AI of {hotel} <b>{item}</b>",
+    "es": "Cambió la IA de {hotel} a <b>{item}</b>"
+  },
+  "changedAiLimit": {
+    "en": "Set the monthly AI limit of {hotel} to <b>{item}</b>",
+    "es": "Fijó el límite mensual de IA de {hotel} en <b>{item}</b>"
+  },
+  "changeAPriceAt": {
+    "en": "Change a price at {hotel}",
+    "es": "Cambiar un precio en {hotel}"
+  },
+  "asItIsNow": {
+    "en": "{category}, as it is now",
+    "es": "{category}, como está ahora"
+  },
+  "pricePerNight": {
+    "en": "{category}: {price} {currency} per night",
+    "es": "{category}: {price} {currency} por noche"
+  },
+  "noPrice": {
+    "en": "{category}: no price",
+    "es": "{category}: sin precio"
+  },
+  "checkInAt": {
+    "en": "Check in {guest} at {hotel}",
+    "es": "Hacer el check-in de {guest} en {hotel}"
+  },
+  "roomNotCheckedIn": {
+    "en": "Room {room}, not checked in",
+    "es": "Habitación {room}, sin check-in"
+  },
+  "emailTheLink": {
+    "en": "Email the online check-in link to {guest}",
+    "es": "Enviar el enlace de check-in online a {guest}"
+  },
+  "aLinkForRoom": {
+    "en": "A link for room {room}",
+    "es": "Un enlace para la habitación {room}"
+  },
+  "addRecordsTo": {
+    "en": "Add records to {hotel}",
+    "es": "Añadir registros a {hotel}"
+  },
+  "inviteSomeoneTo": {
+    "en": "Invite someone to {hotel}",
+    "es": "Invitar a alguien a {hotel}"
+  },
+  "aiOn": {
+    "en": "on",
+    "es": "activada"
+  },
+  "aiOff": {
+    "en": "off",
+    "es": "desactivada"
+  }
+}

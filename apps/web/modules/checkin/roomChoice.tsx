@@ -2,6 +2,7 @@
 
 import { Floor, Panel } from "@hostaria/design-system";
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { floors } from "@/modules/hotels/building";
 import { guestApi, type Rooms } from "./guestApi";
@@ -17,6 +18,7 @@ export const RoomChoice = ({
   /** So the rest of the page says the new room too. */
   onChosen: () => Promise<void>;
 }) => {
+  const t = useT();
   const [data, setData] = useState<Rooms>();
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => guestApi<Rooms>(token, "rooms").then(setData, problem), [token]);
@@ -31,7 +33,7 @@ export const RoomChoice = ({
     setBusy(true);
     try {
       await guestApi(token, "room", "PUT", { roomId });
-      success(`Room ${number} is yours`);
+      success(t("checkin.roomIsYours", { number }));
       await onChosen();
     } catch (cause) {
       problem(cause);
@@ -44,8 +46,8 @@ export const RoomChoice = ({
 
   return (
     <Panel
-      title="Choose your room"
-      description={`These ${category} rooms are free for your whole stay, at your price.`}
+      title={t("checkin.chooseYourRoom")}
+      description={t("checkin.theseRoomsAreFreeFor", { category })}
     >
       <div className="flex flex-col gap-item">
         {floors(rooms).map(({ floor, rooms: own }) => (
@@ -71,7 +73,7 @@ export const RoomChoice = ({
                 >
                   {room.number}
                   <span className="block font-sans text-small font-normal text-muted">
-                    {mine ? "Your room" : "Free"}
+                    {mine ? t("checkin.yourRoom") : t("checkin.free")}
                   </span>
                 </button>
               );

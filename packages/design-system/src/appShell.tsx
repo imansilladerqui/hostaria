@@ -3,6 +3,7 @@
 import { type AnchorHTMLAttributes, type ComponentType, type ReactNode, useState } from "react";
 import { Logo, Wordmark } from "./brand.js";
 import { Avatar } from "./identity.js";
+import { useT } from "./language.js";
 import { NavIcon, type NavIconName } from "./navIcon.js";
 
 export type NavLink = { href: string; label: string; icon?: NavIconName };
@@ -50,6 +51,7 @@ export const AppShell = ({
   linkComponent?: ComponentType<LinkProps>;
   children: ReactNode;
 }) => {
+  const t = useT();
   const [collapsed, setCollapsed] = useState(wasCollapsed);
   const toggle = () => {
     setCollapsed(!collapsed);
@@ -75,7 +77,7 @@ export const AppShell = ({
         href="#main"
         className="sr-only rounded-control bg-surface font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:px-group focus:py-near"
       >
-        Skip to content
+        {t("ds.skipToContent")}
       </a>
       <div className="flex min-w-0 flex-col gap-group bg-sidebar px-group py-group text-sidebar-ink lg:sticky lg:top-0 lg:h-screen lg:gap-page lg:py-section">
         <div
@@ -83,7 +85,7 @@ export const AppShell = ({
         >
           <LinkComponent
             href="/"
-            aria-label="hostar.ia, home"
+            aria-label={t("ds.hostarIaHome")}
             className={`rounded-chip px-item text-white ${centred}`}
           >
             <span className={collapsed ? "lg:hidden" : ""}>
@@ -99,8 +101,8 @@ export const AppShell = ({
             type="button"
             onClick={toggle}
             aria-expanded={!collapsed}
-            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            title={collapsed ? "Expand menu" : "Collapse menu"}
+            aria-label={collapsed ? t("ds.expandMenu") : t("ds.collapseMenu")}
+            title={collapsed ? t("ds.expandMenu") : t("ds.collapseMenu")}
             className="hidden size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors hover:bg-sidebar-hover hover:text-white lg:flex"
           >
             <NavIcon
@@ -109,7 +111,7 @@ export const AppShell = ({
             />
           </button>
         </div>
-        <nav aria-label="Main">
+        <nav aria-label={t("ds.main")}>
           <ul className="flex flex-wrap gap-hair lg:flex-col">
             {links.map((link) => (
               <li key={link.href}>
@@ -132,7 +134,7 @@ export const AppShell = ({
           <LinkComponent
             href={userHref}
             aria-current={currentPath === userHref ? "page" : undefined}
-            title="My account"
+            title={t("ds.myAccount")}
             className={`${item} min-w-0 flex-1 px-near font-medium text-white aria-[current=page]:bg-sidebar-active ${collapsed ? "lg:flex-none" : ""}`}
           >
             {/* A ring keeps the avatar apart from the highlight of the screen one is on. */}
@@ -144,11 +146,11 @@ export const AppShell = ({
           <button
             type="button"
             onClick={onSignOut}
-            title="Sign out"
+            title={t("ds.signOut")}
             className={`${item} cursor-pointer`}
           >
             <NavIcon name="signOut" className={collapsed ? "hidden lg:block" : "hidden"} />
-            <span className={hidden}>Sign out</span>
+            <span className={hidden}>{t("ds.signOut")}</span>
           </button>
         </div>
       </div>

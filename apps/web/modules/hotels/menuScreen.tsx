@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import type { User } from "@/lib/api";
 import { chosenHotel, rememberHotel } from "@/lib/chosenHotel";
+import { useT } from "@/lib/i18n";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { HotelPicker } from "./hotelPicker";
@@ -23,6 +24,7 @@ export const MenuScreen = <T extends { name: string }>({
   source: "desk" | "checkin" | "assistant";
   children: (screen: Screen<T> & { hotelId: string }) => ReactNode;
 }) => {
+  const t = useT();
   const me = useData<User>("me");
   const hotels = useData<{ id: string; name: string }[]>("hotels");
   const [chosen, setChosen] = useState<string>();
@@ -33,14 +35,14 @@ export const MenuScreen = <T extends { name: string }>({
   if (!hotel) {
     return (
       <Shell user={me.data} title={title} wide>
-        <Panel title="No hotel yet">
+        <Panel title={t("hotels.noHotelYet")}>
           <p className="text-muted">
             {me.data.isAdmin ? (
               <>
-                You need a hotel first. Add one from <Link href="/">Home</Link>.
+                {t("hotels.youNeedAHotelFirst")} <Link href="/">{t("hotels.home")}</Link>.
               </>
             ) : (
-              "You are not in any hotel's team yet. Ask an administrator or a manager to add you."
+              t("hotels.youAreNotInAny")
             )}
           </p>
         </Panel>

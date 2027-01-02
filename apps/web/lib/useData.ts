@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api } from "./api";
+import { say } from "./say";
 
 const toLogin = () => {
   const next = encodeURIComponent(window.location.pathname);
@@ -24,7 +25,7 @@ export const useData = <T>(path: string) => {
       if (mustAdd && window.location.pathname !== "/account") {
         return window.location.assign("/account");
       }
-      setError(cause instanceof Error ? cause.message : "Something went wrong");
+      setError(cause instanceof Error ? cause.message : say("common.somethingWentWrong"));
     }
   }, [path]);
 

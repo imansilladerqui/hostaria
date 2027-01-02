@@ -1,6 +1,7 @@
 "use client";
 
 import { type InputHTMLAttributes, type TextareaHTMLAttributes, useId, useState } from "react";
+import { useT } from "./language.js";
 
 export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -85,6 +86,7 @@ export const PasswordField = ({
   className = "",
   ...props
 }: Omit<TextFieldProps, "type" | "error">) => {
+  const t = useT();
   const generated = useId();
   const inputId = id ?? generated;
   const [visible, setVisible] = useState(false);
@@ -104,7 +106,7 @@ export const PasswordField = ({
           type="button"
           onClick={() => setVisible(!visible)}
           aria-pressed={visible}
-          aria-label="Show password"
+          aria-label={t("ds.showPassword")}
           className="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-control px-item text-action-ink"
         >
           <Eye off={visible} />
@@ -147,6 +149,7 @@ export const CopyField = ({
   value: string;
   onCopy?: () => void;
 }) => {
+  const t = useT();
   const inputId = useId();
   const [copied, setCopied] = useState<string>();
 
@@ -173,7 +176,7 @@ export const CopyField = ({
         <button
           type="button"
           onClick={copy}
-          aria-label={`Copy ${label.toLowerCase()}`}
+          aria-label={t("ds.copy", { value: label.toLowerCase() })}
           className="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-control px-item text-action-ink"
         >
           <CopyIcon done={copied === value} />

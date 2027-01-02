@@ -3,11 +3,13 @@
 import { Button, Modal } from "@hostaria/design-system";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { success } from "@/lib/notice";
 import { HotelForm } from "./hotelForm";
 
 /** The button an administrator adds a hotel with. */
 export const AddHotel = ({ onAdded }: { onAdded: () => Promise<unknown> }) => {
+  const t = useT();
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -22,10 +24,10 @@ export const AddHotel = ({ onAdded }: { onAdded: () => Promise<unknown> }) => {
     try {
       await api("hotels", "POST", hotel);
       close();
-      success("Hotel created");
+      success(t("hotels.hotelCreated"));
       await onAdded();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+      setError(cause instanceof Error ? cause.message : t("hotels.somethingWentWrongTryAgain"));
     }
     setBusy(false);
   };
@@ -33,11 +35,11 @@ export const AddHotel = ({ onAdded }: { onAdded: () => Promise<unknown> }) => {
   return (
     <>
       <Button variant="primary" onClick={() => setAdding(true)}>
-        Add hotel
+        {t("hotels.addHotel")}
       </Button>
       {adding ? (
-        <Modal title="Add a hotel" error={error} onClose={close}>
-          <HotelForm submit="Create hotel" busy={busy} onSubmit={create} />
+        <Modal title={t("hotels.addAHotel")} error={error} onClose={close}>
+          <HotelForm submit={t("hotels.createHotel")} busy={busy} onSubmit={create} />
         </Modal>
       ) : null}
     </>

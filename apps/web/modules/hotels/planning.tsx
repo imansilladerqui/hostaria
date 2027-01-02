@@ -13,16 +13,21 @@ import {
 } from "@hostaria/design-system";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useT } from "@/lib/i18n";
+import { locale } from "@/lib/locale";
 import { BookingForm } from "./bookingForm";
 import { addDays, fits, floorOf, floors, isTaken, roomOnDay, stripDays } from "./building";
 import { askCheckIn } from "./checkInForm";
 import { type Booking, booked, type Desk, day, isLive, isOff, STATUS, STATUS_TONE } from "./desk";
 import type { Screen } from "./hotelScreen";
 
-const FILTERS = { all: "All", taken: "Taken", free: "Free" } as const;
-const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const FILTERS = { all: "planning.all", taken: "planning.taken", free: "planning.free" } as const;
+const monthOf = (date: string) =>
+  new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(date),
+  );
 const STRIP = 14;
-const OVERDUE = "Check-out overdue";
+const OVERDUE = "planning.checkOutOverdue";
 
 /** The hotel as a building: a day picked above, every room below and the details beside it. */
 export const Planning = ({
@@ -32,6 +37,7 @@ export const Planning = ({
   ask,
   hotelId,
 }: Screen<Desk> & { hotelId: string }) => {
+  const t = useT();
   const { today, rooms, bookings, guests } = desk;
   const [start, setStart] = useState(today);
   const [picked, setPicked] = useState(today);
@@ -65,31 +71,38 @@ export const Planning = ({
       path: `bookings/${moving.id}/move`,
       method: "POST",
       body: { roomId: target },
-      done: "Room changed",
+      done: t("planning.roomChanged"),
     });
   };
 
   const book = (target: string) =>
     ask({
-      title: "Add booking",
+      title: t("planning.addBooking"),
       fields: (send) => (
         <BookingForm
           desk={desk}
           start={{ roomId: target, checkIn: picked }}
           busy={busy}
-          onSubmit={(body) => send({ path: "bookings", method: "POST", body, done: booked })}
+          onSubmit={(body) =>
+            send({
+              path: "bookings",
+              method: "POST",
+              body,
+              done: (answer: unknown) => booked(answer, t),
+            })
+          }
         />
       ),
     });
 
   const detail = ({ kind, occupant, leaver }: (typeof here)[number]) => {
-    if (kind === "swap") return `${nameOf(leaver)} leaves`;
+    if (kind === "swap") return t("planning.leaves", { nameOf: nameOf(leaver) });
     if (kind === "leave") {
-      return leaver && leaver.checkOut < picked ? OVERDUE : "Free tonight";
+      return leaver && leaver.checkOut < picked ? t(OVERDUE) : t("planning.freeTonight");
     }
     if (!occupant) return "";
-    if (picked === today && occupant.status === "confirmed") return "Not checked in";
-    return `Leaves ${day(occupant.checkOut)}`;
+    if (picked === today && occupant.status === "confirmed") return t("planning.notCheckedIn");
+    return t("planning.leaves2", { day: day(occupant.checkOut) });
   };
 
   const shown = selected
@@ -101,7 +114,7 @@ export const Planning = ({
   return (
     <>
       <DayStrip
-        title={MONTH.format(new Date(picked))}
+        title={monthOf(picked)}
         days={days}
         selected={picked}
         today={today}
@@ -112,12 +125,12 @@ export const Planning = ({
       <div className="flex flex-wrap items-start gap-section">
         <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-item">
           <Segmented
-            label="Rooms shown"
+            label={t("planning.roomsShown")}
             value={filter}
             onChange={setFilter}
             options={Object.entries(FILTERS).map(([value, label]) => ({
               value: value as keyof typeof FILTERS,
-              label,
+              label: t(label),
             }))}
           />
           {moving ? (
@@ -126,13 +139,15 @@ export const Planning = ({
               className="flex animate-rise flex-wrap items-center gap-item rounded-panel bg-ok px-group py-item text-ok-ink"
             >
               <span className="mr-auto">
-                Choose a free room for {nameOf(moving)}, {day(moving.checkIn)} to{" "}
-                {day(moving.checkOut)}.
+                {t("planning.chooseAFreeRoomFor")} {nameOf(moving)}, {day(moving.checkIn)}{" "}
+                {t("planning.to")} {day(moving.checkOut)}.
               </span>
-              <Button onClick={() => setMovingId(undefined)}>Keep the room</Button>
+              <Button onClick={() => setMovingId(undefined)}>{t("planning.keepTheRoom")}</Button>
             </div>
           ) : null}
-          {rooms.length === 0 ? <p className="text-muted">Add rooms to see the building.</p> : null}
+          {rooms.length === 0 ? (
+            <p className="text-muted">{t("planning.addRoomsToSeeThe")}</p>
+          ) : null}
           {/* Keyed by day, so the building enters again and the change of date is seen. */}
           <div key={picked} className="flex flex-col gap-item">
             {floors(rooms).map(({ floor, rooms: own }, level) => (
@@ -153,7 +168,7 @@ export const Planning = ({
                       kind={state.kind}
                       guest={nameOf(state.occupant ?? state.leaver)}
                       detail={detail(state)}
-                      urgent={detail(state) === OVERDUE}
+                      urgent={detail(state) === t(OVERDUE)}
                       strip={days.map((each) => isTaken(roomOnDay(room.id, each.date, desk).kind))}
                       selected={!moving && room.id === roomId}
                       target={target}
@@ -171,11 +186,16 @@ export const Planning = ({
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-item lg:max-w-[360px]">
           {selected ? (
             <Panel
-              title={`Room ${selected.number}`}
-              description={`${selected.category}, floor ${floorOf(selected) ?? "—"}`}
-              action={<Button onClick={() => setRoomId(undefined)}>Close</Button>}
+              title={t("planning.room", { number: selected.number })}
+              description={t("planning.floor", {
+                category: selected.category,
+                value: floorOf(selected) ?? "—",
+              })}
+              action={<Button onClick={() => setRoomId(undefined)}>{t("planning.close")}</Button>}
             >
-              {shown.length === 0 ? <p className="text-muted">No stays from this day.</p> : null}
+              {shown.length === 0 ? (
+                <p className="text-muted">{t("planning.noStaysFromThisDay")}</p>
+              ) : null}
               <ul className="flex flex-col gap-near">
                 {shown.map((stay) => {
                   const who = nameOf(stay);
@@ -187,15 +207,15 @@ export const Planning = ({
                     >
                       <span className="flex flex-wrap items-center justify-between gap-near">
                         <span className="font-semibold">{who}</span>
-                        <Badge tone={STATUS_TONE[stay.status]}>{STATUS[stay.status]}</Badge>
+                        <Badge tone={STATUS_TONE[stay.status]}>{t(STATUS[stay.status])}</Badge>
                       </span>
                       <span className="text-small text-muted">
-                        {day(stay.checkIn)} to {day(stay.checkOut)}
+                        {day(stay.checkIn)} {t("planning.to")} {day(stay.checkOut)}
                       </span>
                       <span className="flex flex-wrap items-center gap-near">
                         <IconButton
                           icon="checkIn"
-                          label={`Check in ${who}`}
+                          label={t("planning.checkIn", { who })}
                           disabled={
                             stay.status !== "confirmed" ||
                             stay.checkIn > today ||
@@ -203,6 +223,7 @@ export const Planning = ({
                           }
                           onClick={() =>
                             askCheckIn(
+                              t,
                               ask,
                               stay,
                               guests.find((each) => each.id === stay.guestId),
@@ -214,10 +235,10 @@ export const Planning = ({
                           as={Link}
                           href={`/bookings/${encodeURIComponent(hotelId)}/${stay.id}`}
                           icon="account"
-                          label={`Account of ${who}`}
+                          label={t("planning.accountOf", { who })}
                         />
                         <Button busy={busy} disabled={!live} onClick={() => setMovingId(stay.id)}>
-                          Change room
+                          {t("planning.changeRoom")}
                         </Button>
                       </span>
                     </li>
@@ -231,25 +252,29 @@ export const Planning = ({
                     disabled={guests.length === 0}
                     onClick={() => book(selected.id)}
                   >
-                    New booking here
+                    {t("planning.newBookingHere")}
                   </Button>
                   {guests.length === 0 ? (
-                    <p className="text-small text-muted">Add a guest first.</p>
+                    <p className="text-small text-muted">{t("planning.addAGuestFirst")}</p>
                   ) : null}
                 </>
               ) : null}
             </Panel>
           ) : null}
           <Stats
-            label="The day"
+            label={t("planning.theDay")}
             items={[
               {
-                label: "arrive",
+                label: t("planning.arrive"),
                 value: here.filter((each) => each.occupant?.checkIn === picked).length,
                 tone: "action",
               },
-              { label: "leave", value: here.filter((each) => each.leaver).length, tone: "leave" },
-              { label: "free", value: free },
+              {
+                label: t("planning.leave"),
+                value: here.filter((each) => each.leaver).length,
+                tone: "leave",
+              },
+              { label: t("planning.roomsFreeShort"), value: free },
             ]}
           />
         </div>

@@ -24,7 +24,7 @@ const columns = {
   checkIn: bookings.checkIn,
   checkOut: bookings.checkOut,
   status: bookings.status,
-  guest: { name: guests.name, email: guests.email },
+  guest: { name: guests.name, email: guests.email, country: guests.country },
   room: { id: rooms.id, number: rooms.number, floor: rooms.floor, category: categories.name },
 };
 
@@ -34,7 +34,7 @@ export type Stay = {
   checkIn: string;
   checkOut: string;
   status: (typeof bookings.$inferSelect)["status"];
-  guest: { name: string; email: string | null };
+  guest: { name: string; email: string | null; country: string | null };
   room: { id: string; number: string; floor: number | null; category: string };
 };
 
@@ -89,7 +89,7 @@ export class StaysService {
     );
     if (!hotel) throw notFound();
     const { name, city, currency, timezone } = hotel;
-    return { name, city, currency, today: todayIn(timezone) };
+    return { name, city, currency, timezone, today: todayIn(timezone) };
   }
 
   async find(hotelId: string, bookingId: string): Promise<Stay | undefined> {
