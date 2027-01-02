@@ -22,6 +22,7 @@ import type { Screen } from "./hotelScreen";
 const FILTERS = { all: "All", taken: "Taken", free: "Free" } as const;
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 const STRIP = 14;
+const OVERDUE = "Check-out overdue";
 
 /** The hotel as a building: a day picked above, every room below and the details beside it. */
 export const Planning = ({
@@ -84,7 +85,7 @@ export const Planning = ({
   const detail = ({ kind, occupant, leaver }: (typeof here)[number]) => {
     if (kind === "swap") return `${nameOf(leaver)} leaves`;
     if (kind === "leave") {
-      return leaver && leaver.checkOut < picked ? "Check-out overdue" : "Free tonight";
+      return leaver && leaver.checkOut < picked ? OVERDUE : "Free tonight";
     }
     if (!occupant) return "";
     if (picked === today && occupant.status === "confirmed") return "Not checked in";
@@ -152,6 +153,7 @@ export const Planning = ({
                       kind={state.kind}
                       guest={nameOf(state.occupant ?? state.leaver)}
                       detail={detail(state)}
+                      urgent={detail(state) === OVERDUE}
                       strip={days.map((each) => isTaken(roomOnDay(room.id, each.date, desk).kind))}
                       selected={!moving && room.id === roomId}
                       target={target}

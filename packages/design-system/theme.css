@@ -18,8 +18,8 @@
   --color-subtle: #3f3b63;
   --color-ground: #f3f2fb;
   --color-surface: #ffffff;
-  --color-line: #e0ddf2;
-  --color-line-strong: #cfcbea;
+  --color-line: #877bcd;
+  --color-line-strong: #7b70c6;
 
   --color-action: #5b46e0;
   --color-action-hover: #4733c4;
@@ -35,7 +35,7 @@
   --color-occupied: #eae8f7;
   --color-leave: #a8500f;
   --color-leave-tint: #fdf1e3;
-  --color-bar: #908cb0;
+  --color-bar: #8681a9;
   /* A day with no room left, the nights a room is taken, a weekend and the edge of a floor. */
   --color-full: #171433;
   --color-taken: #3f3b63;
@@ -43,11 +43,11 @@
   --color-floor: #171433;
 
   /* The voice of the AI: the lilac of ".ia". Only for what an AI says or proposes. */
-  --color-ai: #a593ff;
+  --color-ai: #8c74ff;
   --color-ai-sky: #6fd3ff;
   --color-ai-violet: #ef8fd0;
   --color-ai-surface: #ffffff;
-  --color-ai-line: #ddd8fb;
+  --color-ai-line: #8a79f1;
   --color-ai-ink: #3f3b63;
   /* Text over the aurora, which is light in both themes. */
   --color-on-aurora: #171433;
@@ -161,9 +161,9 @@
   --color-muted: #a8a4cc;
   --color-subtle: #cdcaea;
   --color-ground: #0d0b1e;
-  --color-surface: #17142f;
-  --color-line: #2b2752;
-  --color-line-strong: #403b70;
+  --color-surface: #1e1a3d;
+  --color-line: #726bb9;
+  --color-line-strong: #7d76b7;
   --color-action: #6a55e8;
   --color-action-hover: #5c47d6;
   --color-action-tint: #27215a;
@@ -175,14 +175,14 @@
   --color-occupied: #312b66;
   --color-leave: #f2a96b;
   --color-leave-tint: #33241f;
-  --color-bar: #5d578c;
+  --color-bar: #736da4;
   /* At night nothing is white: a full day and a taken night are lilac. */
   --color-full: #a593ff;
   --color-taken: #8b7fe0;
   --color-weekend: #201c40;
-  --color-floor: #4a4485;
+  --color-floor: #736cb4;
   --color-ai-surface: #131028;
-  --color-ai-line: #302b5c;
+  --color-ai-line: #685fb4;
   --color-ai-ink: #cdcaea;
   /* The glow at the top of the night. */
   background-image: radial-gradient(60% 40% at 50% 0%, rgb(165 147 255 / 0.16), transparent);
