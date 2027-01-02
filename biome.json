@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/.next", "!**/migrations", "!**/next-env.d.ts"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/.next",
+      "!**/storybook-static",
+      "!**/migrations",
+      "!**/next-env.d.ts"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -63,7 +70,13 @@
   "overrides": [
     {
       "includes": [".github/scripts/**"],
-      "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": "off"
+          }
+        }
+      }
     },
     {
       "includes": [
@@ -74,6 +87,20 @@
         "apps/web/app/opengraph-image.tsx",
         "**/*.config.ts",
         "**/*.config.mts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off",
+            "useFilenamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/design-system/.storybook/*.{ts,tsx}",
+        "packages/design-system/stories/*.tsx"
       ],
       "linter": {
         "rules": {

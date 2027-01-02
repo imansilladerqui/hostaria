@@ -1,0 +1,275 @@
+/*
+ * hostaria's "Aurora" design system. Tokens are named after their FUNCTION, not their colour:
+ * `bg-action`, not `bg-indigo-600`.
+ *
+ * Use with Tailwind 4:  @import "tailwindcss"; @import "@hostaria/design-system/theme.css";
+ */
+
+/* Lets the consumer's Tailwind generate the classes used by the components. */
+@source "./dist";
+
+/* `static`: every token exists as a CSS variable, even if no class uses it. */
+@theme static {
+  --font-sans: var(--font-body, "Manrope Variable"), system-ui, sans-serif;
+  --font-display: var(--font-heading, "Sora Variable"), var(--font-sans);
+
+  --color-ink: #171433;
+  --color-muted: #625e85;
+  --color-subtle: #3f3b63;
+  --color-ground: #f3f2fb;
+  --color-surface: #ffffff;
+  --color-line: #e0ddf2;
+  --color-line-strong: #cfcbea;
+
+  --color-action: #5b46e0;
+  --color-action-hover: #4733c4;
+  --color-action-tint: #ece9fd;
+  --color-action-ink: #4a36c9;
+
+  --color-ok: #ddf3ee;
+  --color-ok-ink: #115e52;
+  --color-danger: #a9214f;
+  --color-danger-tint: #fce4ec;
+
+  /* The planning: taken is quiet; leaving is an amber nobody takes for an error. */
+  --color-occupied: #eae8f7;
+  --color-leave: #a8500f;
+  --color-leave-tint: #fdf1e3;
+  --color-bar: #908cb0;
+  /* A day with no room left, the nights a room is taken, a weekend and the edge of a floor. */
+  --color-full: #171433;
+  --color-taken: #3f3b63;
+  --color-weekend: #f3f2fb;
+  --color-floor: #171433;
+
+  /* The voice of the AI: the lilac of ".ia". Only for what an AI says or proposes. */
+  --color-ai: #a593ff;
+  --color-ai-sky: #6fd3ff;
+  --color-ai-violet: #ef8fd0;
+  --color-ai-surface: #ffffff;
+  --color-ai-line: #ddd8fb;
+  --color-ai-ink: #3f3b63;
+  /* Text over the aurora, which is light in both themes. */
+  --color-on-aurora: #171433;
+
+  --color-sidebar: #17132f;
+  --color-sidebar-hover: #231e47;
+  --color-sidebar-active: #5b46e0;
+  --color-sidebar-ink: #cdc9ea;
+
+  /* Round: controls are pills, what holds them is soft. */
+  --radius-control: 999px;
+  --radius-field: 18px;
+  --radius-panel: 24px;
+
+  /* Lifted under the pointer. */
+  --shadow-lift: 0 8px 20px -10px rgb(91 70 224 / 0.35);
+
+  /* Motion: expressive. It springs past and settles, and answers what the person does. */
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.8, 0.44, 1);
+  --animate-rise: rise 420ms var(--ease-spring) backwards;
+  /* A removed row dissolves where it was. */
+  --animate-dissolve: dissolve 700ms ease-out forwards;
+  /* A tick writes itself when something is done. */
+  --animate-draw: draw 620ms var(--ease-out-soft) 80ms forwards;
+  /* A ring leaves a switch that has just changed. */
+  --animate-ping-once: ping-once 600ms ease-out forwards;
+  /* The aurora drifts slowly: "the AI is here" without asking for attention. */
+  --animate-aurora: aurora 8s linear infinite;
+
+  --animate-fade: fade 200ms ease-out backwards;
+  /* A dialog arrives with a small bounce. */
+  --animate-pop: pop 420ms var(--ease-spring) backwards;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.88);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  @keyframes dissolve {
+    to {
+      opacity: 0;
+      filter: blur(12px);
+      transform: scale(0.9);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ping-once {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+  /* The shine that crosses the mark while something loads. Slow, so as not to distract. */
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes aurora {
+    to {
+      background-position: 300% 0;
+    }
+  }
+}
+
+/* The aurora is only for the AI's voice: if everything glows, nothing says "an AI proposes this". */
+@utility bg-aurora {
+  background-image: linear-gradient(
+    120deg,
+    var(--color-ai-sky),
+    var(--color-ai) 40%,
+    var(--color-ai-violet) 75%,
+    var(--color-ai-sky)
+  );
+  background-size: 300% 100%;
+}
+
+/*
+ * The night of the first hostar.ia, for every screen: the same tokens with other values, so no
+ * component knows which theme it is in. A product turns it on with `data-theme="dark"` on <html>.
+ * The sidebar is ink in both.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #eeecff;
+  --color-muted: #a8a4cc;
+  --color-subtle: #cdcaea;
+  --color-ground: #0d0b1e;
+  --color-surface: #17142f;
+  --color-line: #2b2752;
+  --color-line-strong: #403b70;
+  --color-action: #6a55e8;
+  --color-action-hover: #5c47d6;
+  --color-action-tint: #27215a;
+  --color-action-ink: #b8adff;
+  --color-ok: #12332f;
+  --color-ok-ink: #8adcc8;
+  --color-danger: #ff9ab5;
+  --color-danger-tint: #401a2c;
+  --color-occupied: #312b66;
+  --color-leave: #f2a96b;
+  --color-leave-tint: #33241f;
+  --color-bar: #5d578c;
+  /* At night nothing is white: a full day and a taken night are lilac. */
+  --color-full: #a593ff;
+  --color-taken: #8b7fe0;
+  --color-weekend: #201c40;
+  --color-floor: #4a4485;
+  --color-ai-surface: #131028;
+  --color-ai-line: #302b5c;
+  --color-ai-ink: #cdcaea;
+  /* The glow at the top of the night. */
+  background-image: radial-gradient(60% 40% at 50% 0%, rgb(165 147 255 / 0.16), transparent);
+  background-attachment: fixed;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-ground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: must beat inline delays */
+      animation-duration: 1ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: must beat inline delays */
+      transition-duration: 1ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: must beat inline delays */
+      animation-delay: 0ms !important;
+    }
+  }
+  /* Blocks of a screen arrive one after another. */
+  main > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+  main > :nth-child(4) {
+    animation-delay: 110ms;
+  }
+  main > :nth-child(n + 5) {
+    animation-delay: 150ms;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * The time a toast has left, as a bar along its bottom edge in a darker tone of its own color. Drawn
+ * as background: Sonner uses both pseudo-elements, and sets the `background` shorthand itself.
+ */
+[data-sonner-toast][data-styled="true"] {
+  /* biome-ignore lint/complexity/noImportantStyles: Sonner sets the shorthand itself. */
+  background-image: linear-gradient(
+    var(--countdown, currentcolor),
+    var(--countdown, currentcolor)
+  ) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: Sonner sets the shorthand itself. */
+  background-position: left bottom !important;
+  /* biome-ignore lint/complexity/noImportantStyles: Sonner sets the shorthand itself. */
+  background-repeat: no-repeat !important;
+  animation: toast-countdown var(--countdown-duration, 4s) linear forwards;
+}
+
+/* News are white with black text: their darker tone is a gray. */
+[data-sonner-toast][data-styled="true"]:not([data-rich-colors="true"][data-type="success"]):not(
+  [data-rich-colors="true"][data-type="error"]
+) {
+  --countdown: var(--color-bar);
+}
+
+/* Toasts wear the theme in both modes, not Sonner's own greens and reds. */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--color-surface);
+  --normal-border: var(--color-line);
+  --normal-text: var(--color-ink);
+  --success-bg: var(--color-ok);
+  --success-border: var(--color-ok);
+  --success-text: var(--color-ok-ink);
+  --error-bg: var(--color-danger-tint);
+  --error-border: var(--color-danger-tint);
+  --error-text: var(--color-danger);
+}
+
+@keyframes toast-countdown {
+  from {
+    background-size: 100% 4px;
+  }
+  to {
+    background-size: 0 4px;
+  }
+}

@@ -54,8 +54,8 @@ pnpm dev
 ```
 
 The database runs in Docker; the API and the web app run on your machine and reload on save. Stop
-it with Ctrl-C. A new migration needs a restart. The design system is a packaged dependency, so its
-changes arrive only after packing a new version.
+it with Ctrl-C. A new migration needs a restart. Changes to the design system are
+rebuilt and reload like the rest.
 
 ## Accounts and administrators
 
@@ -220,8 +220,8 @@ text, errors and docs.
 
 ## Design system
 
-Screens use `@hostaria/design-system`, a separate project. Until it is
-published to a registry, its packed version lives in `vendor/`.
+Screens use `@hostaria/design-system`, in `packages/design-system`: tokens, brand and React
+components. Its showcase runs with `pnpm storybook`.
 
 ## Production
 

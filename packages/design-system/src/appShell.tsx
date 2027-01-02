@@ -1,0 +1,162 @@
+"use client";
+
+import { type AnchorHTMLAttributes, type ComponentType, type ReactNode, useState } from "react";
+import { Logo, Wordmark } from "./brand.js";
+import { Avatar } from "./identity.js";
+import { NavIcon, type NavIconName } from "./navIcon.js";
+
+export type NavLink = { href: string; label: string; icon?: NavIconName };
+type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
+
+const Anchor = (props: LinkProps) => <a {...props} />;
+
+/** Remembered on this browser. Each screen mounts its own frame, so it is read at once. */
+const STORED = "hostaria:sidebar";
+const wasCollapsed = () => {
+  try {
+    return localStorage.getItem(STORED) === "collapsed";
+  } catch {
+    return false;
+  }
+};
+
+/** The panel frame: the ink sidebar (a top bar on narrow screens) and the screen. */
+export const AppShell = ({
+  links,
+  currentPath,
+  userName,
+  userImage,
+  userHref,
+  onSignOut,
+  title,
+  breadcrumbs,
+  wide,
+  linkComponent: LinkComponent = Anchor,
+  children,
+}: {
+  links: NavLink[];
+  currentPath: string;
+  userName: string;
+  userImage?: string;
+  /** Where the person's name leads: their own account. */
+  userHref: string;
+  onSignOut: () => void;
+  title: string;
+  /** Above the title, on screens nested under another. */
+  breadcrumbs?: ReactNode;
+  /** For working screens: the whole width, not a reading column. */
+  wide?: boolean;
+  /** The app's router link, such as Next's `Link`. Plain anchors by default. */
+  linkComponent?: ComponentType<LinkProps>;
+  children: ReactNode;
+}) => {
+  const [collapsed, setCollapsed] = useState(wasCollapsed);
+  const toggle = () => {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem(STORED, collapsed ? "open" : "collapsed");
+    } catch {
+      // Without storage it still works, until the screen changes.
+    }
+  };
+  // Narrow screens show a top bar, which has nothing to fold.
+  const hidden = collapsed ? "lg:sr-only" : "";
+  const centred = collapsed ? "lg:justify-center lg:px-0" : "";
+  const item =
+    "group flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 transition-colors hover:bg-sidebar-hover hover:text-white";
+  const moving = "transition-transform duration-200 ease-out-soft group-hover:scale-115";
+
+  return (
+    <div
+      // Read by whatever is laid out beside the menu.
+      className={`grid min-h-screen grid-rows-[auto_1fr] transition-[grid-template-columns] duration-200 ease-out-soft lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] lg:grid-rows-1 ${collapsed ? "[--sidebar-width:72px]" : "[--sidebar-width:256px]"}`}
+    >
+      <a
+        href="#main"
+        className="sr-only rounded-control bg-surface font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
+      <div className="flex min-w-0 flex-col gap-4 bg-sidebar px-3.5 py-4 text-sidebar-ink lg:sticky lg:top-0 lg:h-screen lg:gap-7 lg:py-5">
+        <div
+          className={`flex items-center justify-between gap-2 ${collapsed ? "lg:flex-col" : ""}`}
+        >
+          <LinkComponent
+            href="/"
+            aria-label="hostar.ia, home"
+            className={`rounded-lg px-2.5 text-white ${centred}`}
+          >
+            <span className={collapsed ? "lg:hidden" : ""}>
+              <Wordmark size={30} onDark />
+            </span>
+            {collapsed ? (
+              <span className="hidden lg:block">
+                <Logo size={36} />
+              </span>
+            ) : null}
+          </LinkComponent>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Expand menu" : "Collapse menu"}
+            title={collapsed ? "Expand menu" : "Collapse menu"}
+            className="hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-sidebar-hover hover:text-white lg:flex"
+          >
+            <NavIcon
+              name="collapse"
+              className={`transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}
+            />
+          </button>
+        </div>
+        <nav aria-label="Main">
+          <ul className="flex flex-wrap gap-0.5 lg:flex-col">
+            {links.map((link) => (
+              <li key={link.href}>
+                <LinkComponent
+                  href={link.href}
+                  aria-current={currentPath === link.href ? "page" : undefined}
+                  title={collapsed ? link.label : undefined}
+                  className={`${item} aria-[current=page]:bg-sidebar-active aria-[current=page]:font-semibold aria-[current=page]:text-white ${centred}`}
+                >
+                  {link.icon ? <NavIcon name={link.icon} className={moving} /> : null}
+                  <span className={link.icon ? hidden : ""}>{link.label}</span>
+                </LinkComponent>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div
+          className={`flex items-center gap-2.5 px-1 lg:mt-auto ${collapsed ? "lg:flex-col lg:px-0" : ""}`}
+        >
+          <LinkComponent
+            href={userHref}
+            aria-current={currentPath === userHref ? "page" : undefined}
+            title="My account"
+            className={`${item} min-w-0 flex-1 px-1.5 font-medium text-white aria-[current=page]:bg-sidebar-active ${collapsed ? "lg:flex-none" : ""}`}
+          >
+            <Avatar name={userName} src={userImage} />
+            <span className={`truncate ${hidden}`}>{userName}</span>
+          </LinkComponent>
+          <button
+            type="button"
+            onClick={onSignOut}
+            title="Sign out"
+            className={`${item} cursor-pointer`}
+          >
+            <NavIcon name="signOut" className={collapsed ? "hidden lg:block" : "hidden"} />
+            <span className={hidden}>Sign out</span>
+          </button>
+        </div>
+      </div>
+      <main
+        id="main"
+        className={`mx-auto flex w-full min-w-0 flex-col gap-5 px-4 py-6 *:animate-rise lg:px-8 lg:py-8 ${wide ? "" : "max-w-6xl"}`}
+      >
+        {breadcrumbs}
+        <h1 className="font-display text-3xl font-bold tracking-tight text-balance">{title}</h1>
+        {children}
+      </main>
+    </div>
+  );
+};

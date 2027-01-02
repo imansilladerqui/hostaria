@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "packages/*"
 
 # Only these dependencies may run install scripts (they build native binaries).
 allowBuilds:
@@ -9,10 +10,6 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
-
-# Our own design system comes from vendor/, not from a registry, so it has no release date there.
-minimumReleaseAgeExclude:
-  - "@hostaria/design-system"
 
 # drizzle-kit still asks for an old esbuild with a known flaw (GHSA-67mh-4wv8-2f99).
 overrides:
