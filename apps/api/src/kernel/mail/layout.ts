@@ -8,11 +8,11 @@ const escapeHtml = (text: string) =>
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const INK = "#171433";
-const MUTED = "#5b6475";
-const LINE = "#e3e6ec";
-const GROUND = "#f6f7f9";
+const MUTED = "#625e85";
+const LINE = "#e0ddf2";
+const GROUND = "#f3f2fb";
 const ACTION = "#5b46e0";
-const WARNING = "#a12a1f";
+const WARNING = "#a9214f";
 const AI = "#a593ff";
 
 type Fact = [label: string, value: string];

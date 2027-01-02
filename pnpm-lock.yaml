@@ -136,8 +136,8 @@ importers:
   apps/web:
     dependencies:
       '@hostaria/design-system':
-        specifier: file:../../vendor/hostaria-design-system-0.59.0.tgz
-        version: file:vendor/hostaria-design-system-0.59.0.tgz(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+        specifier: file:../../vendor/hostaria-design-system-0.62.0.tgz
+        version: file:vendor/hostaria-design-system-0.62.0.tgz(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
       '@simplewebauthn/browser':
         specifier: 14.2.0
         version: 14.2.0
@@ -662,9 +662,9 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
-  '@hostaria/design-system@file:vendor/hostaria-design-system-0.59.0.tgz':
-    resolution: {integrity: sha512-/O+XkBi5Ov4PhGUjFbUeUfH/oCRwI3pRw8YpZfUYOvotQW1GVzPBlHVXwJW6HBuv0Xx07115/l+sPUtcVWEFsw==, tarball: file:vendor/hostaria-design-system-0.59.0.tgz}
-    version: 0.59.0
+  '@hostaria/design-system@file:vendor/hostaria-design-system-0.62.0.tgz':
+    resolution: {integrity: sha512-+w73FuaM6r2YPgkLjvOIa9vZ6MpWrV5C3st0WZRrz48GOPogwh/CxL3/0a1V6GyPYqPiTDD4yEA1/4DXwYvARQ==, tarball: file:vendor/hostaria-design-system-0.62.0.tgz}
+    version: 0.62.0
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -3591,7 +3591,7 @@ snapshots:
     dependencies:
       hono: 4.13.28
 
-  '@hostaria/design-system@file:vendor/hostaria-design-system-0.59.0.tgz(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
+  '@hostaria/design-system@file:vendor/hostaria-design-system-0.62.0.tgz(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
