@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -45,6 +45,16 @@ describe("module boundaries", () => {
     const reaches = (from: string, to: string): boolean =>
       (MODULES[from] ?? []).some((next) => next === to || reaches(next, to));
     for (const name of Object.keys(MODULES)) expect(reaches(name, name)).toBe(false);
+  });
+
+  it("the image carries the migrations of every module that has them", () => {
+    const image = readFileSync(resolve(SRC, "../../../Dockerfile"), "utf8");
+    const without = Object.keys(MODULES).filter(
+      (name) =>
+        existsSync(join(SRC, "modules", name, "migrations")) &&
+        !image.includes(`src/modules/${name}/migrations`),
+    );
+    expect(without).toEqual([]);
   });
 
   it("modules are used only if declared, and only through their interface", () => {
