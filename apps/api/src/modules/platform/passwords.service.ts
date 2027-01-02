@@ -14,7 +14,7 @@ import { passwordChangedMail } from "./mails/passwordChanged.js";
 import { passwordResetMail } from "./mails/passwordReset.js";
 import { challenges, users } from "./schema.js";
 
-export const RESET_TTL_MS = 60 * 60 * 1000;
+const RESET_TTL_MS = 60 * 60 * 1000;
 const MAX_REQUESTS_PER_EMAIL = 3;
 const MAX_REQUESTS_PER_IP = 10;
 

@@ -1,0 +1,402 @@
+"use client";
+
+import { AiNote, ConfirmModal, Spark, Wordmark } from "@hostaria/design-system";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { api, apiStream } from "@/lib/api";
+import { success } from "@/lib/notice";
+import { Typed } from "@/lib/typed";
+import { useData } from "@/lib/useData";
+import { type Proposal, Proposals } from "@/modules/activity/proposals";
+import type { Screen } from "@/modules/hotels/hotelScreen";
+import { BookingCard, type BookingDraft } from "./bookingCard";
+import { CheckInCard, type CheckInDraft } from "./checkInCard";
+import { type Memory, MemoryCard } from "./memoryCard";
+import { MemoryList } from "./memoryList";
+import { type Form, filled, opened } from "./openForm";
+
+export type Talk = {
+  name: string;
+  /** False until a model is connected. */
+  ready: boolean;
+  /** Turned off for this hotel by the platform. */
+  off?: boolean;
+  conversations: { id: string; title: string }[];
+  memories?: Memory[];
+};
+
+/** `fresh`: it has just arrived, and is written out. `live`: it is still arriving. */
+type Message = { role: "user" | "assistant"; content: string; fresh?: boolean; live?: boolean };
+
+const EXAMPLES = [
+  "Who arrives today?",
+  "Which rooms are free this weekend?",
+  "Who has not done the online check-in?",
+];
+
+/** Talking with the assistant about one hotel. What it changes, a person confirms here. */
+export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: string }) => {
+  const path = `hotels/${encodeURIComponent(hotelId)}/assistant`;
+  const [open, setOpen] = useState<string>();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [text, setText] = useState("");
+  const [waiting, setWaiting] = useState(false);
+  const [error, setError] = useState<string>();
+  const [past, setPast] = useState(data.conversations);
+  const [removing, setRemoving] = useState<{ id: string; title: string }>();
+  const [memories, setMemories] = useState(data.memories ?? []);
+  const [forgetting, setForgetting] = useState<Memory>();
+  const end = useRef<HTMLDivElement>(null);
+  /** Counted, so a new form starts afresh. */
+  const [form, setForm] = useState<{ asked: Form; number: number }>();
+  const proposals = useData<Proposal[]>("proposals");
+  const waitingHere = (proposals.data ?? []).filter((each) => each.payload.hotelId === hotelId);
+
+  useEffect(() => setPast(data.conversations), [data.conversations]);
+  useEffect(() => setMemories(data.memories ?? []), [data.memories]);
+  useEffect(() => {
+    if (messages.length) end.current?.scrollIntoView?.({ block: "nearest" });
+  }, [messages]);
+
+  const failed = (cause: unknown) =>
+    setError(cause instanceof Error ? cause.message : "Something went wrong. Try again.");
+
+  const start = () => {
+    setOpen(undefined);
+    setMessages([]);
+    setError(undefined);
+    setForm(undefined);
+  };
+
+  const show = async (id: string) => {
+    setError(undefined);
+    try {
+      setMessages(await api<Message[]>(`${path}/conversations/${id}`));
+      setOpen(id);
+      setForm(undefined);
+    } catch (cause) {
+      failed(cause);
+    }
+  };
+
+  const decide = async (id: string, decision: "confirm" | "reject") => {
+    setError(undefined);
+    try {
+      await api(`proposals/${id}/${decision}`, "POST");
+      success(decision === "confirm" ? "Change confirmed" : "Change discarded");
+    } catch (cause) {
+      failed(cause);
+    }
+    await proposals.reload();
+  };
+
+  const close = () => setForm(undefined);
+  /** Where the open form is, to keep what is typed in it. */
+  const onScreen = useRef<HTMLDivElement>(null);
+
+  const ask = async (question: string) => {
+    const asked = question.trim();
+    if (!asked || waiting) return;
+    const before = messages;
+    setError(undefined);
+    setText("");
+    const mine: Message[] = [...before, { role: "user", content: asked }];
+    setMessages(mine);
+    setWaiting(true);
+    const answered = (content: string, live: boolean) =>
+      setMessages(content ? [...mine, { role: "assistant", content, fresh: true, live }] : mine);
+    try {
+      const reply = await apiStream<{ conversationId: string; answer: string; form?: Form }>(
+        `${path}/messages`,
+        { text: asked, conversationId: open, form: form && opened(form.asked) },
+        (soFar) => answered(soFar, true),
+      );
+      answered(reply.answer, false);
+      const brought = reply.form;
+      if (brought) {
+        // Read now: it may have been typed in while the answer was on its way.
+        setForm((now) => ({
+          asked: filled(now?.asked, brought, onScreen.current),
+          number: (now?.number ?? 0) + 1,
+        }));
+      }
+      await proposals.reload();
+      if (!open) {
+        setOpen(reply.conversationId);
+        setPast((now) => [{ id: reply.conversationId, title: asked.slice(0, 60) }, ...now]);
+      }
+    } catch (cause) {
+      // Nothing was kept: the question goes back where it was written.
+      setMessages(before);
+      setText(asked);
+      failed(cause);
+    }
+    setWaiting(false);
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    ask(text);
+  };
+
+  const forget = (memory: Memory) =>
+    run({ path: `assistant/memories/${memory.id}`, method: "DELETE", done: "Forgotten" });
+
+  const remove = async (id: string) => {
+    await run({
+      path: `assistant/conversations/${id}`,
+      method: "DELETE",
+      done: "Conversation deleted",
+    });
+    if (id === open) start();
+  };
+
+  return (
+    // Its heading is hidden by `globals.css`: the logo stands for it.
+    <div className="ai-screen flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-2 text-center">
+        {/* The company's logo. The page's own heading says the name to screen readers. */}
+        <div aria-hidden="true">
+          <Wordmark size={56} />
+        </div>
+        <p className="max-w-xl text-sm text-muted">
+          Ask about your hotel: arrivals, free rooms, online check-ins and prices.
+        </p>
+      </div>
+
+      {data.ready ? (
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <section
+            aria-label="Conversation"
+            className="flex min-h-[520px] flex-col rounded-[26px] border border-ai-line bg-surface px-4 pt-5 pb-3 sm:px-5"
+          >
+            <div
+              role="log"
+              aria-live="polite"
+              // A form is read whole: the talk grows with it instead of scrolling inside.
+              className={`flex flex-1 flex-col gap-3 overflow-y-auto px-1 pb-4 ${form ? "" : "max-h-[62vh]"}`}
+            >
+              {messages.length === 0 ? (
+                <div className="m-auto flex flex-col items-center gap-4 py-10 text-center">
+                  <p className="font-display text-xl font-semibold">What do you need to know?</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {EXAMPLES.map((example) => (
+                      <button
+                        key={example}
+                        type="button"
+                        onClick={() => ask(example)}
+                        className="cursor-pointer rounded-full border border-line bg-ground px-3.5 py-2 text-[13px] text-subtle transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:border-ai hover:text-ink active:scale-97"
+                      >
+                        {example}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                messages.map((message, index) =>
+                  message.role === "user" ? (
+                    <p
+                      // Messages are only ever added at the end.
+                      // biome-ignore lint/suspicious/noArrayIndexKey: a stable, append-only list
+                      key={index}
+                      className="max-w-[80%] animate-msg-in self-end whitespace-pre-wrap break-words rounded-[18px_18px_4px_18px] bg-action px-4 py-2.5 text-[15px] text-white motion-reduce:animate-none"
+                    >
+                      <span className="sr-only">You: </span>
+                      {message.content}
+                    </p>
+                  ) : (
+                    <div
+                      // biome-ignore lint/suspicious/noArrayIndexKey: a stable, append-only list
+                      key={index}
+                      className="flex max-w-[92%] animate-msg-in items-start gap-2.5 motion-reduce:animate-none"
+                    >
+                      <Face />
+                      <p className="min-w-0 whitespace-pre-wrap break-words rounded-[4px_18px_18px_18px] border border-line bg-ground px-4 py-3 text-[15px] leading-relaxed">
+                        <span className="sr-only">hostar.ia: </span>
+                        {message.fresh ? (
+                          <Typed text={message.content} live={message.live} />
+                        ) : (
+                          message.content
+                        )}
+                      </p>
+                    </div>
+                  ),
+                )
+              )}
+              {waiting && messages.at(-1)?.role !== "assistant" ? (
+                <div className="flex items-start gap-2.5">
+                  <Face />
+                  <div
+                    role="status"
+                    aria-label="Thinking…"
+                    className="flex gap-1 rounded-[4px_18px_18px_18px] border border-line bg-ground px-4 py-4"
+                  >
+                    {[0, 150, 300].map((delay) => (
+                      <span
+                        key={delay}
+                        style={{ animationDelay: `${delay}ms` }}
+                        className="size-1.5 animate-typing rounded-full bg-ai motion-reduce:animate-none"
+                      />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {form ? (
+                <div ref={onScreen}>
+                  {form.asked.kind === "memory" ? (
+                    <MemoryCard
+                      key={form.number}
+                      hotelId={hotelId}
+                      note={form.asked.note}
+                      onKept={(memory) => setMemories((now) => [...now, memory])}
+                      onDone={close}
+                    />
+                  ) : (
+                    <Opened key={form.number} hotelId={hotelId} form={form.asked} onDone={close} />
+                  )}
+                </div>
+              ) : null}
+              <div ref={end} />
+            </div>
+            {waitingHere.length ? (
+              <div className="flex max-h-[40vh] flex-col gap-3 overflow-y-auto px-1 pb-3">
+                <Proposals proposals={waitingHere} currentName="" onDecide={decide} />
+              </div>
+            ) : null}
+            {error ? (
+              <p role="alert" className="pb-2 text-[13px] text-danger">
+                {error}
+              </p>
+            ) : null}
+            <form
+              onSubmit={submit}
+              className="flex items-center gap-2 rounded-full border border-line-strong bg-ground py-1.5 pr-1.5 pl-4 focus-within:border-ai focus-within:ring-2 focus-within:ring-ai"
+            >
+              <input
+                aria-label="Your question"
+                name="question"
+                autoComplete="off"
+                maxLength={2000}
+                placeholder="Write your question…"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted focus-visible:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Send"
+                disabled={waiting || !text.trim()}
+                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-aurora text-on-aurora transition duration-150 ease-out-soft enabled:hover:scale-110 enabled:active:scale-95 disabled:cursor-default disabled:opacity-40"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
+                  <path
+                    d="M12 19V5m-6 6 6-6 6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </form>
+          </section>
+
+          <aside className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
+            <div className="flex items-center gap-2">
+              <h2 className="mr-auto font-display font-semibold">Conversations</h2>
+              <button
+                type="button"
+                onClick={start}
+                disabled={waiting}
+                className="cursor-pointer rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold text-subtle hover:text-ink disabled:opacity-50"
+              >
+                New conversation
+              </button>
+            </div>
+            {past.length === 0 ? <p className="text-[13px] text-muted">Nothing yet.</p> : null}
+            <ul className="flex flex-col gap-1">
+              {past.map((each) => (
+                <li key={each.id} className="flex items-center gap-2 border-l-2 border-line pl-3">
+                  <button
+                    type="button"
+                    className="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left text-[13px] text-subtle hover:text-ink aria-[current=true]:font-semibold aria-[current=true]:text-ink"
+                    aria-current={each.id === open ? "true" : undefined}
+                    disabled={waiting}
+                    onClick={() => show(each.id)}
+                  >
+                    {each.title}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${each.title}`}
+                    disabled={busy || waiting}
+                    onClick={() => setRemoving(each)}
+                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ground hover:text-ink disabled:opacity-50"
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <MemoryList memories={memories} disabled={busy || waiting} onRemove={setForgetting} />
+          </aside>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-xl">
+          <AiNote>
+            {data.off
+              ? "hostar.ia is turned off for this hotel."
+              : "hostar.ia is not connected to a model yet."}{" "}
+            Everything is still done from the other screens.
+          </AiNote>
+        </div>
+      )}
+      {forgetting ? (
+        <ConfirmModal
+          title="Forget this?"
+          description={`“${forgetting.note}” will no longer be used.`}
+          confirm="Forget note"
+          onClose={() => setForgetting(undefined)}
+          onConfirm={() => {
+            setForgetting(undefined);
+            forget(forgetting);
+          }}
+        />
+      ) : null}
+      {removing ? (
+        <ConfirmModal
+          title="Delete this conversation?"
+          description={`“${removing.title}” cannot be recovered.`}
+          confirm="Delete conversation"
+          onClose={() => setRemoving(undefined)}
+          onConfirm={() => {
+            setRemoving(undefined);
+            remove(removing.id);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+};
+
+/** The form the chat asked for, without what only told it apart. */
+const Opened = ({
+  hotelId,
+  form: { kind, ...draft },
+  onDone,
+}: {
+  hotelId: string;
+  form: Exclude<Form, { kind: "memory" }>;
+  onDone: () => void;
+}) =>
+  kind === "booking" ? (
+    <BookingCard hotelId={hotelId} draft={draft as BookingDraft} onDone={onDone} />
+  ) : (
+    <CheckInCard hotelId={hotelId} draft={draft as CheckInDraft} onDone={onDone} />
+  );
+
+const Face = () => (
+  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-ai-line bg-surface text-ai">
+    <Spark size={15} />
+  </span>
+);

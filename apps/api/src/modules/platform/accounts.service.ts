@@ -10,7 +10,7 @@ import { getDummyHash, hashPassword, verifyPassword } from "./password.js";
 import { sessions, users } from "./schema.js";
 
 /** For this long after signing in, changing how one signs in does not ask for the password again. */
-export const RECENT_SIGN_IN_MS = 10 * 60 * 1000;
+const RECENT_SIGN_IN_MS = 10 * 60 * 1000;
 export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");

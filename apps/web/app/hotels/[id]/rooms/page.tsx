@@ -185,6 +185,11 @@ const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
             rowKey={(row) => row.id}
             pageSize={20}
             empty={empty}
+            emptyAction={
+              canManage && categories.length > 0 ? (
+                <Button onClick={() => edit()}>Add your first room</Button>
+              ) : null
+            }
           />
         ) : building.length === 0 ? (
           <p className="text-muted">{empty}</p>

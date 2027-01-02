@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Loading, Panel, TextField } from "@hostaria/design-system";
+import { Button, Loading, Panel, Segmented, TextField } from "@hostaria/design-system";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { problem, success } from "@/lib/notice";
 import { day } from "@/modules/hotels/desk";
 import { type GuestStay, guestApi, type SavedTraveller } from "./guestApi";
+import { GuestChat } from "./guestChat";
 import { HotelPage } from "./hotelPage";
 import { RoomChoice } from "./roomChoice";
 import { MAX_TRAVELLERS, readTraveller, TravellerFields } from "./travellerFields";
@@ -97,7 +98,7 @@ const Form = ({
         Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep
         them for three years. You sign at the desk when you arrive.
       </p>
-      <Button type="submit" variant="primary" className="self-end" disabled={busy}>
+      <Button type="submit" variant="primary" className="self-end" busy={busy}>
         {busy ? "Saving…" : "Complete check-in"}
       </Button>
     </form>
@@ -110,6 +111,7 @@ export const GuestCheckin = () => {
   const [stay, setStay] = useState<GuestStay>();
   const [error, setError] = useState<string>();
   const [editing, setEditing] = useState(false);
+  const [filling, setFilling] = useState(false);
 
   const load = useCallback(async (own: string) => {
     try {
@@ -128,6 +130,11 @@ export const GuestCheckin = () => {
   if (!stay) return <Loading error={error} />;
 
   const done = stay.submitted && !editing;
+  const saved = async () => {
+    await load(token as string);
+    setEditing(false);
+    window.scrollTo({ top: 0 });
+  };
   return (
     <HotelPage
       hotel={stay.hotel}
@@ -165,15 +172,32 @@ export const GuestCheckin = () => {
           ) : null}
         </>
       ) : (
-        <Form
-          token={token as string}
-          stay={stay}
-          onSaved={async () => {
-            await load(token as string);
-            setEditing(false);
-            window.scrollTo({ top: 0 });
-          }}
-        />
+        <>
+          {stay.chat ? (
+            <Segmented
+              label="How to check in"
+              value={filling ? "form" : "chat"}
+              options={[
+                { value: "chat", label: "Chat" },
+                { value: "form", label: "Form" },
+              ]}
+              onChange={(value) => setFilling(value === "form")}
+            />
+          ) : null}
+          {/* Both stay: changing over must not lose what was typed in either. */}
+          {stay.chat ? (
+            <div hidden={filling}>
+              <GuestChat
+                token={token as string}
+                firstName={stay.guest.name.split(" ")[0] ?? ""}
+                onSaved={saved}
+              />
+            </div>
+          ) : null}
+          <div hidden={stay.chat && !filling}>
+            <Form token={token as string} stay={stay} onSaved={saved} />
+          </div>
+        </>
       )}
     </HotelPage>
   );

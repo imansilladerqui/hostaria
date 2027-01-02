@@ -198,28 +198,29 @@ const AccountView = ({
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={isOff(status) ? "neutral" : "action"}>{STATUS[status]}</Badge>
             {canManage && status !== "confirmed" ? (
-              <Button disabled={busy} onClick={() => setUndoing(true)}>
+              <Button busy={busy} onClick={() => setUndoing(true)}>
                 {UNDO[status]}
               </Button>
             ) : null}
             {status === "confirmed" && data.checkIn <= data.today ? (
-              <Button disabled={busy} onClick={() => setMissing(true)}>
+              <Button busy={busy} onClick={() => setMissing(true)}>
                 Mark as no-show
               </Button>
             ) : null}
             {status === "checked_in" ? (
               <>
                 {early ? (
-                  <Button disabled={busy} onClick={() => setShortening(true)}>
+                  <Button busy={busy} onClick={() => setShortening(true)}>
                     Leaving early
                   </Button>
                 ) : null}
-                <Button disabled={busy} onClick={extend}>
+                <Button busy={busy} onClick={extend}>
                   Extend stay
                 </Button>
                 <Button
                   variant="primary"
-                  disabled={busy || balance !== 0 || data.price === null}
+                  busy={busy}
+                  disabled={balance !== 0 || data.price === null}
                   onClick={() => setLeaving(true)}
                 >
                   Check out

@@ -92,7 +92,7 @@ const Log = ({ user }: { user: User }) => {
         ) : null}
         {more ? (
           <span>
-            <Button disabled={loading} onClick={loadOlder}>
+            <Button busy={loading} onClick={loadOlder}>
               {loading ? "Loading…" : "Show older"}
             </Button>
           </span>

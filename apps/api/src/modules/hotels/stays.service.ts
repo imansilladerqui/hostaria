@@ -75,6 +75,14 @@ export class StaysService {
     return this.confirmation(hotelId, bookingId);
   }
 
+  /** For hiding them from an AI model, wherever they are written. */
+  async guestNames(hotelId: string) {
+    const rows = await this.db.run({ hotelId }, (tx) =>
+      tx.select({ name: guests.name }).from(guests).where(eq(guests.hotelId, hotelId)),
+    );
+    return rows.map((row) => row.name);
+  }
+
   async hotel(hotelId: string) {
     const [hotel] = await this.db.run({ hotelId }, (tx) =>
       tx.select().from(hotels).where(eq(hotels.id, hotelId)),

@@ -6,14 +6,14 @@ export const contentType = "image/png";
 
 /* The picture a shared link shows: the building's rooms, in the brand's colors. */
 const ROOMS = [
-  "#3b4cca",
+  "#5b46e0",
   "#e8eaf0",
   "#e8eaf0",
   "#ffffff",
   "#e8eaf0",
   "#c2410c",
   "#ffffff",
-  "#3b4cca",
+  "#5b46e0",
 ];
 
 const Image = () =>
@@ -27,12 +27,12 @@ const Image = () =>
         justifyContent: "center",
         gap: 32,
         padding: 90,
-        background: "#121826",
+        background: "#17132f",
         color: "#ffffff",
       }}
     >
       <div style={{ display: "flex", fontSize: 110, fontWeight: 700 }}>
-        hostar<span style={{ color: "#8c98f2" }}>.ia</span>
+        hostar<span style={{ color: "#a593ff" }}>.ia</span>
       </div>
       <div style={{ display: "flex", fontSize: 44 }}>Free hotel management software</div>
       <div style={{ display: "flex", gap: 16 }}>

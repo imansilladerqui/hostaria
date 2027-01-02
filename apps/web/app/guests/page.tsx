@@ -10,6 +10,7 @@ import {
   Table,
 } from "@hostaria/design-system";
 import { useState } from "react";
+import { useGuestSearch } from "@/lib/guestSearch";
 import type { Desk, Guest } from "@/modules/hotels/desk";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
 import { GuestFields, toGuest } from "@/modules/hotels/guestFields";
@@ -18,6 +19,7 @@ import { MenuScreen } from "@/modules/hotels/menuScreen";
 
 const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
   const [removing, setRemoving] = useState<Guest>();
+  const sought = useGuestSearch();
 
   const edit = (guest?: Guest) =>
     ask({
@@ -93,7 +95,10 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
           rows={data.guests}
           rowKey={(row) => row.id}
           pageSize={20}
+          key={sought}
+          initialFilters={sought ? { name: sought } : undefined}
           empty="No guests yet."
+          emptyAction={<Button onClick={() => edit()}>Add your first guest</Button>}
         />
         {removing ? (
           <ConfirmModal

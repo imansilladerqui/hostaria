@@ -23,6 +23,8 @@ export const ADMIN = {
 export const startApp = async () => {
   process.env.DATABASE_URL = inject("databaseUrl");
   process.env.PUBLIC_URL = URL_BASE;
+  // Tests never reach a real model.
+  delete process.env.ANTHROPIC_API_KEY;
   const app = await NestFactory.create(AppModule, { bodyParser: false, logger: ["error"] });
   await setupApp(app);
   // Most tests are about something else; the rule has its own in secondFactor.test.ts.
@@ -34,7 +36,7 @@ export const startApp = async () => {
 export const resetData = async (app: INestApplication) => {
   const db = app.get<Database>(DB);
   await db.execute(
-    sql`truncate platform.users, platform.oauth_records, activity.proposals, activity.entries, hotels.hotels, checkin.settings, checkin.links, checkin.registrations, checkin.travellers, checkin.api_keys cascade`,
+    sql`truncate platform.users, platform.oauth_records, activity.proposals, activity.entries, hotels.hotels, checkin.settings, checkin.links, checkin.registrations, checkin.travellers, checkin.api_keys, assistant.conversations, assistant.usage, assistant.traces, assistant.documents, assistant.memories, assistant.budgets cascade`,
   );
   await createFirstAdmin(db, ADMIN);
 };
@@ -43,7 +45,10 @@ export const resetData = async (app: INestApplication) => {
 export class Browser {
   private readonly cookies = new Map<string, string>();
 
-  async request(path: string, init: { method?: string; body?: unknown; origin?: string } = {}) {
+  async request(
+    path: string,
+    init: { method?: string; body?: unknown; origin?: string; accept?: string } = {},
+  ) {
     const response = await fetch(new URL(path, URL_BASE), {
       method: init.method ?? "GET",
       redirect: "manual",
@@ -51,6 +56,7 @@ export class Browser {
         origin: init.origin ?? URL_BASE,
         cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; "),
         ...(init.body ? { "content-type": "application/json" } : {}),
+        ...(init.accept ? { accept: init.accept } : {}),
       },
       body: init.body ? JSON.stringify(init.body) : undefined,
     });

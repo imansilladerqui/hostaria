@@ -52,7 +52,7 @@ export abstract class MailClient {
 }
 
 /** `savedAs` is set when the message stayed on this machine instead of leaving. */
-export type Delivery = { savedAs?: string };
+type Delivery = { savedAs?: string };
 
 /** Resend (resend.com): one call to its API per message. */
 export class ResendMailClient extends MailClient {

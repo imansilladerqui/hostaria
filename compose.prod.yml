@@ -54,6 +54,7 @@ services:
       DATABASE_URL: postgres://hostaria:${POSTGRES_PASSWORD}@db:5432/hostaria
       PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL, like https://hotel.example}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
     depends_on:
       db: { condition: service_healthy }

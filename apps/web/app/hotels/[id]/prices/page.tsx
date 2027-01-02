@@ -1,6 +1,8 @@
 "use client";
 
 import { type Column, IconButton, Panel, Table, TextField } from "@hostaria/design-system";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
 import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
 import { type Category, type Inventory, money, toPrice } from "@/modules/hotels/inventory";
@@ -37,6 +39,7 @@ const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
       ),
     });
 
+  const { id } = useParams<{ id: string }>();
   const columns: Column<Category>[] = [
     { key: "name", header: "Category", value: (row) => row.name, sortable: true, filter: "text" },
     {
@@ -67,6 +70,7 @@ const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
         rowKey={(row) => row.id}
         pageSize={20}
         empty="Add a category first."
+        emptyAction={<Link href={`/hotels/${id}/categories`}>Go to categories</Link>}
       />
     </Panel>
   );

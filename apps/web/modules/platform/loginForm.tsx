@@ -68,7 +68,7 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Button variant="primary" className="self-center" disabled={busy} onClick={signInWithPasskey}>
+      <Button variant="primary" className="self-center" busy={busy} onClick={signInWithPasskey}>
         <KeyIcon />
         Sign in with a passkey
       </Button>
@@ -82,7 +82,7 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
           <Link href="/forgot" className="text-muted underline">
             Forgot your password?
           </Link>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" busy={busy}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
         </div>

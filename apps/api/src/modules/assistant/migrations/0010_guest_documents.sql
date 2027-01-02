@@ -1,0 +1,1 @@
+ALTER TABLE "assistant"."documents" ADD COLUMN "for_guests" boolean DEFAULT false NOT NULL;

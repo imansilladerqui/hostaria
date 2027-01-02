@@ -9,10 +9,10 @@ import { WindowCounter } from "../../kernel/windowCounter.js";
  * - the IP: stops someone trying a common password against many emails.
  * Over a limit, 429 until the window expires. A successful login clears that email and IP.
  */
-export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-export const MAX_FAILURES_PER_EMAIL_AND_IP = 5;
-export const MAX_FAILURES_PER_EMAIL = 30;
-export const MAX_FAILURES_PER_IP = 20;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_FAILURES_PER_EMAIL_AND_IP = 5;
+const MAX_FAILURES_PER_EMAIL = 30;
+const MAX_FAILURES_PER_IP = 20;
 @Injectable()
 export class LoginThrottle {
   private readonly failures: WindowCounter;

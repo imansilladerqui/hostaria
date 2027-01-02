@@ -1,5 +1,7 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import { asc, eq } from "drizzle-orm";
+import { ModelClient } from "../../kernel/ai/model.js";
+import { Tracer } from "../../kernel/ai/trace.js";
 import type { Env } from "../../kernel/config/env.js";
 import { ENV } from "../../kernel/db/tokens.js";
 import { MailClient } from "../../kernel/mail/mailClient.js";
@@ -35,6 +37,8 @@ export class GuestService {
     private readonly invitations: InvitationsService,
     @Inject(ENV) private readonly env: Env,
     private readonly mail: MailClient,
+    private readonly model: ModelClient,
+    private readonly tracer: Tracer,
   ) {}
 
   /** A hotel's face, for the page where its guests ask for their link. */
@@ -127,6 +131,8 @@ export class GuestService {
       // The number is only told where the hotel lets the guest choose.
       room: settings.roomChoice ? { id: stay.room.id, number: stay.room.number } : null,
       submitted: Boolean(state?.submittedAt),
+      /** Whether the check-in can also be done talking. */
+      chat: this.model.ready && !state?.submittedAt && !(await this.tracer.isOff(hotelId)),
       arrivalTime: state?.arrivalTime ?? null,
       travellers: people.map(
         ({
@@ -142,6 +148,21 @@ export class GuestService {
           hasSupport: Boolean(documentSupport),
         }),
       ),
+    };
+  }
+
+  /** What a conversation about this check-in needs to know. Opens only with a working link. */
+  async about(token: string) {
+    const { hotelId, bookingId, stay, hotel } = await this.open(token);
+    const { name, city, today } = hotel;
+    const { checkIn, checkOut, guest } = stay;
+    return {
+      hotelId,
+      bookingId,
+      hotel: { name, city, today },
+      checkIn,
+      checkOut,
+      email: guest.email,
     };
   }
 

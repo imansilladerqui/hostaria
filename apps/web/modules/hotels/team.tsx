@@ -194,7 +194,7 @@ export const InviteForm = ({
       <Button
         type="submit"
         variant="primary"
-        disabled={busy}
+        busy={busy}
         className="mt-3 justify-self-end sm:col-span-2"
       >
         Send invitation

@@ -213,6 +213,11 @@ const Bookings = ({ data, busy, run, ask, hotelId }: Screen<Desk> & { hotelId: s
                 ? "No bookings yet."
                 : "Add a room and a guest first."
           }
+          emptyAction={
+            ready && data.bookings.length === 0 ? (
+              <Button onClick={() => edit()}>Add your first booking</Button>
+            ) : null
+          }
         />
         {cancelling ? (
           <ConfirmModal

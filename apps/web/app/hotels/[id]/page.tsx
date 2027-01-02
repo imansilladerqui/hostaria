@@ -10,6 +10,7 @@ import { useData } from "@/lib/useData";
 import { HotelCrumbs } from "@/modules/hotels/hotelCrumbs";
 import { type HotelFields, HotelForm } from "@/modules/hotels/hotelForm";
 import { HotelTabs } from "@/modules/hotels/hotelTabs";
+import { AppearancePanel } from "@/modules/platform/appearancePanel";
 
 type Hotel = HotelFields & { canManage: boolean };
 
@@ -67,6 +68,7 @@ const HotelPage = () => {
           </dl>
         )}
       </Panel>
+      <AppearancePanel />
     </Shell>
   );
 };

@@ -7,17 +7,17 @@ const escapeHtml = (text: string) =>
   );
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const INK = "#121826";
+const INK = "#171433";
 const MUTED = "#5b6475";
 const LINE = "#e3e6ec";
 const GROUND = "#f6f7f9";
-const ACTION = "#3b4cca";
+const ACTION = "#5b46e0";
 const WARNING = "#a12a1f";
-const AI = "#8c98f2";
+const AI = "#a593ff";
 
 type Fact = [label: string, value: string];
 
-export type MailContent = {
+type MailContent = {
   /** The line mail programs show next to the subject. */
   preheader: string;
   title: string;

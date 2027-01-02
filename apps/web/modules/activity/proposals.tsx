@@ -18,6 +18,20 @@ const describe = ({ kind, payload }: Proposal, currentName: string) => {
         : `${payload.category}: no price`,
     };
   }
+  if (kind === "check_in_guest") {
+    return {
+      title: `Check in ${payload.guest} at ${payload.hotel}`,
+      from: `Room ${payload.room}, not checked in`,
+      to: "Checked in, with their details saved",
+    };
+  }
+  if (kind === "send_checkin_link") {
+    return {
+      title: `Email the online check-in link to ${payload.guest}`,
+      from: "Nothing sent now",
+      to: `A link for room ${payload.room}`,
+    };
+  }
   if (kind === "add_records") {
     return {
       title: `Add records to ${payload.hotel}`,
@@ -42,7 +56,7 @@ export const Proposals = ({
 }: {
   proposals: Proposal[];
   currentName: string;
-  onDecide: (id: string, decision: "confirm" | "reject") => void;
+  onDecide: (id: string, decision: "confirm" | "reject") => unknown;
 }) =>
   proposals.map((proposal) => (
     <ProposalCard

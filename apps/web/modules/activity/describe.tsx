@@ -259,6 +259,30 @@ export const describeEntry = ({ action, detail }: Entry) => {
           Shared a check-in link for <b>{detail.item}</b> at {detail.hotel}
         </>
       );
+    case "document.saved":
+      return (
+        <>
+          Saved the document <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "document.removed":
+      return (
+        <>
+          Removed the document <b>{detail.item}</b> at {detail.hotel}
+        </>
+      );
+    case "ai.switched":
+      return (
+        <>
+          Turned the AI of {detail.hotel} <b>{detail.item}</b>
+        </>
+      );
+    case "ai.limitChanged":
+      return (
+        <>
+          Set the monthly AI limit of {detail.hotel} to <b>{detail.item}</b>
+        </>
+      );
     default:
       return action;
   }

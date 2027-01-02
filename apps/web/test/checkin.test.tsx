@@ -81,6 +81,30 @@ describe("the guest's check-in", () => {
     });
   });
 
+  it("can be done talking, and only the guest sends what was prepared", async () => {
+    window.location.hash = "secret-token";
+    const draft = {
+      travellers: [{ ...PERSON, documentNumber: "12345678Z", documentSupport: "ABC123456" }],
+      arrivalTime: "18:00",
+    };
+    const sent = fakeApi({
+      "GET /api/checkin/stay": { ...STAY, chat: true },
+      "POST /api/checkin/chat": { answer: "Check them below.", draft },
+    });
+    render(<CheckinPage />);
+    const message = await screen.findByLabelText("Your message");
+    fireEvent.change(message, { target: { value: "I am Ana Gil" } });
+    fireEvent.keyDown(message, { key: "Enter" });
+    await screen.findByRole("heading", { name: "Check your details" });
+    expect(screen.getByText("DNI 12345678Z ABC123456")).toBeDefined();
+    expect(sent.map((each) => each.call)).not.toContain("PUT /api/checkin/stay");
+
+    // The first button with that name is the chat's; the form's own is hidden.
+    fireEvent.click(screen.getAllByRole("button", { name: "Complete check-in" })[0] as Element);
+    await waitFor(() => expect(sent.map((each) => each.call)).toContain("PUT /api/checkin/stay"));
+    expect(sent.find((each) => each.call === "PUT /api/checkin/stay")?.body).toEqual(draft);
+  });
+
   it("once done, offers the rooms that can be theirs", async () => {
     window.location.hash = "secret-token";
     const sent = fakeApi({
