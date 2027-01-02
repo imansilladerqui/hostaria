@@ -63,7 +63,7 @@ export const RoomChoice = ({
                   aria-pressed={mine}
                   disabled={busy}
                   onClick={() => (mine ? undefined : choose(room.id, room.number))}
-                  className={`min-h-20 cursor-pointer rounded-control border-2 p-item text-left font-display text-heading font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
+                  className={`min-h-20 cursor-pointer rounded-field border-2 p-item text-left font-display text-heading font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
                     mine
                       ? "border-action bg-action-tint"
                       : "border-line bg-surface hover:border-action"

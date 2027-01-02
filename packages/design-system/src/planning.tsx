@@ -210,7 +210,7 @@ export const RoomTile = ({
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: the position is the day
           key={index}
-          className={`h-1.5 flex-1 rounded-chip ${busy ? "bg-taken" : "border border-line-strong"}`}
+          className={`h-1.5 flex-1 rounded-[1px] ${busy ? "bg-taken" : "border border-line-strong"}`}
         />
       ))}
     </span>

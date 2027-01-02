@@ -53,7 +53,7 @@ export const Landing = () => {
       </div>
       <main>
         <div className="bg-sidebar text-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-page px-section pt-page pb-screen lg:grid-cols-[1fr_1.1fr]">
+          <div className="mx-auto grid max-w-6xl items-center gap-page px-section pt-page pb-band lg:grid-cols-[1fr_1.1fr]">
             <div className="flex animate-rise flex-col gap-section">
               <h1 className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">
                 See your whole hotel, floor by floor
@@ -67,7 +67,7 @@ export const Landing = () => {
           </div>
         </div>
 
-        <section aria-label="What it does" className="mx-auto max-w-6xl px-section py-screen">
+        <section aria-label="What it does" className="mx-auto max-w-6xl px-section py-band">
           <dl className="grid gap-page md:grid-cols-3">
             {DOES.map((each) => (
               <div
@@ -81,7 +81,7 @@ export const Landing = () => {
           </dl>
         </section>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-page px-section pb-screen md:grid-cols-2">
+        <section className="mx-auto grid max-w-6xl items-center gap-page px-section pb-band md:grid-cols-2">
           <div className="flex flex-col gap-item">
             <h2 className="font-display text-hero font-bold tracking-tight text-balance">
               AI proposes. You decide.

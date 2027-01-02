@@ -135,7 +135,10 @@ export const AppShell = ({
             title="My account"
             className={`${item} min-w-0 flex-1 px-near font-medium text-white aria-[current=page]:bg-sidebar-active ${collapsed ? "lg:flex-none" : ""}`}
           >
-            <Avatar name={userName} src={userImage} />
+            {/* A ring keeps the avatar apart from the highlight of the screen one is on. */}
+            <span className="flex shrink-0 rounded-full group-aria-[current=page]:ring-2 group-aria-[current=page]:ring-white">
+              <Avatar name={userName} src={userImage} />
+            </span>
             <span className={`truncate ${hidden}`}>{userName}</span>
           </LinkComponent>
           <button

@@ -155,7 +155,7 @@ export const GuestCheckin = () => {
                   alt="QR code of your check-in"
                   width={192}
                   height={192}
-                  className="rounded-control bg-white p-near"
+                  className="rounded-field bg-white p-near"
                 />
                 <figcaption className="text-center text-small text-muted">
                   Show it at the desk and they open your check-in at once.

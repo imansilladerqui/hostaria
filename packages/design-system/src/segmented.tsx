@@ -19,7 +19,7 @@ export const Segmented = <Value extends string>({
         type="button"
         aria-pressed={value === option.value}
         onClick={() => onChange(option.value)}
-        className={`h-control-sm cursor-pointer rounded-chip px-group text-small font-semibold transition-colors ${value === option.value ? "bg-ink text-surface" : "text-subtle hover:bg-ground"}`}
+        className={`h-control-sm cursor-pointer rounded-control px-group text-small font-semibold transition-colors ${value === option.value ? "bg-ink text-surface" : "text-subtle hover:bg-ground"}`}
       >
         {option.label}
       </button>

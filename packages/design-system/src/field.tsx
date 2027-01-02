@@ -98,7 +98,7 @@ export const PasswordField = ({
           {...props}
           id={inputId}
           type={visible ? "text" : "password"}
-          className={`${INPUT} pr-screen`}
+          className={`${INPUT} pr-band`}
         />
         <button
           type="button"
@@ -168,7 +168,7 @@ export const CopyField = ({
           value={value}
           translate="no"
           onFocus={(event) => event.target.select()}
-          className={`${INPUT} truncate pr-screen`}
+          className={`${INPUT} truncate pr-band`}
         />
         <button
           type="button"

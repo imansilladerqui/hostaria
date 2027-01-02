@@ -85,7 +85,7 @@ export const ExampleBuilding = () => {
           ))}
         </Floor>
       ))}
-      <p aria-live="polite" className="rounded-control bg-surface px-item py-item font-semibold">
+      <p aria-live="polite" className="rounded-field bg-surface px-item py-item font-semibold">
         Room {room?.number}: {room?.says}
         {room?.guest ? `, ${room.guest}` : ""}.
       </p>
