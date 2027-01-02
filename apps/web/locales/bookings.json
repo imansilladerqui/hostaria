@@ -1,0 +1,402 @@
+{
+  "undoCheckIn": {
+    "en": "Undo check-in",
+    "es": "Deshacer check-in"
+  },
+  "reopenStay": {
+    "en": "Reopen stay",
+    "es": "Reabrir estancia"
+  },
+  "undoCancellation": {
+    "en": "Undo cancellation",
+    "es": "Deshacer cancelación"
+  },
+  "undoNoShow": {
+    "en": "Undo no-show",
+    "es": "Deshacer no presentado"
+  },
+  "extendStay": {
+    "en": "Extend stay",
+    "es": "Ampliar estancia"
+  },
+  "stayExtended": {
+    "en": "Stay extended",
+    "es": "Estancia ampliada"
+  },
+  "newCheckOut": {
+    "en": "New check-out",
+    "es": "Nueva salida"
+  },
+  "recordRefund": {
+    "en": "Record refund",
+    "es": "Registrar devolución"
+  },
+  "addPayment": {
+    "en": "Add payment",
+    "es": "Añadir pago"
+  },
+  "addCharge": {
+    "en": "Add charge",
+    "es": "Añadir cargo"
+  },
+  "chargeAdded": {
+    "en": "Charge added",
+    "es": "Cargo añadido"
+  },
+  "accountUpdated": {
+    "en": "Account updated",
+    "es": "Cuenta actualizada"
+  },
+  "description": {
+    "en": "Description",
+    "es": "Descripción"
+  },
+  "remove": {
+    "en": "Remove {label}",
+    "es": "Quitar {label}"
+  },
+  "amount": {
+    "en": "Amount",
+    "es": "Importe"
+  },
+  "paidWith": {
+    "en": "Paid with",
+    "es": "Pagado con"
+  },
+  "ticket": {
+    "en": "Ticket",
+    "es": "Ticket"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "room": {
+    "en": "{guest}, room {room}",
+    "es": "{guest}, habitación {room}"
+  },
+  "markAsNoShow": {
+    "en": "Mark as no-show",
+    "es": "Marcar como no presentado"
+  },
+  "leavingEarly": {
+    "en": "Leaving early",
+    "es": "Salida anticipada"
+  },
+  "checkOut": {
+    "en": "Check out",
+    "es": "Hacer check-out"
+  },
+  "to": {
+    "en": "to",
+    "es": "a"
+  },
+  "total": {
+    "en": "Total",
+    "es": "Total"
+  },
+  "paid": {
+    "en": "Paid",
+    "es": "Pagado"
+  },
+  "paidInFull": {
+    "en": "Paid in full",
+    "es": "Todo pagado"
+  },
+  "toGiveBack": {
+    "en": "To give back",
+    "es": "A devolver"
+  },
+  "toPay": {
+    "en": "To pay",
+    "es": "A pagar"
+  },
+  "charges": {
+    "en": "Charges",
+    "es": "Cargos"
+  },
+  "onlyTheNightsSoFar": {
+    "en": "Only the nights so far.",
+    "es": "Solo las noches por ahora."
+  },
+  "payments": {
+    "en": "Payments",
+    "es": "Pagos"
+  },
+  "aManagerRecordsTheMoney": {
+    "en": "A manager records the money given back.",
+    "es": "Un gerente registra el dinero devuelto."
+  },
+  "nothingPaidYet": {
+    "en": "Nothing paid yet.",
+    "es": "Todavía no se ha pagado nada."
+  },
+  "remove2": {
+    "en": "Remove {label}?",
+    "es": "¿Quitar {label}?"
+  },
+  "itIsTakenOffThe": {
+    "en": "It is taken off the account.",
+    "es": "Se quita de la cuenta."
+  },
+  "removedFromTheAccount": {
+    "en": "Removed from the account",
+    "es": "Quitado de la cuenta"
+  },
+  "leavesEarly": {
+    "en": "{guest} leaves early?",
+    "es": "¿{guest} se va antes?"
+  },
+  "theStayEndsTodayOne": {
+    "en": "The stay ends today, one night at least. The nights left are not charged and the room is free for them.",
+    "es": "La estancia termina hoy, con una noche como mínimo. Las noches restantes no se cobran y la habitación queda libre."
+  },
+  "stayEndsToday": {
+    "en": "Stay ends today",
+    "es": "La estancia termina hoy"
+  },
+  "didNotArrive": {
+    "en": "{guest} did not arrive?",
+    "es": "¿{guest} no ha llegado?"
+  },
+  "theRoomIsFreeAgain": {
+    "en": "The room is free again and no night is charged. A fee can still be added to the account.",
+    "es": "La habitación vuelve a quedar libre y no se cobra ninguna noche. Aún se puede añadir una penalización a la cuenta."
+  },
+  "markedAsNoShow": {
+    "en": "Marked as no-show",
+    "es": "Marcado como no presentado"
+  },
+  "theBookingOfGoesBack": {
+    "en": "The booking of {guest} goes back one step.",
+    "es": "La reserva de {guest} retrocede un paso."
+  },
+  "takenBack": {
+    "en": "Taken back",
+    "es": "Deshecho"
+  },
+  "checkOut2": {
+    "en": "Check out {guest}?",
+    "es": "¿Hacer el check-out de {guest}?"
+  },
+  "theAccountIsClosedAnd": {
+    "en": "The account is closed and cannot be changed afterwards.",
+    "es": "La cuenta se cierra y después no se puede cambiar."
+  },
+  "checkedOut": {
+    "en": "Checked out",
+    "es": "Check-out hecho"
+  },
+  "bookings": {
+    "en": "Bookings",
+    "es": "Reservas"
+  },
+  "all": {
+    "en": "All",
+    "es": "Todas"
+  },
+  "currentAndComing": {
+    "en": "Current and coming",
+    "es": "Actuales y próximas"
+  },
+  "pastAndCancelled": {
+    "en": "Past and cancelled",
+    "es": "Pasadas y canceladas"
+  },
+  "editBooking": {
+    "en": "Edit booking",
+    "es": "Editar reserva"
+  },
+  "addBooking": {
+    "en": "Add booking",
+    "es": "Añadir reserva"
+  },
+  "bookingSaved": {
+    "en": "Booking saved",
+    "es": "Reserva guardada"
+  },
+  "guest": {
+    "en": "Guest",
+    "es": "Huésped"
+  },
+  "room2": {
+    "en": "Room",
+    "es": "Habitación"
+  },
+  "checkIn": {
+    "en": "Check-in",
+    "es": "Entrada"
+  },
+  "checkOut3": {
+    "en": "Check-out",
+    "es": "Salida"
+  },
+  "perNight": {
+    "en": "Per night",
+    "es": "Por noche"
+  },
+  "status": {
+    "en": "Status",
+    "es": "Estado"
+  },
+  "checkIn2": {
+    "en": "Check in {who}",
+    "es": "Hacer el check-in de {who}"
+  },
+  "accountOf": {
+    "en": "Account of {who}",
+    "es": "Cuenta de {who}"
+  },
+  "editBookingOf": {
+    "en": "Edit booking of {who}",
+    "es": "Editar la reserva de {who}"
+  },
+  "cancelBookingOf": {
+    "en": "Cancel booking of {who}",
+    "es": "Cancelar la reserva de {who}"
+  },
+  "today": {
+    "en": "Today",
+    "es": "Hoy"
+  },
+  "bookingsShown": {
+    "en": "Bookings shown",
+    "es": "Reservas mostradas"
+  },
+  "noBookingsInThisView": {
+    "en": "No bookings in this view.",
+    "es": "No hay reservas en esta vista."
+  },
+  "noBookingsYet": {
+    "en": "No bookings yet.",
+    "es": "Todavía no hay reservas."
+  },
+  "addARoomAndA": {
+    "en": "Add a room and a guest first.",
+    "es": "Añade primero una habitación y un huésped."
+  },
+  "addYourFirstBooking": {
+    "en": "Add your first booking",
+    "es": "Añade tu primera reserva"
+  },
+  "cancelTheBookingOf": {
+    "en": "Cancel the booking of {get}?",
+    "es": "¿Cancelar la reserva de {get}?"
+  },
+  "theRoomIsFreeAgain2": {
+    "en": "The room is free again. The booking stays on record.",
+    "es": "La habitación vuelve a quedar libre. La reserva se conserva en el historial."
+  },
+  "bookingCancelled": {
+    "en": "Booking cancelled",
+    "es": "Reserva cancelada"
+  },
+  "saveBooking": {
+    "en": "Save booking",
+    "es": "Guardar reserva"
+  },
+  "stay": {
+    "en": "Stay",
+    "es": "Estancia"
+  },
+  "noDefaultPriceSet": {
+    "en": "No default price set…",
+    "es": "Sin precio por defecto…"
+  },
+  "checkedIn": {
+    "en": "Checked in",
+    "es": "Check-in hecho"
+  },
+  "bookingAdded": {
+    "en": "Booking added",
+    "es": "Reserva añadida"
+  },
+  "bookingAddedButTheConfirmation": {
+    "en": "Booking added, but the confirmation email could not be sent",
+    "es": "Reserva añadida, pero no se ha podido enviar el correo de confirmación"
+  },
+  "cash": {
+    "en": "Cash",
+    "es": "Efectivo"
+  },
+  "card": {
+    "en": "Card",
+    "es": "Tarjeta"
+  },
+  "bankTransfer": {
+    "en": "Bank transfer",
+    "es": "Transferencia"
+  },
+  "confirmed": {
+    "en": "Confirmed",
+    "es": "Confirmada"
+  },
+  "cancelled": {
+    "en": "Cancelled",
+    "es": "Cancelada"
+  },
+  "noShow": {
+    "en": "No-show",
+    "es": "No presentado"
+  },
+  "ticketNumber": {
+    "en": "Ticket number",
+    "es": "Número de ticket"
+  },
+  "receiptNumberOptional": {
+    "en": "Receipt number, optional",
+    "es": "Número de recibo, opcional"
+  },
+  "bookingAddedConfirmationSentTo": {
+    "en": "Booking added. Confirmation sent to {to}",
+    "es": "Reserva añadida. Confirmación enviada a {to}"
+  },
+  "checkIn3": {
+    "en": "Check in",
+    "es": "Hacer check-in"
+  },
+  "remove3": {
+    "en": "Remove",
+    "es": "Quitar"
+  },
+  "endStayToday": {
+    "en": "End stay today",
+    "es": "Terminar la estancia hoy"
+  },
+  "arriveToday": {
+    "en": "arrive today",
+    "es": "llegan hoy"
+  },
+  "leaveToday": {
+    "en": "leave today",
+    "es": "salen hoy"
+  },
+  "inTheHouse": {
+    "en": "in the house",
+    "es": "alojados"
+  },
+  "cancelBooking": {
+    "en": "Cancel booking",
+    "es": "Cancelar reserva"
+  },
+  "amount2": {
+    "en": "Amount ({currency})",
+    "es": "Importe ({currency})"
+  },
+  "paymentOf": {
+    "en": "payment of {amount}",
+    "es": "pago de {amount}"
+  },
+  "nights": {
+    "en": "Nights ({nights} × {price})",
+    "es": "Noches ({nights} × {price})"
+  },
+  "pricePerNight2": {
+    "en": "Price per night ({currency})",
+    "es": "Precio por noche ({currency})"
+  },
+  "checkInNamed": {
+    "en": "Check in {name}",
+    "es": "Hacer el check-in de {name}"
+  }
+}

@@ -3,6 +3,8 @@
 import { Button, type Column, IconButton, Modal, Panel, Table } from "@hostaria/design-system";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
+import { locale } from "@/lib/locale";
 import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
 import { type Added, counted, ImportForm, KINDS, type Kind } from "@/modules/imports/importForm";
 import { ImportRecord } from "@/modules/imports/importRecord";
@@ -17,21 +19,24 @@ type Done = {
 };
 type Data = { name: string; imports: Done[] };
 
-const when = (moment: string) => new Date(moment).toLocaleString("en-GB");
+const when = (moment: string) => new Date(moment).toLocaleString(locale());
 
 const Imports = ({ data, busy, ask }: Screen<Data>) => {
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   const path = `hotels/${encodeURIComponent(id)}/imports`;
   const [shown, setShown] = useState<Done>();
 
   const start = () =>
     ask({
-      title: "Import a file",
+      title: t("imports.importAFile"),
       fields: (send) => (
         <ImportForm
           path={path}
           busy={busy}
-          onImport={(body) => send({ path: "imports", method: "POST", body, done: "Imported" })}
+          onImport={(body) =>
+            send({ path: "imports", method: "POST", body, done: t("imports.imported") })
+          }
         />
       ),
     });
@@ -39,23 +44,31 @@ const Imports = ({ data, busy, ask }: Screen<Data>) => {
   const columns: Column<Done>[] = [
     {
       key: "when",
-      header: "When",
+      header: t("imports.when"),
       value: (each) => new Date(each.createdAt),
       render: (each) => when(each.createdAt),
       sortable: true,
     },
-    { key: "file", header: "File", value: (each) => each.fileName, filter: "text" },
-    { key: "kind", header: "Lists", value: (each) => KINDS[each.kind], filter: "select" },
-    { key: "added", header: "Added", value: (each) => counted(each.added) },
-    { key: "who", header: "By", value: (each) => each.actorName },
+    { key: "file", header: t("imports.file"), value: (each) => each.fileName, filter: "text" },
+    {
+      key: "kind",
+      header: t("imports.lists"),
+      value: (each) => t(KINDS[each.kind]),
+      filter: "select",
+    },
+    { key: "added", header: t("imports.added"), value: (each) => counted(each.added, t) },
+    { key: "who", header: t("imports.by"), value: (each) => each.actorName },
     {
       key: "actions",
-      header: "Actions",
+      header: t("imports.actions"),
       value: () => "",
       render: (each) => (
         <IconButton
           icon="view"
-          label={`See what ${each.fileName} of ${when(each.createdAt)} brought`}
+          label={t("imports.seeWhatOfBrought", {
+            fileName: each.fileName,
+            when: when(each.createdAt),
+          })}
           onClick={() => setShown(each)}
         />
       ),
@@ -65,21 +78,21 @@ const Imports = ({ data, busy, ask }: Screen<Data>) => {
   return (
     <>
       <Panel
-        description="Bring rooms, guests or bookings from another system. Rooms first, then bookings."
+        description={t("imports.bringRoomsGuestsOrBookings")}
         action={
           <Button variant="primary" onClick={start}>
-            Import a file
+            {t("imports.importAFile")}
           </Button>
         }
       >
         <Table
-          caption="Imports"
+          caption={t("imports.imports")}
           columns={columns}
           rows={data.imports}
           rowKey={(each) => each.id}
           pageSize={20}
-          empty="Nothing imported yet."
-          emptyAction={<Button onClick={start}>Import your first file</Button>}
+          empty={t("imports.nothingImportedYet")}
+          emptyAction={<Button onClick={start}>{t("imports.importYourFirstFile")}</Button>}
         />
       </Panel>
       {shown ? (

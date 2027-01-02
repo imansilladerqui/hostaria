@@ -2,6 +2,7 @@
 
 import { AiNote, Button, Panel } from "@hostaria/design-system";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { Typed } from "@/lib/typed";
 import { day } from "@/modules/hotels/desk";
@@ -10,22 +11,32 @@ import { type Draft, guestApi, type Said } from "./guestApi";
 /** As many as the server takes: older ones are left behind, in pairs so a guest's goes first. */
 const SENT = 39;
 
-const DOCUMENTS: Record<string, string> = { dni: "DNI", passport: "Passport", tie: "TIE" };
+const DOCUMENTS: Record<string, string> = { dni: "DNI", tie: "TIE" };
 
 const Person = ({ person }: { person: Draft["travellers"][number] }) => {
+  const t = useT();
   const rows = [
-    ["Born", `${day(person.birthDate)}, ${person.sex}, ${person.nationality}`],
+    [t("checkin.born"), `${day(person.birthDate)}, ${person.sex}, ${person.nationality}`],
     [
-      "Document",
+      t("checkin.document"),
       person.documentNumber
-        ? [DOCUMENTS[person.documentType ?? ""], person.documentNumber, person.documentSupport]
+        ? [
+            person.documentType === "passport"
+              ? t("checkin.passport")
+              : DOCUMENTS[person.documentType ?? ""],
+            person.documentNumber,
+            person.documentSupport,
+          ]
             .filter(Boolean)
             .join(" ")
         : null,
     ],
-    ["Address", `${person.address}, ${person.postcode} ${person.city}, ${person.country}`],
-    ["Contact", [person.phone, person.email].filter(Boolean).join(", ")],
-    ["Relation", person.kinship],
+    [
+      t("checkin.address"),
+      `${person.address}, ${person.postcode} ${person.city}, ${person.country}`,
+    ],
+    [t("checkin.contact"), [person.phone, person.email].filter(Boolean).join(", ")],
+    [t("checkin.relation"), person.kinship],
   ].filter(([, value]) => value);
   return (
     <div className="flex flex-col gap-tight border-t border-line pt-item first:border-t-0 first:pt-0">
@@ -54,6 +65,7 @@ export const GuestChat = ({
   firstName: string;
   onSaved: () => Promise<void>;
 }) => {
+  const t = useT();
   const [said, setSaid] = useState<Said[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [text, setText] = useState("");
@@ -93,7 +105,7 @@ export const GuestChat = ({
     setBusy("saving");
     try {
       await guestApi(token, "stay", "PUT", draft);
-      success("Your details are saved");
+      success(t("checkin.yourDetailsAreSaved"));
       await onSaved();
     } catch (cause) {
       problem(cause);
@@ -105,16 +117,12 @@ export const GuestChat = ({
     "max-w-[85%] animate-msg-in whitespace-pre-wrap rounded-field px-group py-item wrap-anywhere";
   return (
     <div className="flex flex-col gap-group">
-      <Panel title="Check in by chatting">
-        <AiNote>
-          An AI (Claude, by Anthropic) reads what you write here. Document numbers, phones and
-          emails are hidden from it when it recognises them.
-        </AiNote>
+      <Panel title={t("checkin.checkInByChatting")}>
+        <AiNote>{t("checkin.anAiClaudeByAnthropic")}</AiNote>
         <div role="log" aria-live="polite" className="flex flex-col gap-item">
           <p className={`${bubble} self-start bg-ground`}>
-            Hi {firstName}. Tell me about yourself and whoever is coming with you, in your own words
-            and in your language. You can also ask me about the hotel. To start: your full name,
-            date of birth and nationality.
+            {t("checkin.hi")} {firstName}
+            {t("checkin.tellMeAboutYourselfAnd")}
           </p>
           {said.map((each, index) => (
             <p
@@ -126,13 +134,13 @@ export const GuestChat = ({
             </p>
           ))}
           {busy === "asking" ? (
-            <p className={`${bubble} self-start bg-ground text-muted`}>Writing…</p>
+            <p className={`${bubble} self-start bg-ground text-muted`}>{t("checkin.writing")}</p>
           ) : null}
           <div ref={end} />
         </div>
         <form onSubmit={send} className="flex items-end gap-near">
           <textarea
-            aria-label="Your message"
+            aria-label={t("checkin.yourMessage")}
             name="message"
             autoComplete="off"
             rows={2}
@@ -145,23 +153,24 @@ export const GuestChat = ({
             className="min-w-0 flex-1 rounded-field border border-line-strong bg-surface px-group py-near"
           />
           <Button type="submit" variant="primary" busy={Boolean(busy)} disabled={!text.trim()}>
-            Send
+            {t("checkin.send")}
           </Button>
         </form>
       </Panel>
       {draft ? (
-        <Panel title="Check your details">
+        <Panel title={t("checkin.checkYourDetails")}>
           {draft.travellers.map((person, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list, replaced whole
             <Person key={index} person={person} />
           ))}
-          {draft.arrivalTime ? <p>Arriving around {draft.arrivalTime}.</p> : null}
-          <p className="text-small text-muted">
-            Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep
-            them for three years. If something is wrong, say so in the chat.
-          </p>
+          {draft.arrivalTime ? (
+            <p>
+              {t("checkin.arrivingAround")} {draft.arrivalTime}.
+            </p>
+          ) : null}
+          <p className="text-small text-muted">{t("checkin.spanishLawRoyalDecree933")}</p>
           <Button variant="primary" className="self-end" busy={Boolean(busy)} onClick={confirm}>
-            {busy === "saving" ? "Saving…" : "Complete check-in"}
+            {busy === "saving" ? t("checkin.saving") : t("checkin.completeCheckIn")}
           </Button>
         </Panel>
       ) : null}

@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import {
   type Account,
   type Charge,
@@ -32,10 +33,10 @@ import { PaymentFields } from "@/modules/hotels/paymentFields";
 
 /** What a manager can take back, by where the booking is. */
 const UNDO = {
-  checked_in: "Undo check-in",
-  checked_out: "Reopen stay",
-  cancelled: "Undo cancellation",
-  no_show: "Undo no-show",
+  checked_in: "bookings.undoCheckIn",
+  checked_out: "bookings.reopenStay",
+  cancelled: "bookings.undoCancellation",
+  no_show: "bookings.undoNoShow",
 } as const;
 
 type Line = { kind: "charges" | "payments"; id: string; label: string };
@@ -47,6 +48,7 @@ const AccountView = ({
   run,
   ask,
 }: Screen<Account> & { bookingId: string }) => {
+  const t = useT();
   const { currency, status, balance, canManage } = data;
   const [removing, setRemoving] = useState<Line>();
   const [leaving, setLeaving] = useState(false);
@@ -63,22 +65,22 @@ const AccountView = ({
   const [undoing, setUndoing] = useState(false);
   const extend = () =>
     ask({
-      title: "Extend stay",
+      title: t("bookings.extendStay"),
       fields: (send) => (
         <FieldsForm
-          submit="Extend stay"
+          submit={t("bookings.extendStay")}
           busy={busy}
           onSubmit={({ checkOut }) =>
             send({
               path: `${base}/extend`,
               method: "POST",
               body: { checkOut },
-              done: "Stay extended",
+              done: t("bookings.stayExtended"),
             })
           }
         >
           <TextField
-            label="New check-out"
+            label={t("bookings.newCheckOut")}
             name="checkOut"
             type="date"
             min={nextDay([data.checkOut, data.today].sort()[1] as string)}
@@ -90,7 +92,7 @@ const AccountView = ({
   const base = `bookings/${bookingId}`;
   const amountField = (value?: number) => (
     <TextField
-      label={`Amount (${currency})`}
+      label={t("bookings.amount2", { currency })}
       name="amount"
       type="number"
       inputMode="decimal"
@@ -104,14 +106,14 @@ const AccountView = ({
 
   // Paid over what is owed: the next payment is money going back.
   const refund = balance < 0;
-  const paymentLabel = refund ? "Record refund" : "Add payment";
+  const paymentLabel = refund ? t("bookings.recordRefund") : t("bookings.addPayment");
 
   const add = (kind: Line["kind"]) =>
     ask({
-      title: kind === "charges" ? "Add charge" : paymentLabel,
+      title: kind === "charges" ? t("bookings.addCharge") : paymentLabel,
       fields: (send) => (
         <FieldsForm
-          submit={kind === "charges" ? "Add charge" : paymentLabel}
+          submit={kind === "charges" ? t("bookings.addCharge") : paymentLabel}
           busy={busy}
           onSubmit={({ amount, reference, ...rest }) =>
             send({
@@ -122,14 +124,14 @@ const AccountView = ({
                 ...(kind === "payments" ? { reference: orNothing(reference) } : {}),
                 amount: kind === "payments" && refund ? -Number(amount) : Number(amount),
               },
-              done: kind === "charges" ? "Charge added" : "Account updated",
+              done: kind === "charges" ? t("bookings.chargeAdded") : t("bookings.accountUpdated"),
             })
           }
         >
           {kind === "charges" ? (
             <>
               <TextField
-                label="Description"
+                label={t("bookings.description")}
                 name="description"
                 autoComplete="off"
                 maxLength={120}
@@ -148,39 +150,44 @@ const AccountView = ({
     <IconButton
       icon="remove"
       tone="danger"
-      label={`Remove ${label}`}
+      label={t("bookings.remove", { label })}
       disabled={busy}
       onClick={() => setRemoving({ kind, id, label })}
     />
   );
   const amount = <T extends { amount: number }>(): Column<T> => ({
     key: "amount",
-    header: "Amount",
+    header: t("bookings.amount"),
     value: (row) => row.amount,
     render: (row) => money(row.amount, currency),
   });
 
   const charges: Column<Charge>[] = [
-    { key: "description", header: "Description", value: (row) => row.description },
+    { key: "description", header: t("bookings.description"), value: (row) => row.description },
     amount<Charge>(),
   ];
   const payments: Column<Payment>[] = [
-    { key: "method", header: "Paid with", value: (row) => METHODS[row.method] },
+    { key: "method", header: t("bookings.paidWith"), value: (row) => t(METHODS[row.method]) },
     amount<Payment>(),
-    { key: "reference", header: "Ticket", value: (row) => row.reference ?? "—" },
+    { key: "reference", header: t("bookings.ticket"), value: (row) => row.reference ?? "—" },
   ];
   if (takesOff) {
     charges.push({
       key: "actions",
-      header: "Actions",
+      header: t("bookings.actions"),
       value: () => "",
       render: (row) => remove("charges", row.id, row.description),
     });
     payments.push({
       key: "actions",
-      header: "Actions",
+      header: t("bookings.actions"),
       value: () => "",
-      render: (row) => remove("payments", row.id, `payment of ${money(row.amount, currency)}`),
+      render: (row) =>
+        remove(
+          "payments",
+          row.id,
+          t("bookings.paymentOf", { amount: money(row.amount, currency) }),
+        ),
     });
   }
   const addButton = (kind: Line["kind"], label: string) =>
@@ -193,29 +200,29 @@ const AccountView = ({
   return (
     <>
       <Panel
-        title={`${data.guest}, room ${data.room}`}
+        title={t("bookings.room", { guest: data.guest, room: data.room })}
         action={
           <span className="flex flex-wrap items-center gap-near">
-            <Badge tone={isOff(status) ? "neutral" : "action"}>{STATUS[status]}</Badge>
+            <Badge tone={isOff(status) ? "neutral" : "action"}>{t(STATUS[status])}</Badge>
             {canManage && status !== "confirmed" ? (
               <Button busy={busy} onClick={() => setUndoing(true)}>
-                {UNDO[status]}
+                {t(UNDO[status])}
               </Button>
             ) : null}
             {status === "confirmed" && data.checkIn <= data.today ? (
               <Button busy={busy} onClick={() => setMissing(true)}>
-                Mark as no-show
+                {t("bookings.markAsNoShow")}
               </Button>
             ) : null}
             {status === "checked_in" ? (
               <>
                 {early ? (
                   <Button busy={busy} onClick={() => setShortening(true)}>
-                    Leaving early
+                    {t("bookings.leavingEarly")}
                   </Button>
                 ) : null}
                 <Button busy={busy} onClick={extend}>
-                  Extend stay
+                  {t("bookings.extendStay")}
                 </Button>
                 <Button
                   variant="primary"
@@ -223,7 +230,7 @@ const AccountView = ({
                   disabled={balance !== 0 || data.price === null}
                   onClick={() => setLeaving(true)}
                 >
-                  Check out
+                  {t("bookings.checkOut")}
                 </Button>
               </>
             ) : null}
@@ -231,18 +238,22 @@ const AccountView = ({
         }
       >
         <p className="text-muted">
-          {day(data.checkIn)} to {day(data.checkOut)}
+          {day(data.checkIn)} {t("bookings.to")} {day(data.checkOut)}
         </p>
         <dl className="mt-item grid grid-cols-2 gap-group tabular-nums sm:grid-cols-4">
           {[
             [
-              `Nights (${data.nights} × ${money(data.price, currency)})`,
+              t("bookings.nights", { nights: data.nights, price: money(data.price, currency) }),
               data.nights * (data.price ?? 0),
             ],
-            ["Total", data.total],
-            ["Paid", data.paid],
+            [t("bookings.total"), data.total],
+            [t("bookings.paid"), data.paid],
             [
-              balance === 0 ? "Paid in full" : refund ? "To give back" : "To pay",
+              balance === 0
+                ? t("bookings.paidInFull")
+                : refund
+                  ? t("bookings.toGiveBack")
+                  : t("bookings.toPay"),
               Math.abs(balance),
             ],
           ].map(([label, value]) => (
@@ -255,91 +266,91 @@ const AccountView = ({
           ))}
         </dl>
       </Panel>
-      <Panel title="Charges" action={addButton("charges", "Add charge")}>
+      <Panel title={t("bookings.charges")} action={addButton("charges", t("bookings.addCharge"))}>
         <Table
-          caption="Charges"
+          caption={t("bookings.charges")}
           columns={charges}
           rows={data.charges}
           rowKey={(row) => row.id}
-          empty="Only the nights so far."
+          empty={t("bookings.onlyTheNightsSoFar")}
         />
       </Panel>
       <Panel
-        title="Payments"
+        title={t("bookings.payments")}
         action={refund && !canManage ? null : addButton("payments", paymentLabel)}
       >
         {open && refund && !canManage ? (
-          <p className="mb-item text-muted">A manager records the money given back.</p>
+          <p className="mb-item text-muted">{t("bookings.aManagerRecordsTheMoney")}</p>
         ) : null}
         <Table
-          caption="Payments"
+          caption={t("bookings.payments")}
           columns={payments}
           rows={data.payments}
           rowKey={(row) => row.id}
-          empty="Nothing paid yet."
+          empty={t("bookings.nothingPaidYet")}
         />
       </Panel>
       {removing ? (
         <ConfirmModal
-          title={`Remove ${removing.label}?`}
-          description="It is taken off the account."
-          confirm="Remove"
+          title={t("bookings.remove2", { label: removing.label })}
+          description={t("bookings.itIsTakenOffThe")}
+          confirm={t("bookings.remove3")}
           onClose={() => setRemoving(undefined)}
           onConfirm={() => {
             setRemoving(undefined);
             run({
               path: `${base}/${removing.kind}/${removing.id}`,
               method: "DELETE",
-              done: "Removed from the account",
+              done: t("bookings.removedFromTheAccount"),
             });
           }}
         />
       ) : null}
       {shortening ? (
         <ConfirmModal
-          title={`${data.guest} leaves early?`}
-          description="The stay ends today, one night at least. The nights left are not charged and the room is free for them."
-          confirm="End stay today"
+          title={t("bookings.leavesEarly", { guest: data.guest })}
+          description={t("bookings.theStayEndsTodayOne")}
+          confirm={t("bookings.endStayToday")}
           onClose={() => setShortening(false)}
           onConfirm={() => {
             setShortening(false);
-            run({ path: `${base}/leave-today`, method: "POST", done: "Stay ends today" });
+            run({ path: `${base}/leave-today`, method: "POST", done: t("bookings.stayEndsToday") });
           }}
         />
       ) : null}
       {missing ? (
         <ConfirmModal
-          title={`${data.guest} did not arrive?`}
-          description="The room is free again and no night is charged. A fee can still be added to the account."
-          confirm="Mark as no-show"
+          title={t("bookings.didNotArrive", { guest: data.guest })}
+          description={t("bookings.theRoomIsFreeAgain")}
+          confirm={t("bookings.markAsNoShow")}
           onClose={() => setMissing(false)}
           onConfirm={() => {
             setMissing(false);
-            run({ path: `${base}/no-show`, method: "POST", done: "Marked as no-show" });
+            run({ path: `${base}/no-show`, method: "POST", done: t("bookings.markedAsNoShow") });
           }}
         />
       ) : null}
       {undoing && status !== "confirmed" ? (
         <ConfirmModal
-          title={`${UNDO[status]}?`}
-          description={`The booking of ${data.guest} goes back one step.`}
-          confirm={UNDO[status]}
+          title={`${t(UNDO[status])}?`}
+          description={t("bookings.theBookingOfGoesBack", { guest: data.guest })}
+          confirm={t(UNDO[status])}
           onClose={() => setUndoing(false)}
           onConfirm={() => {
             setUndoing(false);
-            run({ path: `${base}/undo`, method: "POST", done: "Taken back" });
+            run({ path: `${base}/undo`, method: "POST", done: t("bookings.takenBack") });
           }}
         />
       ) : null}
       {leaving ? (
         <ConfirmModal
-          title={`Check out ${data.guest}?`}
-          description="The account is closed and cannot be changed afterwards."
-          confirm="Check out"
+          title={t("bookings.checkOut2", { guest: data.guest })}
+          description={t("bookings.theAccountIsClosedAnd")}
+          confirm={t("bookings.checkOut")}
           onClose={() => setLeaving(false)}
           onConfirm={() => {
             setLeaving(false);
-            run({ path: `${base}/check-out`, method: "POST", done: "Checked out" });
+            run({ path: `${base}/check-out`, method: "POST", done: t("bookings.checkedOut") });
           }}
         />
       ) : null}
@@ -348,19 +359,20 @@ const AccountView = ({
 };
 
 const AccountPage = () => {
+  const t = useT();
   const { hotelId, bookingId } = useParams<{ hotelId: string; bookingId: string }>();
   return (
     <HotelScreen<Account>
       source={`bookings/${encodeURIComponent(bookingId)}/account`}
       outside={{
         hotelId,
-        title: "Bookings",
+        title: t("bookings.bookings"),
         top: (account) => (
           <Breadcrumbs
             linkComponent={Link}
             items={[
-              { label: "Bookings", href: "/bookings" },
-              { label: `${account.guest}, room ${account.room}` },
+              { label: t("bookings.bookings"), href: "/bookings" },
+              { label: t("bookings.room", { guest: account.guest, room: account.room }) },
             ]}
           />
         ),

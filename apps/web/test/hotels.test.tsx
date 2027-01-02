@@ -5,9 +5,11 @@ import TeamPage from "@/app/hotels/[id]/team/page";
 import HotelsPage from "@/app/hotels/page";
 import { describeEntry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
+import { english } from "./english";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
   useParams: () => ({ id: "h1" }),
   usePathname: () => "/hotels",
 }));
@@ -174,6 +176,6 @@ describe("what an AI proposed", () => {
       detail: { email: "a@example.com", hotel: "Hotel Mar" },
       createdAt: "2026-12-31T10:00:00Z",
     };
-    expect(describeEntry(entry)).not.toBe("staff.removed");
+    expect(describeEntry(entry, english)).not.toBe("staff.removed");
   });
 });

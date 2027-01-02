@@ -4,9 +4,11 @@ import { AuthCard, Button, TextField } from "@hostaria/design-system";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem } from "@/lib/notice";
 
 const ForgotPage = () => {
+  const t = useT();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -24,19 +26,25 @@ const ForgotPage = () => {
   };
 
   return (
-    <AuthCard heading={sent ? "Check your email" : "Forgot your password?"}>
+    <AuthCard heading={sent ? t("auth.checkYourEmail") : t("auth.forgotYourPassword")}>
       {sent ? (
-        <p>If there is an account with that email, a link is on its way. It works for one hour.</p>
+        <p>{t("auth.ifThereIsAnAccount")}</p>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-group">
-          <TextField label="Email" name="email" type="email" autoComplete="username" required />
+          <TextField
+            label={t("auth.email")}
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+          />
           <Button type="submit" variant="primary" className="mt-item self-end" busy={busy}>
-            Send me a link
+            {t("auth.sendMeALink")}
           </Button>
         </form>
       )}
       <Link href="/login" className="text-muted underline">
-        Back to sign in
+        {t("auth.backToSignIn")}
       </Link>
     </AuthCard>
   );

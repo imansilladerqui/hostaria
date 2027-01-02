@@ -223,6 +223,14 @@ text, errors and docs.
 Screens use `@hostaria/design-system`, in `packages/design-system`: tokens, brand and React
 components. Its showcase runs with `pnpm storybook`.
 
+## Languages
+
+English and Spanish. Each person chooses in My account, and the choice follows their account; before
+that, the browser's language decides. Texts are keys with both languages in a JSON per domain:
+`apps/web/locales/`, `packages/design-system/src/locales/` and, for mail, a JSON beside each
+template in `apps/api`. A guest has no account: mail is in Spanish if their country speaks it, or,
+with no country, if the hotel is in Spain.
+
 ## Production
 
 On a server whose domain points to it, with ports 80 and 443 open:

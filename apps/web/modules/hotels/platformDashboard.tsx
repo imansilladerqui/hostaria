@@ -3,10 +3,12 @@
 import { Bars, type Column, Loading, Metric, Panel, Table } from "@hostaria/design-system";
 import Link from "next/link";
 import type { User } from "@/lib/api";
+import type { T } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { AddHotel } from "./addHotel";
-import { SHORT, versus } from "./figures";
+import { shortDay, versus } from "./figures";
 import { money } from "./inventory";
 
 type Hotel = {
@@ -26,10 +28,10 @@ type Day = { guests: number; bookings: number; collected: Record<string, number>
 type Overview = { hotels: Hotel[]; days: Day[]; newHotels: number };
 
 const percent = (taken: number, rooms: number) => (rooms ? Math.round((taken / rooms) * 100) : 0);
-const COLUMNS: Column<Hotel>[] = [
+const columnsOf = (t: T): Column<Hotel>[] => [
   {
     key: "name",
-    header: "Hotel",
+    header: t("hotels.hotel"),
     value: (row) => row.name,
     render: (row) => (
       <Link href={`/hotels/${row.id}`} className="font-semibold text-action-ink hover:underline">
@@ -39,29 +41,41 @@ const COLUMNS: Column<Hotel>[] = [
     sortable: true,
     filter: "text",
   },
-  { key: "city", header: "City", value: (row) => row.city, sortable: true, filter: "select" },
+  {
+    key: "city",
+    header: t("hotels.city"),
+    value: (row) => row.city,
+    sortable: true,
+    filter: "select",
+  },
   {
     key: "collected",
-    header: "Collected today",
+    header: t("hotels.collectedToday"),
     value: (row) => row.collected,
     render: (row) => money(row.collected, row.currency),
     sortable: true,
   },
-  { key: "newGuests", header: "New guests", value: (row) => row.newGuests, sortable: true },
-  { key: "guests", header: "Guests", value: (row) => row.guests, sortable: true },
-  { key: "rooms", header: "Rooms", value: (row) => row.rooms, sortable: true },
+  {
+    key: "newGuests",
+    header: t("hotels.newGuests"),
+    value: (row) => row.newGuests,
+    sortable: true,
+  },
+  { key: "guests", header: t("hotels.guests"), value: (row) => row.guests, sortable: true },
+  { key: "rooms", header: t("hotels.rooms"), value: (row) => row.rooms, sortable: true },
   {
     key: "occupancy",
-    header: "Occupancy",
+    header: t("hotels.occupancy"),
     value: (row) => percent(row.taken, row.rooms),
     render: (row) => `${percent(row.taken, row.rooms)}%`,
     sortable: true,
   },
-  { key: "team", header: "Team", value: (row) => row.team, sortable: true },
+  { key: "team", header: t("hotels.team"), value: (row) => row.team, sortable: true },
 ];
 
 /** The state and growth of the whole platform, for its administrators. */
 export const PlatformDashboard = ({ user }: { user: User }) => {
+  const t = useT();
   const { data, error, reload } = useData<Overview>("overview");
   if (!data) return <Loading error={error} />;
   const { hotels, days, newHotels } = data;
@@ -69,7 +83,7 @@ export const PlatformDashboard = ({ user }: { user: User }) => {
     hotels.reduce((total, hotel) => total + hotel[key], 0);
   const at = days.map((day, index) => ({
     ...day,
-    label: SHORT.format(Date.now() - (days.length - 1 - index) * 86_400_000),
+    label: shortDay(new Date(Date.now() - (days.length - 1 - index) * 86_400_000)),
   }));
   const [yesterday, today] = [at.at(-2) as Day, at.at(-1) as Day];
   const series = (of: (day: Day) => number, say?: (value: number) => string) =>
@@ -78,7 +92,7 @@ export const PlatformDashboard = ({ user }: { user: User }) => {
   const currencies = [...new Set(hotels.map((hotel) => hotel.currency))];
 
   return (
-    <Shell user={user} title={`Hello, ${user.name}`} wide>
+    <Shell user={user} title={t("hotels.hello", { name: user.name })} wide>
       <div className="grid gap-group md:grid-cols-2 xl:grid-cols-3">
         {(currencies.length ? currencies : ["EUR"]).map((currency) => {
           const say = (value: number) => money(value, currency);
@@ -86,52 +100,52 @@ export const PlatformDashboard = ({ user }: { user: User }) => {
           return (
             <Metric
               key={currency}
-              label="Collected today"
+              label={t("hotels.collectedToday")}
               value={say(of(today))}
-              {...versus(of(today), of(yesterday), say)}
+              {...versus(of(today), of(yesterday), t, say)}
             >
-              <Bars label={`Collected by day, ${currency}`} items={series(of, say)} />
+              <Bars label={t("hotels.collectedByDay", { currency })} items={series(of, say)} />
             </Metric>
           );
         })}
         <Metric
-          label="New guests today"
+          label={t("hotels.newGuestsToday")}
           value={today.guests}
-          {...versus(today.guests, yesterday.guests)}
+          {...versus(today.guests, yesterday.guests, t)}
         >
-          <Bars label="New guests by day" items={series((day) => day.guests)} />
+          <Bars label={t("hotels.newGuestsByDay")} items={series((day) => day.guests)} />
         </Metric>
         <Metric
-          label="New bookings today"
+          label={t("hotels.newBookingsToday")}
           value={today.bookings}
-          {...versus(today.bookings, yesterday.bookings)}
+          {...versus(today.bookings, yesterday.bookings, t)}
         >
-          <Bars label="New bookings by day" items={series((day) => day.bookings)} />
+          <Bars label={t("hotels.newBookingsByDay")} items={series((day) => day.bookings)} />
         </Metric>
       </div>
       <div className="grid grid-cols-2 gap-group lg:grid-cols-4">
         <Metric
-          label="Hotels"
+          label={t("hotels.hotels")}
           value={hotels.length}
-          change={`${newHotels} new in 30 days`}
+          change={t("hotels.newIn30Days", { newHotels })}
           trend={newHotels ? "up" : "flat"}
         />
-        <Metric label="Guests on record" value={sum("guests")} />
-        <Metric label="Bookings on record" value={sum("bookings")} />
+        <Metric label={t("hotels.guestsOnRecord")} value={sum("guests")} />
+        <Metric label={t("hotels.bookingsOnRecord")} value={sum("bookings")} />
         <Metric
-          label="Occupancy tonight"
+          label={t("hotels.occupancyTonight")}
           value={`${percent(sum("taken"), sum("rooms"))}%`}
-          change={`${sum("taken")} of ${sum("rooms")} rooms`}
+          change={t("hotels.ofRooms", { sum: sum("taken"), sum1: sum("rooms") })}
         />
       </div>
-      <Panel title="Hotels" action={<AddHotel onAdded={reload} />}>
+      <Panel title={t("hotels.hotels")} action={<AddHotel onAdded={reload} />}>
         <Table
-          caption="Hotels today"
-          columns={COLUMNS}
+          caption={t("hotels.hotelsToday")}
+          columns={columnsOf(t)}
           rows={hotels}
           rowKey={(hotel) => hotel.id}
           pageSize={20}
-          empty="There are no hotels yet."
+          empty={t("hotels.thereAreNoHotelsYet")}
         />
       </Panel>
     </Shell>

@@ -1,0 +1,270 @@
+{
+  "language": {
+    "en": "Language",
+    "es": "Idioma"
+  },
+  "addYourPasskey": {
+    "en": "Add your passkey",
+    "es": "Añade tu llave de acceso"
+  },
+  "administratorsNeedTwoStepVerification": {
+    "en": "Administrators need two-step verification. Add a passkey to open the rest of hostar.ia.",
+    "es": "Los administradores necesitan verificación en dos pasos. Añade una llave de acceso para abrir el resto de hostar.ia."
+  },
+  "myAccount": {
+    "en": "My account",
+    "es": "Mi cuenta"
+  },
+  "changeApplied": {
+    "en": "Change applied",
+    "es": "Cambio aplicado"
+  },
+  "changeDiscarded": {
+    "en": "Change discarded",
+    "es": "Cambio descartado"
+  },
+  "nameSaved": {
+    "en": "Name saved",
+    "es": "Nombre guardado"
+  },
+  "photoSaved": {
+    "en": "Photo saved",
+    "es": "Foto guardada"
+  },
+  "photoRemoved": {
+    "en": "Photo removed",
+    "es": "Foto quitada"
+  },
+  "accessClosed": {
+    "en": "Access closed",
+    "es": "Acceso cerrado"
+  },
+  "appearance": {
+    "en": "Appearance",
+    "es": "Apariencia"
+  },
+  "theme": {
+    "en": "Theme",
+    "es": "Tema"
+  },
+  "light": {
+    "en": "Light",
+    "es": "Claro"
+  },
+  "dark": {
+    "en": "Dark",
+    "es": "Oscuro"
+  },
+  "whoHasAccessToYour": {
+    "en": "Who has access to your account",
+    "es": "Quién tiene acceso a tu cuenta"
+  },
+  "everyBrowserTerminalOrAi": {
+    "en": "Every browser, terminal or AI assistant that can use it right now.",
+    "es": "Todos los navegadores, terminales o asistentes de IA que pueden usarla ahora mismo."
+  },
+  "thisBrowser": {
+    "en": "This browser",
+    "es": "Este navegador"
+  },
+  "since": {
+    "en": "Since",
+    "es": "Desde"
+  },
+  "signOut": {
+    "en": "Sign out {name}",
+    "es": "Cerrar sesión en {name}"
+  },
+  "application": {
+    "en": "Application",
+    "es": "Aplicación"
+  },
+  "authorizedOn": {
+    "en": "Authorized on",
+    "es": "Autorizada el"
+  },
+  "revokeAccessOf": {
+    "en": "Revoke access of {clientName}",
+    "es": "Revocar el acceso de {clientName}"
+  },
+  "noTerminalOrAiAssistant": {
+    "en": "No terminal or AI assistant is connected. If you connect one, you can remove its access here.",
+    "es": "No hay ningún terminal ni asistente de IA conectado. Si conectas alguno, podrás quitarle el acceso aquí."
+  },
+  "signOut2": {
+    "en": "Sign out {name}?",
+    "es": "¿Cerrar sesión en {name}?"
+  },
+  "revokeAccessOf2": {
+    "en": "Revoke access of {name}?",
+    "es": "¿Revocar el acceso de {name}?"
+  },
+  "thatBrowserWillHaveTo": {
+    "en": "That browser will have to sign in again.",
+    "es": "Ese navegador tendrá que volver a iniciar sesión."
+  },
+  "itCanNoLongerAct": {
+    "en": "It can no longer act as you until you connect it again.",
+    "es": "Dejará de poder actuar en tu nombre hasta que lo conectes de nuevo."
+  },
+  "signOutBrowser": {
+    "en": "Sign out browser",
+    "es": "Cerrar sesión del navegador"
+  },
+  "revokeAccess": {
+    "en": "Revoke access",
+    "es": "Revocar acceso"
+  },
+  "passwordChanged": {
+    "en": "Password changed",
+    "es": "Contraseña cambiada"
+  },
+  "password": {
+    "en": "Password",
+    "es": "Contraseña"
+  },
+  "changingItSignsOutYour": {
+    "en": "Changing it signs out your other browsers.",
+    "es": "Al cambiarla se cierra la sesión en tus otros navegadores."
+  },
+  "youWillConfirmItWith": {
+    "en": "You will confirm it with your passkey.",
+    "es": "Lo confirmarás con tu llave de acceso."
+  },
+  "currentPassword": {
+    "en": "Current password",
+    "es": "Contraseña actual"
+  },
+  "newPassword": {
+    "en": "New password",
+    "es": "Contraseña nueva"
+  },
+  "savePassword": {
+    "en": "Save password",
+    "es": "Guardar contraseña"
+  },
+  "cancel": {
+    "en": "Cancel",
+    "es": "Cancelar"
+  },
+  "changePassword": {
+    "en": "Change password",
+    "es": "Cambiar contraseña"
+  },
+  "yourName": {
+    "en": "Your name",
+    "es": "Tu nombre"
+  },
+  "saveName": {
+    "en": "Save name",
+    "es": "Guardar nombre"
+  },
+  "administrator": {
+    "en": "Administrator",
+    "es": "Administrador"
+  },
+  "changePhoto": {
+    "en": "Change photo",
+    "es": "Cambiar foto"
+  },
+  "uploadPhoto": {
+    "en": "Upload photo",
+    "es": "Subir foto"
+  },
+  "removePhoto": {
+    "en": "Remove photo",
+    "es": "Quitar foto"
+  },
+  "profilePhoto": {
+    "en": "Profile photo",
+    "es": "Foto de perfil"
+  },
+  "stepsToSignIn": {
+    "en": "Steps to sign in",
+    "es": "Pasos para entrar"
+  },
+  "passkey": {
+    "en": "Passkey",
+    "es": "Llave de acceso"
+  },
+  "askedEveryTime": {
+    "en": "Asked every time",
+    "es": "Se pide siempre"
+  },
+  "notAsked": {
+    "en": "Not asked",
+    "es": "No se pide"
+  },
+  "passkeyAdded": {
+    "en": "Passkey added",
+    "es": "Llave de acceso añadida"
+  },
+  "twoStepVerificationIsOff": {
+    "en": "Two-step verification is off",
+    "es": "La verificación en dos pasos está desactivada"
+  },
+  "passkeyRemoved": {
+    "en": "Passkey removed",
+    "es": "Llave de acceso quitada"
+  },
+  "twoStepVerification": {
+    "en": "Two-step verification",
+    "es": "Verificación en dos pasos"
+  },
+  "signInWithYourPasskey": {
+    "en": "Sign in with your passkey alone. With your password, the passkey is asked too.",
+    "es": "Entra solo con tu llave de acceso. Con la contraseña, también se pide la llave."
+  },
+  "addASecondStepSo": {
+    "en": "Add a second step so that your password alone is not enough.",
+    "es": "Añade un segundo paso para que la contraseña sola no baste."
+  },
+  "added": {
+    "en": "Added",
+    "es": "Añadida"
+  },
+  "remove": {
+    "en": "Remove",
+    "es": "Quitar"
+  },
+  "enterYourPasswordToAdd": {
+    "en": "Enter your password to add a passkey.",
+    "es": "Escribe tu contraseña para añadir una llave de acceso."
+  },
+  "turningItOffRemovesYour": {
+    "en": "Turning it off removes your passkeys from this account.",
+    "es": "Al desactivarla se quitan las llaves de acceso de esta cuenta."
+  },
+  "remove2": {
+    "en": "Remove “{label}”?",
+    "es": "¿Quitar «{label}»?"
+  },
+  "yourPassword": {
+    "en": "Your password",
+    "es": "Tu contraseña"
+  },
+  "continue": {
+    "en": "Continue",
+    "es": "Continuar"
+  },
+  "turnOff": {
+    "en": "Turn off",
+    "es": "Desactivar"
+  },
+  "removePasskey": {
+    "en": "Remove passkey",
+    "es": "Quitar llave de acceso"
+  },
+  "addAnotherDevice": {
+    "en": "Add another device",
+    "es": "Añadir otro dispositivo"
+  },
+  "alwaysAsked": {
+    "en": "Always asked",
+    "es": "Se pide siempre"
+  },
+  "forYouOnAnyDevice": {
+    "en": "For you, on any device you sign in from.",
+    "es": "Para ti, en cualquier dispositivo desde el que entres."
+  }
+}

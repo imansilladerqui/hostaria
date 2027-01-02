@@ -1,8 +1,7 @@
+import { dayIn, type Language, moneyIn, textsIn } from "../../../kernel/mail/language.js";
 import { renderMail } from "../../../kernel/mail/layout.js";
 import type { Mail } from "../../../kernel/mail/mailClient.js";
-
-const DAY = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeZone: "UTC" });
-const day = (date: string) => DAY.format(new Date(date));
+import texts from "./texts.json" with { type: "json" };
 
 /** To the guest, once the hotel takes their booking. */
 export const bookingConfirmationMail = (input: {
@@ -19,37 +18,46 @@ export const bookingConfirmationMail = (input: {
   code: string;
   /** Something the reader can do about the stay, such as checking in online. */
   action?: { link: string; button: string };
+  language: Language;
 }): Mail => {
+  const t = textsIn(texts, input.language);
+  const day = (date: string) => dayIn(input.language, date);
+  const money = (amount: number) => moneyIn(input.language, input.currency, amount);
   const nights = (Date.parse(input.checkOut) - Date.parse(input.checkIn)) / 86_400_000;
-  const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: input.currency });
-  const stay = `${nights} ${nights === 1 ? "night" : "nights"}`;
+  const stay = t(nights === 1 ? "night" : "nights", { count: nights });
   return {
     kind: "booking",
     to: input.to,
-    subject: `Your booking at ${input.hotel}`,
-    ...renderMail({
-      preheader: `${stay} from ${day(input.checkIn)}.`,
-      title: "Your booking is confirmed",
-      paragraphs: [`Hi ${input.name},`, `${input.hotel}, ${input.city}, is expecting you.`],
-      period: [
-        ["Check-in", day(input.checkIn)],
-        ["Check-out", day(input.checkOut)],
-      ],
-      details: {
-        rows: [
-          ["Booking code", input.code],
-          ["Room", `${input.room} (${input.category})`],
-          ["Stay", stay],
-          ...(input.price === null
-            ? []
-            : [["Price per night", money.format(input.price)] as [string, string]]),
+    subject: t("bookingSubject", { hotel: input.hotel }),
+    ...renderMail(
+      {
+        preheader: t("bookingPreheader", { stay, day: day(input.checkIn) }),
+        title: t("bookingTitle"),
+        paragraphs: [
+          t("hi", { name: input.name }),
+          t("bookingLine", { hotel: input.hotel, city: input.city }),
         ],
-        ...(input.price === null
-          ? {}
-          : { total: ["Total", money.format(input.price * nights)] as [string, string] }),
+        period: [
+          [t("checkIn"), day(input.checkIn)],
+          [t("checkOut"), day(input.checkOut)],
+        ],
+        details: {
+          rows: [
+            [t("bookingCode"), input.code],
+            [t("room"), `${input.room} (${input.category})`],
+            [t("stay"), stay],
+            ...(input.price === null
+              ? []
+              : [[t("perNight"), money(input.price)] as [string, string]]),
+          ],
+          ...(input.price === null
+            ? {}
+            : { total: [t("total"), money(input.price * nights)] as [string, string] }),
+        },
+        ...(input.action ? { action: input.action } : {}),
+        footnote: t("bookingFootnote", { hotel: input.hotel }),
       },
-      ...(input.action ? { action: input.action } : {}),
-      footnote: `Sent by hostar.ia for ${input.hotel}. To change or cancel, contact the hotel.`,
-    }),
+      input.language,
+    ),
   };
 };

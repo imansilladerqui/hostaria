@@ -1,3 +1,5 @@
+import { locale } from "@/lib/locale";
+import { say } from "@/lib/say";
 export type Category = { id: string; name: string; price: number | null };
 export type Room = {
   id: string;
@@ -16,8 +18,8 @@ export type Inventory = {
 
 export const money = (price: number | null, currency: string) =>
   price === null
-    ? "Not set"
-    : new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(price);
+    ? say("common.notSet")
+    : new Intl.NumberFormat(locale(), { style: "currency", currency }).format(price);
 
 /** An empty field means no price. */
 export const toPrice = (typed: FormDataEntryValue | undefined) => (typed ? Number(typed) : null);

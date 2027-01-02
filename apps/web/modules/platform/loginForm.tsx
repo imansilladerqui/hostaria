@@ -5,6 +5,7 @@ import { startAuthentication } from "@simplewebauthn/browser";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem } from "@/lib/notice";
 import { SecondStep } from "./secondStep";
 
@@ -26,6 +27,7 @@ const KeyIcon = () => (
 );
 
 export const LoginForm = ({ onDone }: { onDone: () => void }) => {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [needsPasskey, setNeedsPasskey] = useState(false);
 
@@ -70,20 +72,31 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
     <div className="flex flex-col gap-group">
       <Button variant="primary" className="self-center" busy={busy} onClick={signInWithPasskey}>
         <KeyIcon />
-        Sign in with a passkey
+        {t("auth.signInWithAPasskey")}
       </Button>
       <p className="flex items-center gap-item text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
-        or with your password
+        {t("auth.orWithYourPassword")}
       </p>
       <form onSubmit={submit} className="flex flex-col gap-group">
-        <TextField label="Email" name="email" type="email" autoComplete="username" required />
-        <PasswordField label="Password" name="password" autoComplete="current-password" required />
+        <TextField
+          label={t("auth.email")}
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+        />
+        <PasswordField
+          label={t("auth.password")}
+          name="password"
+          autoComplete="current-password"
+          required
+        />
         <div className="mt-item flex flex-wrap items-center justify-between gap-item">
           <Link href="/forgot" className="text-muted underline">
-            Forgot your password?
+            {t("auth.forgotYourPassword")}
           </Link>
           <Button type="submit" busy={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? t("auth.signingIn") : t("auth.signIn")}
           </Button>
         </div>
       </form>

@@ -55,6 +55,15 @@ export class PeopleService {
     return people.map((person) => ({ ...person, invited: waiting.has(person.id) }));
   }
 
+  /** The language their account reads in, for what is mailed to them. */
+  async languageOf(userId: string, executor: Executor = this.db): Promise<"en" | "es"> {
+    const [user] = await executor
+      .select({ language: users.language })
+      .from(users)
+      .where(eq(users.id, userId));
+    return user?.language ?? "en";
+  }
+
   async idByEmail(executor: Executor, email: string) {
     const [user] = await executor
       .select({ id: users.id })

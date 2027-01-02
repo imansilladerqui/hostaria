@@ -36,13 +36,23 @@ import { OAuthService } from "../oauth.service.js";
 import { FactorsService } from "../secondFactor/factors.service.js";
 import { SecondFactorRule } from "../secondFactor/rule.js";
 import { emailSchema, nameSchema, PASSWORD_MAX_LENGTH } from "../user.js";
-import { CHALLENGE_COOKIE, challengeCookieOptions, cookieOptions, openSession } from "./cookies.js";
+import {
+  CHALLENGE_COOKIE,
+  challengeCookieOptions,
+  cookieOptions,
+  openSession,
+  rememberLook,
+} from "./cookies.js";
 
 const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
 });
 const renameSchema = z.object({ name: nameSchema });
+const lookSchema = z
+  .strictObject({ language: z.enum(["en", "es"]), theme: z.enum(["light", "dark"]) })
+  .partial()
+  .refine((look) => Object.keys(look).length > 0);
 
 const notFound = () =>
   new HttpException({ code: "notFound", message: "Not found" }, HttpStatus.NOT_FOUND);
@@ -103,8 +113,12 @@ export class AccountController {
   @Access("webOrCli")
   @BeforeSecondFactor()
   @Get("me")
-  async me(@CurrentActor() actor: Actor) {
+  async me(@CurrentActor() actor: Actor, @Res({ passthrough: true }) response: Response) {
+    const look = await this.accounts.lookOf(actor.user.id);
+    // Changed on another device: this browser follows from its next page.
+    rememberLook(this.env, response, look);
     return {
+      ...look,
       ...actor.user,
       isAdmin: await this.admins.isAdmin(actor.user.id),
       avatarUrl: await this.avatars.urlOf(actor.user.id),
@@ -120,6 +134,17 @@ export class AccountController {
   ) {
     await this.nameChange.now(actor, body.name);
     return { ...actor.user, name: body.name };
+  }
+
+  /** Anyone's own, whatever their role: there is no way to name another account. */
+  @Access("web")
+  @Patch("me/look")
+  @HttpCode(204)
+  async chooseLook(
+    @CurrentActor() actor: Actor,
+    @Body(new ZodPipe(lookSchema)) body: z.infer<typeof lookSchema>,
+  ) {
+    await this.accounts.chooseLook(actor.user.id, body);
   }
 
   /** Live access: browsers with a session and authorized apps (terminal, AI). */

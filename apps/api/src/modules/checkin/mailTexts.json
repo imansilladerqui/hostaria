@@ -1,0 +1,78 @@
+{
+  "hi": {
+    "en": "Hi {name},",
+    "es": "Hola, {name}:"
+  },
+  "inviteSubject": {
+    "en": "Check in online for {hotel}",
+    "es": "Haz tu check-in online para {hotel}"
+  },
+  "inviteTitle": {
+    "en": "Check in before you arrive",
+    "es": "Haz el check-in antes de llegar"
+  },
+  "inviteLine": {
+    "en": "Fill in your details now and spend less time at the desk.",
+    "es": "Rellena tus datos ahora y pierde menos tiempo en recepción."
+  },
+  "reminderSubject": {
+    "en": "You arrive today at {hotel}: check in online",
+    "es": "Hoy llegas a {hotel}: haz tu check-in online"
+  },
+  "reminderTitle": {
+    "en": "You arrive today",
+    "es": "Llegas hoy"
+  },
+  "reminderLine": {
+    "en": "Your online check-in is not done yet. It takes a few minutes.",
+    "es": "Aún no has hecho tu check-in online. Son unos minutos."
+  },
+  "checkIn": {
+    "en": "Check-in",
+    "es": "Entrada"
+  },
+  "checkOut": {
+    "en": "Check-out",
+    "es": "Salida"
+  },
+  "bookingCode": {
+    "en": "Booking code",
+    "es": "Código de reserva"
+  },
+  "button": {
+    "en": "Check in online",
+    "es": "Hacer el check-in"
+  },
+  "linkFootnote": {
+    "en": "Sent by hostar.ia for {hotel}. This link is only for your booking: do not forward it.",
+    "es": "Enviado por hostar.ia en nombre de {hotel}. Este enlace es solo para tu reserva: no lo reenvíes."
+  },
+  "doneSubject": {
+    "en": "Your check-in at {hotel} is done",
+    "es": "Tu check-in en {hotel} está hecho"
+  },
+  "donePreheader": {
+    "en": "Show this code at the desk when you arrive.",
+    "es": "Enseña este código en recepción cuando llegues."
+  },
+  "doneTitle": {
+    "en": "Your check-in is done",
+    "es": "Tu check-in está hecho"
+  },
+  "doneLine": {
+    "en": "Bring your identity documents: at the desk they are checked and you sign.",
+    "es": "Trae tus documentos de identidad: en recepción los comprueban y firmas."
+  },
+  "qrAlt": {
+    "en": "QR code of your check-in",
+    "es": "Código QR de tu check-in"
+  },
+  "qrCaption": {
+    "en": "Show it at the desk and they open your check-in at once.",
+    "es": "Enséñalo en recepción y abrirán tu check-in al momento."
+  },
+  "sentFor": {
+    "en": "Sent by hostar.ia for {hotel}.",
+    "es": "Enviado por hostar.ia en nombre de {hotel}."
+  }
+}

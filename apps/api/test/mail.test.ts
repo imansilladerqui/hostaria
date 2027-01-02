@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { guestLanguage } from "../src/kernel/mail/language.js";
 import {
   createMailClient,
   LocalMailClient,
@@ -8,6 +9,7 @@ import {
   MissingMailClient,
   ResendMailClient,
 } from "../src/kernel/mail/mailClient.js";
+import { checkinMail } from "../src/modules/checkin/mails.js";
 import { adminInvitationMail } from "../src/modules/platform/mails/adminInvitation.js";
 
 /** A local server standing in for Resend: what really goes over the network. */
@@ -38,6 +40,7 @@ const mail = adminInvitationMail({
   name: "<script>John</script>",
   inviterName: "Jane",
   link: "https://example.com/invitation#abc",
+  language: "en",
 });
 
 describe("mail through Resend", () => {
@@ -99,5 +102,34 @@ describe("which mail service is used", () => {
     [{ PUBLIC_URL: "https://localhost.example" }, MissingMailClient],
   ])("%o", (env, expected) => {
     expect(createMailClient(env)).toBeInstanceOf(expected);
+  });
+});
+
+describe("the language of a mail", () => {
+  it.each([
+    ["Argentina", "Europe/London", "es"],
+    ["Germany", "Europe/Madrid", "en"],
+    [null, "Europe/Madrid", "es"],
+    [null, "Europe/London", "en"],
+  ])("a guest from %s at a hotel in %s reads it in %s", (country, timezone, language) => {
+    expect(guestLanguage(country, timezone)).toBe(language);
+  });
+
+  it("writes the whole message in it", () => {
+    const mail = checkinMail("invite", {
+      to: "ana@example.com",
+      name: "Ana",
+      hotel: "Hotel Mar",
+      checkIn: "2027-01-02",
+      checkOut: "2027-01-05",
+      code: "ABC123",
+      link: "https://hotel.example/checkin#t",
+      language: "es",
+    });
+    expect(mail.subject).toBe("Haz tu check-in online para Hotel Mar");
+    expect(mail.text).toContain("Hola, Ana:");
+    expect(mail.text).toContain("sábado");
+    expect(mail.html).toContain('<html lang="es">');
+    expect(mail.html).toContain("Si el botón no funciona");
   });
 });

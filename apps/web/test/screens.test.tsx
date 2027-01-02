@@ -8,6 +8,7 @@ import { ProfileHeader } from "@/modules/platform/profileHeader";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
   useParams: () => ({ uid: "abc" }),
   usePathname: () => "/admins",
 }));

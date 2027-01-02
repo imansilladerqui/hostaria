@@ -10,6 +10,7 @@ import {
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Env } from "../../kernel/config/env.js";
 import { ENV } from "../../kernel/db/tokens.js";
+import { guestLanguage } from "../../kernel/mail/language.js";
 import { MailClient } from "../../kernel/mail/mailClient.js";
 import { type Stay, StaysService } from "../hotels/index.js";
 import { checkinMail, type Invitation } from "./mails.js";
@@ -85,7 +86,7 @@ export class InvitationsService implements OnModuleInit, OnApplicationBootstrap,
   }
 
   async send(hotelId: string, stay: Stay, kind: Invitation) {
-    const { name } = await this.stays.hotel(hotelId);
+    const { name, timezone } = await this.stays.hotel(hotelId);
     if (!stay.guest.email) return false;
     await this.mail.send(
       checkinMail(kind, {
@@ -96,6 +97,7 @@ export class InvitationsService implements OnModuleInit, OnApplicationBootstrap,
         checkOut: stay.checkOut,
         code: stay.code,
         link: await this.link(hotelId, stay.bookingId),
+        language: guestLanguage(stay.guest.country, timezone),
       }),
     );
     return true;

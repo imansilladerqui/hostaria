@@ -4,6 +4,8 @@ import { Button, Panel, PasswordField, Row, Switch } from "@hostaria/design-syst
 import { startRegistration } from "@simplewebauthn/browser";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import { locale } from "@/lib/locale";
 import { browserName } from "./browserName";
 import { confirmWithPasskey } from "./confirmWithPasskey";
 import { SignInPath } from "./signInPath";
@@ -39,6 +41,7 @@ export const TwoStep = ({
   compulsory?: boolean;
   onChange: (action: () => Promise<unknown>, done: string) => Promise<boolean>;
 }) => {
+  const t = useT();
   const [pending, setPending] = useState<Pending>();
   const [busy, setBusy] = useState(false);
   const on = data.factors.length > 0;
@@ -55,10 +58,10 @@ export const TwoStep = ({
         else await api(`factors/${change.id}/remove`, "POST", proof);
       },
       change.kind === "add"
-        ? "Passkey added"
+        ? t("account.passkeyAdded")
         : change.kind === "off"
-          ? "Two-step verification is off"
-          : "Passkey removed",
+          ? t("account.twoStepVerificationIsOff")
+          : t("account.passkeyRemoved"),
     );
     setBusy(false);
     if (done) setPending(undefined);
@@ -79,15 +82,11 @@ export const TwoStep = ({
 
   return (
     <Panel
-      title="Two-step verification"
-      description={
-        on
-          ? "Sign in with your passkey alone. With your password, the passkey is asked too."
-          : "Add a second step so that your password alone is not enough."
-      }
+      title={t("account.twoStepVerification")}
+      description={on ? t("account.signInWithYourPasskey") : t("account.addASecondStepSo")}
       action={
         <Switch
-          label="Two-step verification"
+          label={t("account.twoStepVerification")}
           checked={on}
           disabled={busy || (compulsory && on)}
           onChange={(wanted) => start({ kind: wanted ? "add" : "off" })}
@@ -103,7 +102,7 @@ export const TwoStep = ({
               <span className="min-w-0 wrap-anywhere">
                 <b>{factor.label}</b>
                 <span className="block text-muted">
-                  Added {new Date(factor.createdAt).toLocaleDateString("en-GB")}
+                  {t("account.added")} {new Date(factor.createdAt).toLocaleDateString(locale())}
                 </span>
               </span>
               <Button
@@ -118,7 +117,7 @@ export const TwoStep = ({
                   )
                 }
               >
-                Remove
+                {t("account.remove")}
               </Button>
             </Row>
           ))}
@@ -133,14 +132,14 @@ export const TwoStep = ({
         >
           <p className="font-semibold">
             {pending.kind === "add"
-              ? "Enter your password to add a passkey."
+              ? t("account.enterYourPasswordToAdd")
               : pending.kind === "off"
-                ? "Turning it off removes your passkeys from this account."
-                : `Remove “${pending.label}”?`}
+                ? t("account.turningItOffRemovesYour")
+                : t("account.remove2", { label: pending.label })}
           </p>
           {needsPassword ? (
             <PasswordField
-              label="Your password"
+              label={t("account.yourPassword")}
               name="password"
               autoComplete="current-password"
               required
@@ -151,20 +150,20 @@ export const TwoStep = ({
           <div className="flex flex-wrap gap-near">
             <Button type="submit" variant="primary" busy={busy}>
               {pending.kind === "add"
-                ? "Continue"
+                ? t("account.continue")
                 : pending.kind === "off"
-                  ? "Turn off"
-                  : "Remove passkey"}
+                  ? t("account.turnOff")
+                  : t("account.removePasskey")}
             </Button>
             <Button busy={busy} onClick={() => setPending(undefined)}>
-              Cancel
+              {t("account.cancel")}
             </Button>
           </div>
         </form>
       ) : on ? (
         <span>
           <Button busy={busy} onClick={() => start({ kind: "add" })}>
-            Add another device
+            {t("account.addAnotherDevice")}
           </Button>
         </span>
       ) : null}

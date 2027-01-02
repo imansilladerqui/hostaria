@@ -3,6 +3,7 @@
 import { Button } from "@hostaria/design-system";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import type { Desk } from "@/modules/hotels/desk";
 import { GuestFields, toGuest } from "@/modules/hotels/guestFields";
@@ -28,10 +29,12 @@ const Fields = ({
   draft: CheckInDraft;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const booking = desk.bookings.find((each) => each.id === draft.bookingId);
   const guest = desk.guests.find((each) => each.id === booking?.guestId);
-  if (!booking || !guest) return <p className="text-muted">That booking is no longer there.</p>;
+  if (!booking || !guest)
+    return <p className="text-muted">{t("assistant.thatBookingIsNoLonger")}</p>;
   const { bookingId, ...told } = draft;
   const room = desk.rooms.find((each) => each.id === booking.roomId)?.number;
 
@@ -41,7 +44,7 @@ const Fields = ({
     setBusy(true);
     try {
       await api(`${path}/bookings/${bookingId}/check-in`, "POST", toGuest(fields));
-      success("Checked in");
+      success(t("assistant.checkedIn"));
       onDone();
     } catch (cause) {
       problem(cause);
@@ -52,13 +55,14 @@ const Fields = ({
   return (
     <form onSubmit={submit} className="grid items-start gap-group sm:grid-cols-2">
       <p className="text-muted sm:col-span-2">
-        {guest.name}, room {room}.
+        {guest.name}
+        {t("assistant.room2")} {room}.
       </p>
       <GuestFields guest={{ ...guest, ...told }} allNeeded />
       <div className="flex justify-end gap-near sm:col-span-2">
-        <Button onClick={onDone}>Discard</Button>
+        <Button onClick={onDone}>{t("assistant.discard")}</Button>
         <Button type="submit" variant="primary" busy={busy}>
-          Check in
+          {t("assistant.checkIn")}
         </Button>
       </div>
     </form>
@@ -75,9 +79,10 @@ export const CheckInCard = ({
   draft: CheckInDraft;
   onDone: () => void;
 }) => {
+  const t = useT();
   const path = `hotels/${encodeURIComponent(hotelId)}`;
   return (
-    <FormCard title="Check-in" path={path}>
+    <FormCard title={t("assistant.checkIn2")} path={path}>
       {(desk) => <Fields path={path} desk={desk} draft={draft} onDone={onDone} />}
     </FormCard>
   );

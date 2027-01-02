@@ -2,6 +2,7 @@
 
 import { SelectField, StayField, TextField } from "@hostaria/design-system";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import { type Booking, type Desk, nextDay } from "./desk";
 import { FieldsForm } from "./fieldsForm";
 import { toPrice } from "./inventory";
@@ -21,6 +22,7 @@ export const BookingForm = ({
   busy: boolean;
   onSubmit: (body: Record<string, unknown>) => void;
 }) => {
+  const t = useT();
   const { guests, rooms, currency, today } = desk;
   const [roomId, setRoomId] = useState(booking?.roomId ?? start?.roomId ?? rooms[0]?.id);
   const usual = rooms.find((room) => room.id === roomId)?.price;
@@ -30,13 +32,13 @@ export const BookingForm = ({
 
   return (
     <FieldsForm
-      submit={booking ? "Save booking" : "Add booking"}
+      submit={booking ? t("bookings.saveBooking") : t("bookings.addBooking")}
       busy={busy}
       onSubmit={({ guestId, checkIn, checkOut, price }) =>
         onSubmit({ guestId, roomId, checkIn, checkOut, price: toPrice(price) })
       }
     >
-      <SelectField label="Guest" name="guestId" defaultValue={booking?.guestId}>
+      <SelectField label={t("bookings.guest")} name="guestId" defaultValue={booking?.guestId}>
         {guests.map((guest) => (
           <option key={guest.id} value={guest.id}>
             {guest.email ? `${guest.name} (${guest.email})` : guest.name}
@@ -44,7 +46,7 @@ export const BookingForm = ({
         ))}
       </SelectField>
       <SelectField
-        label="Room"
+        label={t("bookings.room2")}
         name="roomId"
         value={roomId}
         onChange={(event) => setRoomId(event.target.value)}
@@ -56,7 +58,7 @@ export const BookingForm = ({
         ))}
       </SelectField>
       <StayField
-        label="Stay"
+        label={t("bookings.stay")}
         checkInName="checkIn"
         checkOutName="checkOut"
         defaultCheckIn={checkIn}
@@ -66,12 +68,12 @@ export const BookingForm = ({
       />
       <TextField
         key={roomId}
-        label={`Price per night (${currency})`}
+        label={t("bookings.pricePerNight2", { currency })}
         name="price"
         type="number"
         inputMode="decimal"
         defaultValue={price ?? ""}
-        placeholder="No default price set…"
+        placeholder={t("bookings.noDefaultPriceSet")}
         min={0.01}
         max={1000000}
         step={0.01}

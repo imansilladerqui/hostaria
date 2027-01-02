@@ -8,9 +8,11 @@ import { Proposals } from "@/modules/activity/proposals";
 import { booked } from "@/modules/hotels/desk";
 import { Home as HomePage } from "@/modules/hotels/home";
 import { set } from "./choose";
+import { english, t } from "./english";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
   usePathname: () => "/bookings",
   useParams: () => ({ hotelId: "h1", bookingId: "b1" }),
 }));
@@ -121,11 +123,13 @@ describe("bookings", () => {
   });
 
   it("says whether the guest got the confirmation", () => {
-    expect(booked({ id: "b" })).toBe("Booking added");
-    expect(booked({ confirmation: { to: "ana@example.com", sent: true } })).toContain(
+    expect(booked({ id: "b" }, t)).toBe("Booking added");
+    expect(booked({ confirmation: { to: "ana@example.com", sent: true } }, t)).toContain(
       "sent to ana@example.com",
     );
-    expect(booked({ confirmation: { to: "a@b.c", sent: false } })).toContain("could not be sent");
+    expect(booked({ confirmation: { to: "a@b.c", sent: false } }, t)).toContain(
+      "could not be sent",
+    );
   });
 
   it("asks for a room and a guest first", async () => {
@@ -309,7 +313,7 @@ describe("what was done and proposed at the desk", () => {
       "refund.added",
     ]) {
       const { container, unmount } = render(
-        <p>{describeEntry({ action, detail } as unknown as Entry)}</p>,
+        <p>{describeEntry({ action, detail } as unknown as Entry, english)}</p>,
       );
       expect(container.textContent).toContain("Hotel Mar");
       unmount();

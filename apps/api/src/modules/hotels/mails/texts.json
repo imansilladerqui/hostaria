@@ -1,0 +1,142 @@
+{
+  "hi": {
+    "en": "Hi {name},",
+    "es": "Hola, {name}:"
+  },
+  "night": {
+    "en": "{count} night",
+    "es": "{count} noche"
+  },
+  "nights": {
+    "en": "{count} nights",
+    "es": "{count} noches"
+  },
+  "bookingSubject": {
+    "en": "Your booking at {hotel}",
+    "es": "Tu reserva en {hotel}"
+  },
+  "bookingPreheader": {
+    "en": "{stay} from {day}.",
+    "es": "{stay} desde el {day}."
+  },
+  "bookingTitle": {
+    "en": "Your booking is confirmed",
+    "es": "Tu reserva está confirmada"
+  },
+  "bookingLine": {
+    "en": "{hotel}, {city}, is expecting you.",
+    "es": "{hotel}, {city}, te espera."
+  },
+  "checkIn": {
+    "en": "Check-in",
+    "es": "Entrada"
+  },
+  "checkOut": {
+    "en": "Check-out",
+    "es": "Salida"
+  },
+  "bookingCode": {
+    "en": "Booking code",
+    "es": "Código de reserva"
+  },
+  "room": {
+    "en": "Room",
+    "es": "Habitación"
+  },
+  "stay": {
+    "en": "Stay",
+    "es": "Estancia"
+  },
+  "perNight": {
+    "en": "Price per night",
+    "es": "Precio por noche"
+  },
+  "total": {
+    "en": "Total",
+    "es": "Total"
+  },
+  "bookingFootnote": {
+    "en": "Sent by hostar.ia for {hotel}. To change or cancel, contact the hotel.",
+    "es": "Enviado por hostar.ia en nombre de {hotel}. Para cambiar o cancelar, contacta con el hotel."
+  },
+  "asManager": {
+    "en": "a manager",
+    "es": "responsable"
+  },
+  "asReception": {
+    "en": "a receptionist",
+    "es": "recepcionista"
+  },
+  "roleManager": {
+    "en": "Manager",
+    "es": "Responsable"
+  },
+  "roleReception": {
+    "en": "Reception",
+    "es": "Recepción"
+  },
+  "invitationSubject": {
+    "en": "Your invitation to {hotel} on hostar.ia",
+    "es": "Tu invitación a {hotel} en hostar.ia"
+  },
+  "invitationPreheader": {
+    "en": "{inviter} invited you. The link works for 24 hours.",
+    "es": "{inviter} te ha invitado. El enlace funciona durante 24 horas."
+  },
+  "join": {
+    "en": "Join {hotel}",
+    "es": "Únete a {hotel}"
+  },
+  "invitationLine": {
+    "en": "{inviter} invited you to work at {hotel} as {role}. Choose your password to get started.",
+    "es": "{inviter} te ha invitado a trabajar en {hotel} como {role}. Elige tu contraseña para empezar."
+  },
+  "hotel": {
+    "en": "Hotel",
+    "es": "Hotel"
+  },
+  "yourRole": {
+    "en": "Your role",
+    "es": "Tu función"
+  },
+  "signInWith": {
+    "en": "You sign in with",
+    "es": "Entras con"
+  },
+  "choosePassword": {
+    "en": "Choose my password",
+    "es": "Elegir mi contraseña"
+  },
+  "personalLink": {
+    "en": "This link is personal and works once, for 24 hours. If you did not expect it, ignore this message.",
+    "es": "Este enlace es personal y funciona una sola vez, durante 24 horas. Si no lo esperabas, ignora este mensaje."
+  },
+  "addedSubject": {
+    "en": "You were added to {hotel} on hostar.ia",
+    "es": "Te han añadido a {hotel} en hostar.ia"
+  },
+  "addedPreheader": {
+    "en": "{inviter} added you to {hotel}.",
+    "es": "{inviter} te ha añadido a {hotel}."
+  },
+  "addedTitle": {
+    "en": "You are on the {hotel} team",
+    "es": "Ya formas parte del equipo de {hotel}"
+  },
+  "addedLine": {
+    "en": "{inviter} added you to {hotel} as {role}.",
+    "es": "{inviter} te ha añadido a {hotel} como {role}."
+  },
+  "usualPassword": {
+    "en": "Sign in with your usual password, or choose a new one with the button below.",
+    "es": "Entra con tu contraseña de siempre o elige una nueva con el botón de abajo."
+  },
+  "signInAt": {
+    "en": "Sign in at",
+    "es": "Entra en"
+  },
+  "buttonOnce": {
+    "en": "The button works once, for 24 hours. If you did not expect this message, ignore it: your password stays as it is.",
+    "es": "El botón funciona una sola vez, durante 24 horas. Si no esperabas este mensaje, ignóralo: tu contraseña no cambia."
+  }
+}

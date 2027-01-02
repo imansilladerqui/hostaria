@@ -2,6 +2,7 @@
 
 import { Badge, type Column, IconButton, Panel, Switch, Table } from "@hostaria/design-system";
 import Link from "next/link";
+import { useT } from "@/lib/i18n";
 import { day } from "@/modules/hotels/desk";
 import type { Screen } from "@/modules/hotels/hotelScreen";
 import { Appearance, type Settings } from "./appearance";
@@ -29,19 +30,23 @@ export type CheckinDesk = {
   stays: Arrival[];
 };
 
-const PROGRESS = { pending: "Not done yet", sent: "Link sent", done: "Completed" } as const;
+const PROGRESS = {
+  pending: "checkin.notDoneYet",
+  sent: "checkin.linkSent",
+  done: "checkin.completed",
+} as const;
 const TONE = { pending: "neutral", sent: "action", done: "occupied" } as const;
 
 const OPTIONS = [
   {
     key: "enabled",
-    label: "Online check-in",
-    help: "Guests get a link with their confirmation and two days before arriving.",
+    label: "checkin.onlineCheckIn",
+    help: "checkin.guestsGetALinkWith",
   },
   {
     key: "roomChoice",
-    label: "Guests choose their room",
-    help: "Among the free rooms of the category and price they booked.",
+    label: "checkin.guestsChooseTheirRoom",
+    help: "checkin.amongTheFreeRoomsOf",
   },
 ] as const;
 
@@ -52,35 +57,42 @@ export const Arrivals = ({
   run,
   hotelId,
 }: Screen<CheckinDesk> & { hotelId: string }) => {
+  const t = useT();
   const columns: Column<Arrival>[] = [
-    { key: "guest", header: "Guest", value: (row) => row.guest, sortable: true, filter: "text" },
+    {
+      key: "guest",
+      header: t("checkin.guest"),
+      value: (row) => row.guest,
+      sortable: true,
+      filter: "text",
+    },
     {
       key: "checkIn",
-      header: "Arrives",
+      header: t("checkin.arrives"),
       value: (row) => row.checkIn,
       render: (row) => day(row.checkIn),
       sortable: true,
     },
     {
       key: "code",
-      header: "Code",
+      header: t("checkin.code"),
       value: (row) => row.code,
       render: (row) => <span className="whitespace-nowrap">{row.code}</span>,
       filter: "text",
     },
-    { key: "room", header: "Room", value: (row) => row.room, sortable: true },
+    { key: "room", header: t("checkin.room"), value: (row) => row.room, sortable: true },
     {
       key: "progress",
-      header: "Check-in",
-      value: (row) => PROGRESS[row.progress],
-      render: (row) => <Badge tone={TONE[row.progress]}>{PROGRESS[row.progress]}</Badge>,
+      header: t("checkin.checkIn"),
+      value: (row) => t(PROGRESS[row.progress]),
+      render: (row) => <Badge tone={TONE[row.progress]}>{t(PROGRESS[row.progress])}</Badge>,
       filter: "select",
     },
-    { key: "travellers", header: "Travellers", value: (row) => row.travellers || "" },
-    { key: "time", header: "Arrival time", value: (row) => row.arrivalTime ?? "" },
+    { key: "travellers", header: t("checkin.travellers"), value: (row) => row.travellers || "" },
+    { key: "time", header: t("checkin.arrivalTime"), value: (row) => row.arrivalTime ?? "" },
     {
       key: "actions",
-      header: "Actions",
+      header: t("checkin.actions"),
       value: () => "",
       render: (row) => (
         <span className="flex gap-near">
@@ -88,18 +100,18 @@ export const Arrivals = ({
             as={Link}
             href={`/arrivals/${encodeURIComponent(hotelId)}/${row.bookingId}`}
             icon="open"
-            label={`Check-in of ${row.guest}`}
+            label={t("checkin.checkInOf", { guest: row.guest })}
           />
           <IconButton
             icon="resend"
-            label={`Email the check-in link to ${row.guest}`}
+            label={t("checkin.emailTheCheckInLink", { guest: row.guest })}
             disabled={busy || !settings.enabled || !row.email || row.status !== "confirmed"}
             onClick={() =>
               run({
                 path: `checkin/${row.bookingId}/link`,
                 method: "POST",
                 body: { send: true },
-                done: `Link sent to ${row.email}`,
+                done: t("checkin.linkSentTo", { email: row.email }),
               })
             }
           />
@@ -110,16 +122,19 @@ export const Arrivals = ({
 
   return (
     <>
-      <Panel title="Settings" description={canManage ? undefined : "A manager can change these."}>
+      <Panel
+        title={t("checkin.settings")}
+        description={canManage ? undefined : t("checkin.aManagerCanChangeThese")}
+      >
         <ul className="flex flex-col gap-group">
           {OPTIONS.map((option) => (
             <li key={option.key} className="flex items-center justify-between gap-group">
               <span>
-                <span className="block font-semibold">{option.label}</span>
-                <span className="block text-small text-muted">{option.help}</span>
+                <span className="block font-semibold">{t(option.label)}</span>
+                <span className="block text-small text-muted">{t(option.help)}</span>
               </span>
               <Switch
-                label={option.label}
+                label={t(option.label)}
                 checked={settings[option.key]}
                 disabled={!canManage || busy}
                 onChange={(checked) =>
@@ -132,7 +147,7 @@ export const Arrivals = ({
                       color: settings.color,
                       [option.key]: checked,
                     },
-                    done: "Saved",
+                    done: t("checkin.saved"),
                   })
                 }
               />
@@ -148,12 +163,12 @@ export const Arrivals = ({
       ) : null}
       <Panel>
         <Table
-          caption="Arrivals and guests in the house"
+          caption={t("checkin.arrivalsAndGuestsInThe")}
           columns={columns}
           rows={stays}
           rowKey={(row) => row.bookingId}
           pageSize={20}
-          empty="No one is due to arrive."
+          empty={t("checkin.noOneIsDueTo")}
         />
       </Panel>
     </>

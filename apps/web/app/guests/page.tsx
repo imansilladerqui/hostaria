@@ -11,6 +11,7 @@ import {
 } from "@hostaria/design-system";
 import { useState } from "react";
 import { useGuestSearch } from "@/lib/guestSearch";
+import { useT } from "@/lib/i18n";
 import type { Desk, Guest } from "@/modules/hotels/desk";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
 import { GuestFields, toGuest } from "@/modules/hotels/guestFields";
@@ -18,22 +19,23 @@ import type { Screen } from "@/modules/hotels/hotelScreen";
 import { MenuScreen } from "@/modules/hotels/menuScreen";
 
 const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
+  const t = useT();
   const [removing, setRemoving] = useState<Guest>();
   const sought = useGuestSearch();
 
   const edit = (guest?: Guest) =>
     ask({
-      title: guest ? `Edit ${guest.name}` : "Add guest",
+      title: guest ? t("guests.edit", { name: guest.name }) : t("guests.addGuest"),
       fields: (send) => (
         <FieldsForm
-          submit={guest ? "Save guest" : "Add guest"}
+          submit={guest ? t("guests.saveGuest") : t("guests.addGuest")}
           busy={busy}
           onSubmit={(fields) =>
             send({
               path: guest ? `guests/${guest.id}` : "guests",
               method: guest ? "PATCH" : "POST",
               body: toGuest(fields),
-              done: guest ? "Guest saved" : "Guest added",
+              done: guest ? t("guests.guestSaved") : t("guests.guestAdded"),
             })
           }
         >
@@ -43,21 +45,36 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
     });
 
   const columns: Column<Guest>[] = [
-    { key: "name", header: "Name", value: (row) => row.name, sortable: true, filter: "text" },
-    { key: "email", header: "Email", value: (row) => row.email ?? "", filter: "text" },
-    { key: "phone", header: "Phone", value: (row) => row.phone ?? "" },
-    { key: "country", header: "Country", value: (row) => row.country ?? "", sortable: true },
+    {
+      key: "name",
+      header: t("guests.name"),
+      value: (row) => row.name,
+      sortable: true,
+      filter: "text",
+    },
+    { key: "email", header: t("guests.email"), value: (row) => row.email ?? "", filter: "text" },
+    { key: "phone", header: t("guests.phone"), value: (row) => row.phone ?? "" },
+    {
+      key: "country",
+      header: t("guests.country"),
+      value: (row) => row.country ?? "",
+      sortable: true,
+    },
     {
       key: "actions",
-      header: "Actions",
+      header: t("guests.actions"),
       value: () => "",
       render: (row) => (
         <span className="flex gap-near">
-          <IconButton icon="open" label={`Edit ${row.name}`} onClick={() => edit(row)} />
+          <IconButton
+            icon="open"
+            label={t("guests.edit", { name: row.name })}
+            onClick={() => edit(row)}
+          />
           <IconButton
             icon="remove"
             tone="danger"
-            label={`Remove ${row.name}`}
+            label={t("guests.remove", { name: row.name })}
             disabled={busy}
             onClick={() => setRemoving(row)}
           />
@@ -75,40 +92,44 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
   return (
     <>
       <Stats
-        label="Guests today"
+        label={t("guests.guestsToday")}
         items={[
-          { label: "guests", value: data.guests.length },
-          { label: "in the house", value: people(staying) },
-          { label: "arrive today", value: people(arriving), tone: "action" },
+          { label: t("guests.guestsCount"), value: data.guests.length },
+          { label: t("guests.inTheHouse"), value: people(staying) },
+          { label: t("guests.arriveToday"), value: people(arriving), tone: "action" },
         ]}
       />
       <Panel
         action={
           <Button variant="primary" onClick={() => edit()}>
-            Add guest
+            {t("guests.addGuest")}
           </Button>
         }
       >
         <Table
-          caption="Guests"
+          caption={t("guests.guests")}
           columns={columns}
           rows={data.guests}
           rowKey={(row) => row.id}
           pageSize={20}
           key={sought}
           initialFilters={sought ? { name: sought } : undefined}
-          empty="No guests yet."
-          emptyAction={<Button onClick={() => edit()}>Add your first guest</Button>}
+          empty={t("guests.noGuestsYet")}
+          emptyAction={<Button onClick={() => edit()}>{t("guests.addYourFirstGuest")}</Button>}
         />
         {removing ? (
           <ConfirmModal
-            title={`Remove ${removing.name}?`}
-            description="Their details are deleted. A guest with bookings cannot be removed."
-            confirm="Remove guest"
+            title={t("guests.remove2", { name: removing.name })}
+            description={t("guests.theirDetailsAreDeletedA")}
+            confirm={t("guests.removeGuest")}
             onClose={() => setRemoving(undefined)}
             onConfirm={() => {
               setRemoving(undefined);
-              run({ path: `guests/${removing.id}`, method: "DELETE", done: "Guest removed" });
+              run({
+                path: `guests/${removing.id}`,
+                method: "DELETE",
+                done: t("guests.guestRemoved"),
+              });
             }}
           />
         ) : null}
@@ -117,10 +138,13 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
   );
 };
 
-const GuestsPage = () => (
-  <MenuScreen<Desk> title="Guests" source="desk">
-    {(screen) => <Guests {...screen} />}
-  </MenuScreen>
-);
+const GuestsPage = () => {
+  const t = useT();
+  return (
+    <MenuScreen<Desk> title={t("guests.guests")} source="desk">
+      {(screen) => <Guests {...screen} />}
+    </MenuScreen>
+  );
+};
 
 export default GuestsPage;

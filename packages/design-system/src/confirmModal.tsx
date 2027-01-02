@@ -1,5 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
 import { Button } from "./button.js";
+import { useT } from "./language.js";
 import { Modal } from "./modal.js";
 
 /** Asks before an action is done. Render it while the question is open. */
@@ -26,6 +27,7 @@ export const ConfirmModal = ({
   onClose: () => void;
   children?: ReactNode;
 }) => {
+  const t = useT();
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const fields: Record<string, FormDataEntryValue> = {};
@@ -39,7 +41,7 @@ export const ConfirmModal = ({
       <form onSubmit={send} className="flex flex-col gap-group">
         {children}
         <div className="mt-item flex flex-wrap justify-end gap-near">
-          <Button onClick={onClose}>Go back</Button>
+          <Button onClick={onClose}>{t("ds.goBack")}</Button>
           <Button type="submit" variant={tone} busy={busy}>
             {confirm}
           </Button>

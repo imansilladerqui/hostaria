@@ -1,3 +1,5 @@
+import type { T } from "@/lib/i18n";
+import { locale } from "@/lib/locale";
 export type Guest = {
   id: string;
   name: string;
@@ -32,16 +34,20 @@ export type Desk = {
 };
 
 /** What the server says about the confirmation email of a new booking. */
-export const booked = (answer: unknown) => {
+export const booked = (answer: unknown, t: T) => {
   const mail = (answer as { confirmation?: { to: string; sent: boolean } } | undefined)
     ?.confirmation;
-  if (!mail) return "Booking added";
+  if (!mail) return t("bookings.bookingAdded");
   return mail.sent
-    ? `Booking added. Confirmation sent to ${mail.to}`
-    : "Booking added, but the confirmation email could not be sent";
+    ? t("bookings.bookingAddedConfirmationSentTo", { to: mail.to })
+    : t("bookings.bookingAddedButTheConfirmation");
 };
 
-export const METHODS = { cash: "Cash", card: "Card", transfer: "Bank transfer" } as const;
+export const METHODS = {
+  cash: "bookings.cash",
+  card: "bookings.card",
+  transfer: "bookings.bankTransfer",
+} as const;
 
 export type Charge = { id: string; description: string; amount: number };
 export type Payment = {
@@ -71,11 +77,11 @@ export type Account = {
 };
 
 export const STATUS = {
-  confirmed: "Confirmed",
-  checked_in: "Checked in",
-  checked_out: "Checked out",
-  cancelled: "Cancelled",
-  no_show: "No-show",
+  confirmed: "bookings.confirmed",
+  checked_in: "bookings.checkedIn",
+  checked_out: "bookings.checkedOut",
+  cancelled: "bookings.cancelled",
+  no_show: "bookings.noShow",
 } as const;
 
 /** The color of each state: the same everywhere a stay is shown. */
@@ -94,10 +100,11 @@ export const isLive = (status: Booking["status"]) =>
 /** Never happened: cancelled, or nobody came. */
 export const isOff = (status: Booking["status"]) => status === "cancelled" || status === "no_show";
 
-const DAY = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
-
 /** A date of a stay, such as "1 Mar 2027", whatever the viewer's timezone. */
-export const day = (date: string) => DAY.format(new Date(date));
+export const day = (date: string) =>
+  new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeZone: "UTC" }).format(
+    new Date(date),
+  );
 
 export const nextDay = (date: string) =>
   new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);

@@ -151,6 +151,8 @@ export class AdminsService {
         name: invitation.name,
         inviterName: actor.user.name,
         link: this.people.invitationUrl(token),
+        // Someone new has not chosen yet: the language of whoever invites them.
+        language: await this.people.languageOf(actor.user.id),
       }),
     );
     await this.activity.record(this.db, {

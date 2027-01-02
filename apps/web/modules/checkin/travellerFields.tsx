@@ -1,4 +1,5 @@
 import { SelectField, TextField } from "@hostaria/design-system";
+import { useT } from "@/lib/i18n";
 import type { SavedTraveller } from "./guestApi";
 
 /** As many as share a room: the same limit as the server's. */
@@ -17,6 +18,7 @@ export const TravellerFields = ({
   lead: boolean;
   booker?: { name: string; email: string | null };
 }) => {
+  const t = useT();
   const [firstName = "", ...rest] = booker?.name.split(" ") ?? [];
   const field = (name: string) => ({ name: `${prefix}.${name}` });
   const kept = saved?.documentEnding;
@@ -25,7 +27,7 @@ export const TravellerFields = ({
       <input type="hidden" {...field("id")} value={saved?.id ?? ""} />
       <TextField
         {...field("firstName")}
-        label="First name"
+        label={t("checkin.firstName")}
         required
         maxLength={80}
         autoComplete={lead ? "given-name" : "off"}
@@ -33,7 +35,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("lastName")}
-        label="Surname"
+        label={t("checkin.surname")}
         required
         maxLength={80}
         autoComplete={lead ? "family-name" : "off"}
@@ -41,19 +43,19 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("secondLastName")}
-        label="Second surname, if any"
+        label={t("checkin.secondSurnameIfAny")}
         maxLength={80}
         autoComplete="off"
         defaultValue={saved?.secondLastName ?? ""}
       />
-      <SelectField {...field("sex")} label="Sex" defaultValue={saved?.sex ?? "female"}>
-        <option value="female">Female</option>
-        <option value="male">Male</option>
-        <option value="other">Other</option>
+      <SelectField {...field("sex")} label={t("checkin.sex")} defaultValue={saved?.sex ?? "female"}>
+        <option value="female">{t("checkin.female")}</option>
+        <option value="male">{t("checkin.male")}</option>
+        <option value="other">{t("checkin.other")}</option>
       </SelectField>
       <TextField
         {...field("birthDate")}
-        label="Date of birth"
+        label={t("checkin.dateOfBirth")}
         type="date"
         required
         autoComplete={lead ? "bday" : "off"}
@@ -61,7 +63,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("nationality")}
-        label="Nationality"
+        label={t("checkin.nationality")}
         required
         maxLength={60}
         autoComplete="off"
@@ -69,31 +71,33 @@ export const TravellerFields = ({
       />
       <SelectField
         {...field("documentType")}
-        label="Document"
+        label={t("checkin.document")}
         defaultValue={saved ? (saved.documentType ?? "") : "dni"}
       >
-        <option value="dni">DNI</option>
-        <option value="passport">Passport</option>
-        <option value="tie">TIE</option>
-        <option value="">None (under 14)</option>
+        <option value="dni">{t("checkin.dni")}</option>
+        <option value="passport">{t("checkin.passport")}</option>
+        <option value="tie">{t("checkin.tie")}</option>
+        <option value="">{t("checkin.noneUnder14")}</option>
       </SelectField>
       <TextField
         {...field("documentNumber")}
-        label={kept ? `Number: saved, ends in ${kept}` : "Document number"}
+        label={kept ? t("checkin.numberSavedEndsIn", { kept }) : t("checkin.documentNumber")}
         maxLength={20}
         autoComplete="off"
         spellCheck={false}
       />
       <TextField
         {...field("documentSupport")}
-        label={saved?.hasSupport ? "Support number: saved" : "Support number (DNI and TIE)"}
+        label={
+          saved?.hasSupport ? t("checkin.supportNumberSaved") : t("checkin.supportNumberDniAndTie")
+        }
         maxLength={20}
         autoComplete="off"
         spellCheck={false}
       />
       <TextField
         {...field("address")}
-        label="Home address"
+        label={t("checkin.homeAddress")}
         required
         maxLength={160}
         autoComplete={lead ? "street-address" : "off"}
@@ -101,7 +105,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("city")}
-        label="City"
+        label={t("checkin.city")}
         required
         maxLength={80}
         autoComplete={lead ? "address-level2" : "off"}
@@ -109,7 +113,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("postcode")}
-        label="Postcode"
+        label={t("checkin.postcode")}
         required
         maxLength={12}
         autoComplete={lead ? "postal-code" : "off"}
@@ -117,7 +121,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("country")}
-        label="Country of residence"
+        label={t("checkin.countryOfResidence")}
         required
         maxLength={60}
         autoComplete={lead ? "country-name" : "off"}
@@ -125,7 +129,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("phone")}
-        label={lead ? "Phone" : "Phone, optional"}
+        label={lead ? t("checkin.phone") : t("checkin.phoneOptional")}
         type="tel"
         required={lead}
         maxLength={40}
@@ -134,7 +138,7 @@ export const TravellerFields = ({
       />
       <TextField
         {...field("email")}
-        label={lead ? "Email" : "Email, optional"}
+        label={lead ? t("checkin.email") : t("checkin.emailOptional")}
         type="email"
         required={lead}
         maxLength={254}
@@ -145,7 +149,7 @@ export const TravellerFields = ({
       {lead ? null : (
         <TextField
           {...field("kinship")}
-          label="Relationship to traveller 1 (if anyone is under 18)"
+          label={t("checkin.relationshipToTraveller1If")}
           maxLength={40}
           autoComplete="off"
           defaultValue={saved?.kinship ?? ""}

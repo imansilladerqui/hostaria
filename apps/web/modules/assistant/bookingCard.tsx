@@ -3,6 +3,7 @@
 import { Button, SelectField, StayField, TextField } from "@hostaria/design-system";
 import { type FormEvent, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { booked, type Desk, isLive, nextDay, orNothing } from "@/modules/hotels/desk";
 import { toPrice } from "@/modules/hotels/inventory";
@@ -36,6 +37,7 @@ const Fields = ({
   draft: BookingDraft;
   onDone: () => void;
 }) => {
+  const t = useT();
   const checkIn = draft.checkIn && draft.checkIn >= desk.today ? draft.checkIn : desk.today;
   const checkOut = draft.checkOut && draft.checkOut > checkIn ? draft.checkOut : nextDay(checkIn);
   const named = desk.guests.find((each) => draft.guest && same(each.name, draft.guest));
@@ -81,7 +83,7 @@ const Fields = ({
         checkOut: typed.checkOut,
         price: toPrice(typed.price),
       });
-      success(booked(answer));
+      success(booked(answer, t));
       onDone();
     } catch (cause) {
       problem(cause);
@@ -92,12 +94,12 @@ const Fields = ({
   return (
     <form onSubmit={submit} className="grid items-start gap-group sm:grid-cols-2">
       <SelectField
-        label="Guest"
+        label={t("assistant.guest")}
         name="guestId"
         value={guestId}
         onChange={(event) => setGuestId(event.target.value)}
       >
-        <option value={NEW}>New guest</option>
+        <option value={NEW}>{t("assistant.newGuest")}</option>
         {desk.guests.map((guest) => (
           <option key={guest.id} value={guest.id}>
             {guest.email ? `${guest.name} (${guest.email})` : guest.name}
@@ -107,7 +109,7 @@ const Fields = ({
       {guestId === NEW ? (
         <>
           <TextField
-            label="Name"
+            label={t("assistant.name")}
             name="name"
             required
             maxLength={120}
@@ -115,7 +117,7 @@ const Fields = ({
             defaultValue={draft.guest ?? ""}
           />
           <TextField
-            label="Email, optional"
+            label={t("assistant.emailOptional")}
             name="email"
             type="email"
             maxLength={254}
@@ -123,7 +125,7 @@ const Fields = ({
             defaultValue={draft.email ?? ""}
           />
           <TextField
-            label="Phone, optional"
+            label={t("assistant.phoneOptional")}
             name="phone"
             type="tel"
             maxLength={40}
@@ -133,7 +135,7 @@ const Fields = ({
         </>
       ) : null}
       <SelectField
-        label="Room"
+        label={t("assistant.room")}
         name="roomId"
         value={roomId}
         onChange={(event) => setRoomId(event.target.value)}
@@ -146,7 +148,7 @@ const Fields = ({
       </SelectField>
       <TextField
         key={roomId}
-        label={`Price per night (${desk.currency})`}
+        label={t("assistant.pricePerNight", { currency: desk.currency })}
         name="price"
         type="number"
         inputMode="decimal"
@@ -156,7 +158,7 @@ const Fields = ({
         step={0.01}
       />
       <StayField
-        label="Stay"
+        label={t("assistant.stay")}
         checkInName="checkIn"
         checkOutName="checkOut"
         defaultCheckIn={checkIn}
@@ -165,9 +167,9 @@ const Fields = ({
         className="sm:col-span-2"
       />
       <div className="flex justify-end gap-near sm:col-span-2">
-        <Button onClick={onDone}>Discard</Button>
+        <Button onClick={onDone}>{t("assistant.discard")}</Button>
         <Button type="submit" variant="primary" busy={busy} disabled={!roomId}>
-          Add booking
+          {t("assistant.addBooking")}
         </Button>
       </div>
     </form>
@@ -184,9 +186,10 @@ export const BookingCard = ({
   draft: BookingDraft;
   onDone: () => void;
 }) => {
+  const t = useT();
   const path = `hotels/${encodeURIComponent(hotelId)}`;
   return (
-    <FormCard title="New booking" path={path}>
+    <FormCard title={t("assistant.newBooking")} path={path}>
       {(desk) => <Fields path={path} desk={desk} draft={draft} onDone={onDone} />}
     </FormCard>
   );

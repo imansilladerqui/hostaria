@@ -6,6 +6,7 @@ import RoomsPage from "@/app/hotels/[id]/rooms/page";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Proposals } from "@/modules/activity/proposals";
 import { set } from "./choose";
+import { english } from "./english";
 import { fakeApi } from "./server";
 
 const push = vi.fn();
@@ -169,7 +170,7 @@ describe("what was done and proposed", () => {
     ];
     for (const action of actions) {
       const { container, unmount } = render(
-        <p>{describeEntry({ action, detail } as unknown as Entry)}</p>,
+        <p>{describeEntry({ action, detail } as unknown as Entry, english)}</p>,
       );
       expect(container.textContent).toMatch(/Double at Hotel Mar/);
       unmount();

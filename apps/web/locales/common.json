@@ -1,0 +1,106 @@
+{
+  "hostarIa": {
+    "en": "hostar.ia",
+    "es": "hostar.ia"
+  },
+  "screen": {
+    "en": "Screen",
+    "es": "Pantalla"
+  },
+  "guest": {
+    "en": "Guest",
+    "es": "Huésped"
+  },
+  "search": {
+    "en": "Search",
+    "es": "Buscar"
+  },
+  "searchScreensAndGuests": {
+    "en": "Search screens and guests",
+    "es": "Buscar pantallas y huéspedes"
+  },
+  "searchScreensAndGuests2": {
+    "en": "Search screens and guests…",
+    "es": "Buscar pantallas y huéspedes…"
+  },
+  "results": {
+    "en": "Results",
+    "es": "Resultados"
+  },
+  "nothingMatches": {
+    "en": "Nothing matches.",
+    "es": "Sin coincidencias."
+  },
+  "somethingWentWrong": {
+    "en": "Something went wrong",
+    "es": "Algo ha fallado"
+  },
+  "thePasskeyWasNotUsed": {
+    "en": "The passkey was not used. Try again.",
+    "es": "No se ha usado la llave de acceso. Inténtalo de nuevo."
+  },
+  "planning": {
+    "en": "Planning",
+    "es": "Planning"
+  },
+  "bookings": {
+    "en": "Bookings",
+    "es": "Reservas"
+  },
+  "onlineCheckIn": {
+    "en": "Online check-in",
+    "es": "Check-in online"
+  },
+  "guests": {
+    "en": "Guests",
+    "es": "Huéspedes"
+  },
+  "administrators": {
+    "en": "Administrators",
+    "es": "Administradores"
+  },
+  "aiUsage": {
+    "en": "AI usage",
+    "es": "Uso de IA"
+  },
+  "activity": {
+    "en": "Activity",
+    "es": "Actividad"
+  },
+  "settings": {
+    "en": "Settings",
+    "es": "Ajustes"
+  },
+  "loading": {
+    "en": "Loading…",
+    "es": "Cargando…"
+  },
+  "home": {
+    "en": "Home",
+    "es": "Inicio"
+  },
+  "notSet": {
+    "en": "Not set",
+    "es": "Sin fijar"
+  },
+  "none": {
+    "en": "None",
+    "es": "Ninguna"
+  },
+  "countCategories": {
+    "en": "{count, plural, one {# category} other {# categories}}",
+    "es": "{count, plural, one {# categoría} other {# categorías}}"
+  },
+  "countRooms": {
+    "en": "{count, plural, one {# room} other {# rooms}}",
+    "es": "{count, plural, one {# habitación} other {# habitaciones}}"
+  },
+  "countGuests": {
+    "en": "{count, plural, one {# guest} other {# guests}}",
+    "es": "{count, plural, one {# huésped} other {# huéspedes}}"
+  },
+  "countBookings": {
+    "en": "{count, plural, one {# booking} other {# bookings}}",
+    "es": "{count, plural, one {# reserva} other {# reservas}}"
+  }
+}

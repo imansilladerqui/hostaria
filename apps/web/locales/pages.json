@@ -1,0 +1,94 @@
+{
+  "aiUsage": {
+    "en": "AI usage",
+    "es": "Uso de IA"
+  },
+  "bookings": {
+    "en": "Bookings",
+    "es": "Reservas"
+  },
+  "activity": {
+    "en": "Activity",
+    "es": "Actividad"
+  },
+  "hotels": {
+    "en": "Hotels",
+    "es": "Hoteles"
+  },
+  "prices": {
+    "en": "Prices",
+    "es": "Precios"
+  },
+  "team": {
+    "en": "Team",
+    "es": "Equipo"
+  },
+  "rooms": {
+    "en": "Rooms",
+    "es": "Habitaciones"
+  },
+  "import": {
+    "en": "Import",
+    "es": "Importar"
+  },
+  "categories": {
+    "en": "Categories",
+    "es": "Categorías"
+  },
+  "newPassword": {
+    "en": "New password",
+    "es": "Nueva contraseña"
+  },
+  "planning": {
+    "en": "Planning",
+    "es": "Planning"
+  },
+  "administrators": {
+    "en": "Administrators",
+    "es": "Administradores"
+  },
+  "forgotYourPassword": {
+    "en": "Forgot your password",
+    "es": "¿Has olvidado tu contraseña?"
+  },
+  "hostarIa": {
+    "en": "hostar.ia",
+    "es": "hostar.ia"
+  },
+  "onlineCheckIn": {
+    "en": "Online check-in",
+    "es": "Check-in online"
+  },
+  "myAccount": {
+    "en": "My account",
+    "es": "Mi cuenta"
+  },
+  "connectAnApplication": {
+    "en": "Connect an application",
+    "es": "Conectar una aplicación"
+  },
+  "chooseYourPassword": {
+    "en": "Choose your password",
+    "es": "Elige tu contraseña"
+  },
+  "signIn": {
+    "en": "Sign in",
+    "es": "Iniciar sesión"
+  },
+  "guests": {
+    "en": "Guests",
+    "es": "Huéspedes"
+  },
+  "home": {
+    "en": "Hostaria - Home",
+    "es": "Hostaria - Inicio"
+  },
+  "freeSoftware": {
+    "en": "Hostaria - Free hotel management software",
+    "es": "Hostaria - Software de gestión hotelera gratuito"
+  },
+  "description": {
+    "en": "Free, AI-first hotel management software: bookings, room planning, guests, check-in and payments, from the screen, an AI assistant or the terminal.",
+    "es": "Software de gestión hotelera gratuito, con la IA en el centro: reservas, planning de habitaciones, huéspedes, check-in y pagos, desde la pantalla, un asistente de IA o el terminal."
+  }
+}

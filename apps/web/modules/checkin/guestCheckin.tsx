@@ -2,6 +2,7 @@
 
 import { Button, Loading, Panel, Segmented, TextField } from "@hostaria/design-system";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 import { day } from "@/modules/hotels/desk";
 import { type GuestStay, guestApi, type SavedTraveller } from "./guestApi";
@@ -21,6 +22,7 @@ const Form = ({
   stay: GuestStay;
   onSaved: () => Promise<void>;
 }) => {
+  const t = useT();
   const [drafts, setDrafts] = useState<Draft[]>(() =>
     stay.travellers.length ? stay.travellers.map((saved, key) => ({ key, saved })) : [{ key: 0 }],
   );
@@ -45,7 +47,7 @@ const Form = ({
         travellers: drafts.map((draft) => readTraveller(form, `t${draft.key}`)),
         arrivalTime: String(form.get("arrivalTime") ?? "") || null,
       });
-      success("Your details are saved");
+      success(t("checkin.yourDetailsAreSaved"));
       setDirty(false);
       await onSaved();
     } catch (cause) {
@@ -59,11 +61,11 @@ const Form = ({
       {drafts.map((draft, index) => (
         <Panel
           key={draft.key}
-          title={index === 0 ? "You" : `Traveller ${index + 1}`}
+          title={index === 0 ? t("checkin.you") : t("checkin.traveller", { value: index + 1 })}
           action={
             index === 0 ? undefined : (
               <Button onClick={() => setDrafts(drafts.filter((each) => each !== draft))}>
-                Remove
+                {t("checkin.remove")}
               </Button>
             )
           }
@@ -84,22 +86,19 @@ const Form = ({
           next.current += 1;
         }}
       >
-        Add another traveller
+        {t("checkin.addAnotherTraveller")}
       </Button>
-      <Panel title="Your arrival">
+      <Panel title={t("checkin.yourArrival")}>
         <TextField
-          label="Around what time, optional"
+          label={t("checkin.aroundWhatTimeOptional")}
           name="arrivalTime"
           type="time"
           defaultValue={stay.arrivalTime ?? ""}
         />
       </Panel>
-      <p className="text-small text-muted">
-        Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep
-        them for three years. You sign at the desk when you arrive.
-      </p>
+      <p className="text-small text-muted">{t("checkin.spanishLawRoyalDecree9332")}</p>
       <Button type="submit" variant="primary" className="self-end" busy={busy}>
-        {busy ? "Saving…" : "Complete check-in"}
+        {busy ? t("checkin.saving") : t("checkin.completeCheckIn")}
       </Button>
     </form>
   );
@@ -107,19 +106,23 @@ const Form = ({
 
 /** Where a guest's link lands. The token travels after `#`, so it is in no server log. */
 export const GuestCheckin = () => {
+  const t = useT();
   const [token, setToken] = useState<string>();
   const [stay, setStay] = useState<GuestStay>();
   const [error, setError] = useState<string>();
   const [editing, setEditing] = useState(false);
   const [filling, setFilling] = useState(false);
 
-  const load = useCallback(async (own: string) => {
-    try {
-      setStay(await guestApi<GuestStay>(own, "stay"));
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong");
-    }
-  }, []);
+  const load = useCallback(
+    async (own: string) => {
+      try {
+        setStay(await guestApi<GuestStay>(own, "stay"));
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : t("checkin.somethingWentWrong"));
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     const own = window.location.hash.slice(1);
@@ -138,27 +141,34 @@ export const GuestCheckin = () => {
   return (
     <HotelPage
       hotel={stay.hotel}
-      summary={`${stay.hotel.city}. ${day(stay.checkIn)} to ${day(stay.checkOut)}, ${stay.category} room${stay.room ? ` ${stay.room.number}` : ""}. Booking code ${stay.code}.`}
+      summary={t("checkin.toRoomBookingCode", {
+        city: stay.hotel.city,
+        day: day(stay.checkIn),
+        day2: day(stay.checkOut),
+        category: stay.category,
+        value: stay.room ? ` ${stay.room.number}` : "",
+        code: stay.code,
+      })}
     >
       {done ? (
         <>
           <Panel
-            title="Your check-in is done"
-            description="Bring your identity documents: at the desk they are checked and you sign."
-            action={<Button onClick={() => setEditing(true)}>Change details</Button>}
+            title={t("checkin.yourCheckInIsDone")}
+            description={t("checkin.bringYourIdentityDocumentsAt")}
+            action={<Button onClick={() => setEditing(true)}>{t("checkin.changeDetails")}</Button>}
           >
             {stay.qr ? (
               <figure className="flex flex-col items-center gap-near">
                 {/* biome-ignore lint/performance/noImgElement: a data URL, there is nothing to optimise */}
                 <img
                   src={stay.qr}
-                  alt="QR code of your check-in"
+                  alt={t("checkin.qrCodeOfYourCheck")}
                   width={192}
                   height={192}
                   className="rounded-field bg-white p-near"
                 />
                 <figcaption className="text-center text-small text-muted">
-                  Show it at the desk and they open your check-in at once.
+                  {t("checkin.showItAtTheDesk")}
                 </figcaption>
               </figure>
             ) : null}
@@ -175,11 +185,11 @@ export const GuestCheckin = () => {
         <>
           {stay.chat ? (
             <Segmented
-              label="How to check in"
+              label={t("checkin.howToCheckIn")}
               value={filling ? "form" : "chat"}
               options={[
-                { value: "chat", label: "Chat" },
-                { value: "form", label: "Form" },
+                { value: "chat", label: t("checkin.chat") },
+                { value: "form", label: t("checkin.form") },
               ]}
               onChange={(value) => setFilling(value === "form")}
             />

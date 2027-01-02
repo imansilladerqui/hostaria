@@ -1,0 +1,98 @@
+{
+  "edit": {
+    "en": "Edit {name}",
+    "es": "Editar a {name}"
+  },
+  "addGuest": {
+    "en": "Add guest",
+    "es": "Añadir huésped"
+  },
+  "saveGuest": {
+    "en": "Save guest",
+    "es": "Guardar huésped"
+  },
+  "guestSaved": {
+    "en": "Guest saved",
+    "es": "Huésped guardado"
+  },
+  "guestAdded": {
+    "en": "Guest added",
+    "es": "Huésped añadido"
+  },
+  "name": {
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "email": {
+    "en": "Email",
+    "es": "Correo"
+  },
+  "phone": {
+    "en": "Phone",
+    "es": "Teléfono"
+  },
+  "country": {
+    "en": "Country",
+    "es": "País"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "remove": {
+    "en": "Remove {name}",
+    "es": "Quitar a {name}"
+  },
+  "guestsToday": {
+    "en": "Guests today",
+    "es": "Huéspedes hoy"
+  },
+  "guests": {
+    "en": "Guests",
+    "es": "Huéspedes"
+  },
+  "noGuestsYet": {
+    "en": "No guests yet.",
+    "es": "Todavía no hay huéspedes."
+  },
+  "addYourFirstGuest": {
+    "en": "Add your first guest",
+    "es": "Añade tu primer huésped"
+  },
+  "remove2": {
+    "en": "Remove {name}?",
+    "es": "¿Quitar a {name}?"
+  },
+  "theirDetailsAreDeletedA": {
+    "en": "Their details are deleted. A guest with bookings cannot be removed.",
+    "es": "Se borran sus datos. No se puede quitar un huésped con reservas."
+  },
+  "guestRemoved": {
+    "en": "Guest removed",
+    "es": "Huésped quitado"
+  },
+  "passportOrId": {
+    "en": "Passport or ID",
+    "es": "Pasaporte o DNI"
+  },
+  "optional": {
+    "en": "{label}, optional",
+    "es": "{label}, opcional"
+  },
+  "inTheHouse": {
+    "en": "in the house",
+    "es": "alojados"
+  },
+  "arriveToday": {
+    "en": "arrive today",
+    "es": "llegan hoy"
+  },
+  "removeGuest": {
+    "en": "Remove guest",
+    "es": "Quitar huésped"
+  },
+  "guestsCount": {
+    "en": "guests",
+    "es": "huéspedes"
+  }
+}

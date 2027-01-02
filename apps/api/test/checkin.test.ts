@@ -325,7 +325,7 @@ describe("online check-in", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({
       to: "ana@example.com",
-      subject: "Your check-in at Hotel Mar is done",
+      subject: "Tu check-in en Hotel Mar está hecho",
       html: expect.stringContaining("cid:checkin-qr"),
     });
     const [image] = sent[0]?.images ?? [];
@@ -402,14 +402,14 @@ describe("online check-in", () => {
     sent.length = 0;
     await invitations.run();
     await invitations.run();
-    expect(sent.map((mail) => mail.subject)).toEqual(["Check in online for Hotel Mar"]);
+    expect(sent.map((mail) => mail.subject)).toEqual(["Haz tu check-in online para Hotel Mar"]);
 
     await app
       .get<Database>(DB)
       .execute(sql`update checkin.registrations set invited_at = now() - interval '2 days'`);
     await invitations.run();
     await invitations.run();
-    expect(sent.at(-1)?.subject).toContain("You arrive today");
+    expect(sent.at(-1)?.subject).toContain("Hoy llegas");
     expect(sent).toHaveLength(2);
   });
 
@@ -430,7 +430,7 @@ describe("online check-in", () => {
     expect((await stayOf(tokenIn(sent[0]?.text ?? ""))).submitted).toBe(false);
   });
 
-  const codeIn = (text: string) => /Booking code\s*:?\s*([0-9A-F]{8})/.exec(text)?.[1] ?? "";
+  const codeIn = (text: string) => /Código de reserva\s*:?\s*([0-9A-F]{8})/.exec(text)?.[1] ?? "";
   const post = (path: string, body: unknown, authorization?: string) =>
     fetch(`${URL_BASE}/api/checkin/${path}`, {
       method: "POST",

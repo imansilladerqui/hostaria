@@ -20,5 +20,6 @@ export const browserName = (agent: string) => {
           : /Linux/.test(agent)
             ? "Linux"
             : undefined;
-  return system ? `${browser} on ${system}` : browser;
+  // No words between them, so it reads the same in every language.
+  return system ? `${browser} (${system})` : browser;
 };

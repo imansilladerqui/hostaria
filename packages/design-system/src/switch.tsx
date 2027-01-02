@@ -1,6 +1,7 @@
 "use client";
 
 import { type ButtonHTMLAttributes, useState } from "react";
+import { useT } from "./language.js";
 
 export type SwitchProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -14,6 +15,7 @@ export type SwitchProps = Omit<
 
 /** On or off. It shows `checked`, so it moves only once the change has really happened. */
 export const Switch = ({ checked, label, onChange, className = "", ...props }: SwitchProps) => {
+  const t = useT();
   // The ring answers a change made here: not the state the screen opened with.
   const [pressed, setPressed] = useState(false);
   return (
@@ -34,7 +36,7 @@ export const Switch = ({ checked, label, onChange, className = "", ...props }: S
         aria-hidden="true"
         className={`w-7 text-left ${pressed ? "animate-pop" : ""} ${checked ? "text-action-ink" : "text-muted"}`}
       >
-        {checked ? "On" : "Off"}
+        {checked ? t("ds.on") : t("ds.off")}
       </span>
       <span
         aria-hidden="true"

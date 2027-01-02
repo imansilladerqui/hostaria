@@ -8,6 +8,7 @@ import { set } from "./choose";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
   useParams: () => ({}),
   usePathname: () => "/planning",
 }));

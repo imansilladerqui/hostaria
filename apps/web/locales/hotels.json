@@ -1,0 +1,662 @@
+{
+  "edit": {
+    "en": "Edit {name}",
+    "es": "Editar {name}"
+  },
+  "addCategory": {
+    "en": "Add category",
+    "es": "Añadir categoría"
+  },
+  "saveCategory": {
+    "en": "Save category",
+    "es": "Guardar categoría"
+  },
+  "categorySaved": {
+    "en": "Category saved",
+    "es": "Categoría guardada"
+  },
+  "categoryAdded": {
+    "en": "Category added",
+    "es": "Categoría añadida"
+  },
+  "name": {
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "rooms": {
+    "en": "Rooms",
+    "es": "Habitaciones"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "remove": {
+    "en": "Remove {name}",
+    "es": "Quitar {name}"
+  },
+  "roomCategories": {
+    "en": "Room categories",
+    "es": "Categorías de habitación"
+  },
+  "noCategoriesYet": {
+    "en": "No categories yet.",
+    "es": "Todavía no hay categorías."
+  },
+  "addYourFirstCategory": {
+    "en": "Add your first category",
+    "es": "Añade tu primera categoría"
+  },
+  "removeTheCategory": {
+    "en": "Remove the category {name}?",
+    "es": "¿Quitar la categoría {name}?"
+  },
+  "onlyACategoryWithNo": {
+    "en": "Only a category with no rooms can be removed.",
+    "es": "Solo se puede quitar una categoría sin habitaciones."
+  },
+  "categoryRemoved": {
+    "en": "Category removed",
+    "es": "Categoría quitada"
+  },
+  "edit2": {
+    "en": "Edit {title}",
+    "es": "Editar {title}"
+  },
+  "addDocument": {
+    "en": "Add document",
+    "es": "Añadir documento"
+  },
+  "documentSaved": {
+    "en": "Document saved",
+    "es": "Documento guardado"
+  },
+  "title": {
+    "en": "Title",
+    "es": "Título"
+  },
+  "startsWith": {
+    "en": "Starts with",
+    "es": "Empieza por"
+  },
+  "guests": {
+    "en": "Guests",
+    "es": "Huéspedes"
+  },
+  "canRead": {
+    "en": "Can read",
+    "es": "Quién puede leerlo"
+  },
+  "staffOnly": {
+    "en": "Staff only",
+    "es": "Solo el personal"
+  },
+  "remove2": {
+    "en": "Remove {title}",
+    "es": "Quitar {title}"
+  },
+  "whatHostarIaAnswersFrom": {
+    "en": "What hostar.ia answers from: rules, schedules, services. Do not put guests' data here.",
+    "es": "De aquí responde hostar.ia: normas, horarios, servicios. No pongas datos de huéspedes."
+  },
+  "documents": {
+    "en": "Documents",
+    "es": "Documentos"
+  },
+  "noDocumentsYetHostarIa": {
+    "en": "No documents yet: hostar.ia has nothing of the hotel to answer from.",
+    "es": "Todavía no hay documentos: hostar.ia no tiene nada del hotel con lo que responder."
+  },
+  "writeYourFirstDocument": {
+    "en": "Write your first document",
+    "es": "Escribe tu primer documento"
+  },
+  "remove3": {
+    "en": "Remove {title}?",
+    "es": "¿Quitar {title}?"
+  },
+  "hostarIaStopsAnsweringFrom": {
+    "en": "hostar.ia stops answering from it.",
+    "es": "hostar.ia dejará de responder con él."
+  },
+  "documentRemoved": {
+    "en": "Document removed",
+    "es": "Documento quitado"
+  },
+  "details": {
+    "en": "Details",
+    "es": "Datos"
+  },
+  "detailsSaved": {
+    "en": "Details saved",
+    "es": "Datos guardados"
+  },
+  "city": {
+    "en": "City",
+    "es": "Ciudad"
+  },
+  "timeZone": {
+    "en": "Time zone",
+    "es": "Zona horaria"
+  },
+  "currency": {
+    "en": "Currency",
+    "es": "Moneda"
+  },
+  "priceOf": {
+    "en": "Price of {name}",
+    "es": "Precio de {name}"
+  },
+  "priceSaved": {
+    "en": "Price saved",
+    "es": "Precio guardado"
+  },
+  "category": {
+    "en": "Category",
+    "es": "Categoría"
+  },
+  "pricePerNight": {
+    "en": "Price per night",
+    "es": "Precio por noche"
+  },
+  "setThePriceOf": {
+    "en": "Set the price of {name}",
+    "es": "Fijar el precio de {name}"
+  },
+  "whatANightCostsIn": {
+    "en": "What a night costs in each category. A room can have a price of its own.",
+    "es": "Lo que cuesta una noche en cada categoría. Una habitación puede tener precio propio."
+  },
+  "defaultPrices": {
+    "en": "Default prices",
+    "es": "Precios por defecto"
+  },
+  "addACategoryFirst": {
+    "en": "Add a category first.",
+    "es": "Añade primero una categoría."
+  },
+  "goToCategories": {
+    "en": "Go to categories",
+    "es": "Ir a categorías"
+  },
+  "editRoom": {
+    "en": "Edit room {number}",
+    "es": "Editar la habitación {number}"
+  },
+  "removeRoom": {
+    "en": "Remove room {number}",
+    "es": "Quitar la habitación {number}"
+  },
+  "addRoom": {
+    "en": "Add room",
+    "es": "Añadir habitación"
+  },
+  "saveRoom": {
+    "en": "Save room",
+    "es": "Guardar habitación"
+  },
+  "roomSaved": {
+    "en": "Room saved",
+    "es": "Habitación guardada"
+  },
+  "roomAdded": {
+    "en": "Room added",
+    "es": "Habitación añadida"
+  },
+  "number": {
+    "en": "Number",
+    "es": "Número"
+  },
+  "floorOptional": {
+    "en": "Floor, optional",
+    "es": "Planta, opcional"
+  },
+  "fromTheNumber": {
+    "en": "From the number…",
+    "es": "Según el número…"
+  },
+  "ownPricePerNightOptional": {
+    "en": "Own price per night ({currency}), optional",
+    "es": "Precio propio por noche ({currency}), opcional"
+  },
+  "sameAsTheCategory": {
+    "en": "Same as the category…",
+    "es": "El de la categoría…"
+  },
+  "floor": {
+    "en": "Floor",
+    "es": "Planta"
+  },
+  "ownPrice": {
+    "en": "Own price",
+    "es": "Precio propio"
+  },
+  "noRoomsYet": {
+    "en": "No rooms yet.",
+    "es": "Todavía no hay habitaciones."
+  },
+  "theHotel": {
+    "en": "The hotel",
+    "es": "El hotel"
+  },
+  "view": {
+    "en": "View",
+    "es": "Vista"
+  },
+  "building": {
+    "en": "Building",
+    "es": "Edificio"
+  },
+  "list": {
+    "en": "List",
+    "es": "Lista"
+  },
+  "addYourFirstRoom": {
+    "en": "Add your first room",
+    "es": "Añade tu primera habitación"
+  },
+  "removeRoom2": {
+    "en": "Remove room {number}?",
+    "es": "¿Quitar la habitación {number}?"
+  },
+  "itIsDeletedFromThis": {
+    "en": "It is deleted from this hotel.",
+    "es": "Se borra de este hotel."
+  },
+  "roomRemoved": {
+    "en": "Room removed",
+    "es": "Habitación quitada"
+  },
+  "emailSentTo": {
+    "en": "Email sent to {email}",
+    "es": "Correo enviado a {email}"
+  },
+  "noEmailServiceYetNothing": {
+    "en": "No email service yet: nothing was sent. The message is in {savedAs}",
+    "es": "Aún no hay servicio de correo: no se ha enviado nada. El mensaje está en {savedAs}"
+  },
+  "somethingWentWrongTryAgain": {
+    "en": "Something went wrong. Try again.",
+    "es": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "linkFor": {
+    "en": "Link for {email}",
+    "es": "Enlace para {email}"
+  },
+  "itWasAlsoEmailedIt": {
+    "en": "It was also emailed. It works once, for 24 hours, and is not shown again.",
+    "es": "También se ha enviado por correo. Sirve una vez, durante 24 horas, y no se vuelve a mostrar."
+  },
+  "invitationLink": {
+    "en": "Invitation link",
+    "es": "Enlace de invitación"
+  },
+  "linkCopied": {
+    "en": "Link copied",
+    "es": "Enlace copiado"
+  },
+  "done": {
+    "en": "Done",
+    "es": "Listo"
+  },
+  "inviteSomeone": {
+    "en": "Invite someone",
+    "es": "Invitar a alguien"
+  },
+  "isNoLongerOnThe": {
+    "en": "{name} is no longer on the team",
+    "es": "{name} ya no está en el equipo"
+  },
+  "theyGetAnEmailWith": {
+    "en": "They get an email with what they need to get in.",
+    "es": "Recibe un correo con lo necesario para entrar."
+  },
+  "hotel": {
+    "en": "Hotel",
+    "es": "Hotel"
+  },
+  "yourRole": {
+    "en": "Your role",
+    "es": "Tu rol"
+  },
+  "hotels": {
+    "en": "Hotels",
+    "es": "Hoteles"
+  },
+  "allHotels": {
+    "en": "All hotels",
+    "es": "Todos los hoteles"
+  },
+  "yourHotels": {
+    "en": "Your hotels",
+    "es": "Tus hoteles"
+  },
+  "thereAreNoHotelsYet": {
+    "en": "There are no hotels yet.",
+    "es": "Todavía no hay hoteles."
+  },
+  "hotelCreated": {
+    "en": "Hotel created",
+    "es": "Hotel creado"
+  },
+  "addHotel": {
+    "en": "Add hotel",
+    "es": "Añadir hotel"
+  },
+  "addAHotel": {
+    "en": "Add a hotel",
+    "es": "Añadir un hotel"
+  },
+  "accountOf": {
+    "en": "Account of {who}",
+    "es": "Cuenta de {who}"
+  },
+  "occupancyTonight": {
+    "en": "Occupancy tonight",
+    "es": "Ocupación esta noche"
+  },
+  "points": {
+    "en": "{by} points",
+    "es": "{by} puntos"
+  },
+  "occupancyByDay": {
+    "en": "Occupancy by day",
+    "es": "Ocupación por día"
+  },
+  "arrivalsToday": {
+    "en": "Arrivals today",
+    "es": "Llegadas hoy"
+  },
+  "arrivalsByDay": {
+    "en": "Arrivals by day",
+    "es": "Llegadas por día"
+  },
+  "departuresToday": {
+    "en": "Departures today",
+    "es": "Salidas hoy"
+  },
+  "departuresByDay": {
+    "en": "Departures by day",
+    "es": "Salidas por día"
+  },
+  "waitingToCheckIn": {
+    "en": "Waiting to check in",
+    "es": "Pendientes de check-in"
+  },
+  "waitingToCheckOut": {
+    "en": "Waiting to check out",
+    "es": "Pendientes de check-out"
+  },
+  "inHouse": {
+    "en": "In house",
+    "es": "Alojados"
+  },
+  "freeRooms": {
+    "en": "Free rooms",
+    "es": "Habitaciones libres"
+  },
+  "arriving": {
+    "en": "Arriving",
+    "es": "Por llegar"
+  },
+  "allBookings": {
+    "en": "All bookings",
+    "es": "Todas las reservas"
+  },
+  "nobodyLeftToCheckIn": {
+    "en": "Nobody left to check in today.",
+    "es": "No queda ningún check-in hoy."
+  },
+  "until": {
+    "en": "Until {day}",
+    "es": "Hasta el {day}"
+  },
+  "late": {
+    "en": "Late",
+    "es": "Con retraso"
+  },
+  "checkIn": {
+    "en": "Check in {who}",
+    "es": "Hacer el check-in de {who}"
+  },
+  "leaving": {
+    "en": "Leaving",
+    "es": "Por salir"
+  },
+  "openPlanning": {
+    "en": "Open planning",
+    "es": "Abrir planning"
+  },
+  "noCheckOutsPendingToday": {
+    "en": "No check-outs pending today.",
+    "es": "No quedan check-outs hoy."
+  },
+  "checkOut": {
+    "en": "Check-out {day}",
+    "es": "Salida {day}"
+  },
+  "overdue": {
+    "en": "Overdue",
+    "es": "Fuera de plazo"
+  },
+  "sameAsYesterday": {
+    "en": "Same as yesterday",
+    "es": "Igual que ayer"
+  },
+  "hello": {
+    "en": "Hello, {name}",
+    "es": "Hola, {name}"
+  },
+  "team": {
+    "en": "Team",
+    "es": "Equipo"
+  },
+  "categories": {
+    "en": "Categories",
+    "es": "Categorías"
+  },
+  "prices": {
+    "en": "Prices",
+    "es": "Precios"
+  },
+  "hotelName": {
+    "en": "Hotel name",
+    "es": "Nombre del hotel"
+  },
+  "overview": {
+    "en": "Overview",
+    "es": "Resumen"
+  },
+  "import": {
+    "en": "Import",
+    "es": "Importar"
+  },
+  "noHotelYet": {
+    "en": "No hotel yet",
+    "es": "Todavía no hay hotel"
+  },
+  "youNeedAHotelFirst": {
+    "en": "You need a hotel first. Add one from",
+    "es": "Primero necesitas un hotel. Añade uno desde"
+  },
+  "home": {
+    "en": "Home",
+    "es": "Inicio"
+  },
+  "youAreNotInAny": {
+    "en": "You are not in any hotel's team yet. Ask an administrator or a manager to add you.",
+    "es": "Todavía no estás en el equipo de ningún hotel. Pide a un administrador o a un gerente que te añada."
+  },
+  "collectedToday": {
+    "en": "Collected today",
+    "es": "Cobrado hoy"
+  },
+  "newGuests": {
+    "en": "New guests",
+    "es": "Huéspedes nuevos"
+  },
+  "occupancy": {
+    "en": "Occupancy",
+    "es": "Ocupación"
+  },
+  "collectedByDay": {
+    "en": "Collected by day, {currency}",
+    "es": "Cobrado por día, {currency}"
+  },
+  "newGuestsToday": {
+    "en": "New guests today",
+    "es": "Huéspedes nuevos hoy"
+  },
+  "newGuestsByDay": {
+    "en": "New guests by day",
+    "es": "Huéspedes nuevos por día"
+  },
+  "newBookingsToday": {
+    "en": "New bookings today",
+    "es": "Reservas nuevas hoy"
+  },
+  "newBookingsByDay": {
+    "en": "New bookings by day",
+    "es": "Reservas nuevas por día"
+  },
+  "newIn30Days": {
+    "en": "{newHotels} new in 30 days",
+    "es": "{newHotels} nuevos en 30 días"
+  },
+  "guestsOnRecord": {
+    "en": "Guests on record",
+    "es": "Huéspedes registrados"
+  },
+  "bookingsOnRecord": {
+    "en": "Bookings on record",
+    "es": "Reservas registradas"
+  },
+  "ofRooms": {
+    "en": "{sum} of {sum1} rooms",
+    "es": "{sum} de {sum1} habitaciones"
+  },
+  "hotelsToday": {
+    "en": "Hotels today",
+    "es": "Hoteles hoy"
+  },
+  "manager": {
+    "en": "Manager",
+    "es": "Gerente"
+  },
+  "reception": {
+    "en": "Reception",
+    "es": "Recepción"
+  },
+  "resendTheInvitationTo": {
+    "en": "Resend the invitation to {name}",
+    "es": "Reenviar la invitación a {name}"
+  },
+  "you": {
+    "en": "You",
+    "es": "Tú"
+  },
+  "email": {
+    "en": "Email",
+    "es": "Correo"
+  },
+  "role": {
+    "en": "Role",
+    "es": "Rol"
+  },
+  "status": {
+    "en": "Status",
+    "es": "Estado"
+  },
+  "invited": {
+    "en": "Invited",
+    "es": "Invitado"
+  },
+  "active": {
+    "en": "Active",
+    "es": "Activo"
+  },
+  "nobodyIsOnTheTeam": {
+    "en": "Nobody is on the team yet.",
+    "es": "Todavía no hay nadie en el equipo."
+  },
+  "resendTheInvitationTo2": {
+    "en": "Resend the invitation to {name}?",
+    "es": "¿Reenviar la invitación a {name}?"
+  },
+  "aNewLinkGoesTo": {
+    "en": "A new link goes to {email}. The previous one stops working.",
+    "es": "Se envía un enlace nuevo a {email}. El anterior deja de funcionar."
+  },
+  "removeFromThisHotel": {
+    "en": "Remove {name} from this hotel?",
+    "es": "¿Quitar a {name} de este hotel?"
+  },
+  "theyLoseAccessToIt": {
+    "en": "They lose access to it at once.",
+    "es": "Pierde el acceso al momento."
+  },
+  "sendInvitation": {
+    "en": "Send invitation",
+    "es": "Enviar invitación"
+  },
+  "moreThanYesterday": {
+    "en": "{value} more than yesterday",
+    "es": "{value} más que ayer"
+  },
+  "lessThanYesterday": {
+    "en": "{value} less than yesterday",
+    "es": "{value} menos que ayer"
+  },
+  "open": {
+    "en": "Open {name}",
+    "es": "Abrir {name}"
+  },
+  "removeCategory": {
+    "en": "Remove category",
+    "es": "Quitar categoría"
+  },
+  "removeDocument": {
+    "en": "Remove document",
+    "es": "Quitar documento"
+  },
+  "saveDetails": {
+    "en": "Save details",
+    "es": "Guardar datos"
+  },
+  "savePrice": {
+    "en": "Save price",
+    "es": "Guardar precio"
+  },
+  "ownPrice2": {
+    "en": "own price",
+    "es": "precio propio"
+  },
+  "removeRoom3": {
+    "en": "Remove room",
+    "es": "Quitar habitación"
+  },
+  "createHotel": {
+    "en": "Create hotel",
+    "es": "Crear hotel"
+  },
+  "resendInvitation": {
+    "en": "Resend invitation",
+    "es": "Reenviar invitación"
+  },
+  "removeFromHotel": {
+    "en": "Remove from hotel",
+    "es": "Quitar del hotel"
+  },
+  "pricePerNight2": {
+    "en": "Price per night ({currency})",
+    "es": "Precio por noche ({currency})"
+  },
+  "roomsCount": {
+    "en": "rooms",
+    "es": "habitaciones"
+  },
+  "floorsCount": {
+    "en": "floors",
+    "es": "plantas"
+  }
+}

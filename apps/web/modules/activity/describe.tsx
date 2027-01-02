@@ -1,3 +1,5 @@
+import type { useTranslations } from "next-intl";
+import type { Key } from "@/lib/i18n";
 export type Entry = {
   id: string;
   actorName: string;
@@ -8,282 +10,98 @@ export type Entry = {
   createdAt: string;
 };
 
-export const describeEntry = ({ action, detail }: Entry) => {
-  switch (action) {
-    case "change_name":
-      return (
-        <>
-          Changed name from {detail.from} to <b>{detail.to}</b>
-        </>
-      );
-    case "session.started":
-      return "Signed in";
-    case "session.failed":
-      return "Failed sign-in: wrong password";
-    case "password.changed":
-      return "Changed the password";
-    case "password.reset":
-      return "Reset a forgotten password";
-    case "admin.removed":
-      return (
-        <>
-          Removed <b>{detail.email}</b> as administrator
-        </>
-      );
-    case "secondFactor.added":
-      return "Added a passkey";
-    case "secondFactor.removed":
-      return "Removed a passkey";
-    case "avatar.changed":
-      return "Changed the profile photo";
-    case "avatar.removed":
-      return "Removed the profile photo";
-    case "access.revoked":
-      return detail.kind === "app" ? "Revoked an application" : "Closed a browser session";
-    case "admin.invited":
-      return (
-        <>
-          Invited <b>{detail.email}</b> as administrator
-        </>
-      );
-    case "admin.invitationSent":
-      return (
-        <>
-          Sent the invitation to <b>{detail.email}</b>
-        </>
-      );
-    case "admin.invitationCancelled":
-      return (
-        <>
-          Cancelled the invitation for <b>{detail.email}</b>
-        </>
-      );
-    case "admin.joined":
-    case "staff.joined":
-      return "Accepted the invitation and set a password";
-    case "hotel.created":
-      return (
-        <>
-          Created the hotel <b>{detail.hotel}</b>
-        </>
-      );
-    case "hotel.updated":
-      return (
-        <>
-          Changed the details of <b>{detail.hotel}</b>
-        </>
-      );
-    case "staff.invited":
-      return (
-        <>
-          Added {detail.email} to <b>{detail.hotel}</b>
-        </>
-      );
-    case "staff.invitationSent":
-      return (
-        <>
-          Sent the invitation to {detail.email} again, for <b>{detail.hotel}</b>
-        </>
-      );
-    case "staff.removed":
-      return (
-        <>
-          Removed {detail.email} from <b>{detail.hotel}</b>
-        </>
-      );
-    case "category.created":
-      return (
-        <>
-          Added the category <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "category.updated":
-      return (
-        <>
-          Changed the category <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "category.removed":
-      return (
-        <>
-          Removed the category <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "room.created":
-      return (
-        <>
-          Added room <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "room.updated":
-      return (
-        <>
-          Changed room <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "room.removed":
-      return (
-        <>
-          Removed room <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "price.changed":
-      return (
-        <>
-          Set the price of <b>{detail.item}</b> at {detail.hotel} to {detail.price}
-        </>
-      );
-    case "guest.created":
-      return <>Added a guest at {detail.hotel}</>;
-    case "guest.updated":
-      return <>Changed a guest at {detail.hotel}</>;
-    case "guest.removed":
-      return <>Removed a guest from {detail.hotel}</>;
-    case "booking.created":
-      return (
-        <>
-          Booked <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.updated":
-      return (
-        <>
-          Changed the booking of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.cancelled":
-      return (
-        <>
-          Cancelled the booking of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "records.added":
-      return (
-        <>
-          Added {detail.item} to <b>{detail.hotel}</b>
-        </>
-      );
-    case "booking.checkedIn":
-      return (
-        <>
-          Checked in <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.checkedOut":
-      return (
-        <>
-          Checked out <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "charge.added":
-      return (
-        <>
-          Added a charge of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "charge.removed":
-      return (
-        <>
-          Removed a charge of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "payment.added":
-      return (
-        <>
-          Recorded a payment of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "payment.removed":
-      return (
-        <>
-          Removed a payment of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.noShow":
-      return (
-        <>
-          Marked as no-show <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.extended":
-      return (
-        <>
-          Extended the stay of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.reopened":
-      return (
-        <>
-          Took back a step of the booking of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.shortened":
-      return (
-        <>
-          Ended early the stay of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "refund.added":
-      return (
-        <>
-          Recorded a refund of <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "booking.moved":
-      return (
-        <>
-          Changed the room to <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "checkin.configured":
-      return (
-        <>
-          Changed the online check-in settings of <b>{detail.hotel}</b>
-        </>
-      );
-    case "checkin.keyCreated":
-      return (
-        <>
-          Created the API key <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "checkin.keyRemoved":
-      return (
-        <>
-          Removed the API key <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "checkin.linkShared":
-      return (
-        <>
-          Shared a check-in link for <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "document.saved":
-      return (
-        <>
-          Saved the document <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "document.removed":
-      return (
-        <>
-          Removed the document <b>{detail.item}</b> at {detail.hotel}
-        </>
-      );
-    case "ai.switched":
-      return (
-        <>
-          Turned the AI of {detail.hotel} <b>{detail.item}</b>
-        </>
-      );
-    case "ai.limitChanged":
-      return (
-        <>
-          Set the monthly AI limit of {detail.hotel} to <b>{detail.item}</b>
-        </>
-      );
-    default:
-      return action;
-  }
+/** What each recorded action says. */
+const SENTENCES: Record<string, Key> = {
+  change_name: "activity.changedName",
+  "session.started": "activity.signedIn",
+  "session.failed": "activity.failedSignIn",
+  "password.changed": "activity.changedPassword",
+  "password.reset": "activity.resetPassword",
+  "admin.removed": "activity.removedAdmin",
+  "secondFactor.added": "activity.addedPasskey",
+  "secondFactor.removed": "activity.removedPasskey",
+  "avatar.changed": "activity.changedPhoto",
+  "avatar.removed": "activity.removedPhoto",
+  "admin.invited": "activity.invitedAdmin",
+  "admin.invitationSent": "activity.sentAdminInvitation",
+  "admin.invitationCancelled": "activity.cancelledInvitation",
+  "admin.joined": "activity.joined",
+  "hotel.created": "activity.createdHotel",
+  "hotel.updated": "activity.updatedHotel",
+  "staff.invited": "activity.addedStaff",
+  "staff.invitationSent": "activity.resentStaffInvitation",
+  "staff.removed": "activity.removedStaff",
+  "category.created": "activity.addedCategory",
+  "category.updated": "activity.changedCategory",
+  "category.removed": "activity.removedCategory",
+  "room.created": "activity.addedRoom",
+  "room.updated": "activity.changedRoom",
+  "room.removed": "activity.removedRoom",
+  "price.changed": "activity.setPrice",
+  "guest.created": "activity.addedGuest",
+  "guest.updated": "activity.changedGuest",
+  "guest.removed": "activity.removedGuest",
+  "booking.created": "activity.booked",
+  "booking.updated": "activity.changedBooking",
+  "booking.cancelled": "activity.cancelledBooking",
+  "records.added": "activity.addedRecords",
+  "booking.checkedIn": "activity.checkedIn",
+  "booking.checkedOut": "activity.checkedOut",
+  "charge.added": "activity.addedCharge",
+  "charge.removed": "activity.removedCharge",
+  "payment.added": "activity.addedPayment",
+  "payment.removed": "activity.removedPayment",
+  "booking.noShow": "activity.noShow",
+  "booking.extended": "activity.extendedStay",
+  "booking.reopened": "activity.reopenedBooking",
+  "booking.shortened": "activity.shortenedStay",
+  "refund.added": "activity.addedRefund",
+  "booking.moved": "activity.movedRoom",
+  "checkin.configured": "activity.configuredCheckin",
+  "checkin.keyCreated": "activity.createdKey",
+  "checkin.keyRemoved": "activity.removedKey",
+  "checkin.linkShared": "activity.sharedLink",
+  "document.saved": "activity.savedDocument",
+  "document.removed": "activity.removedDocument",
+  "ai.switched": "activity.switchedAi",
+  "ai.limitChanged": "activity.changedAiLimit",
+  "staff.joined": "activity.joined",
+};
+
+const sentenceOf = ({ action, detail }: Entry) => {
+  if (action !== "access.revoked") return SENTENCES[action];
+  return detail.kind === "app" ? "activity.revokedApp" : "activity.closedSession";
+};
+
+const COUNTS = {
+  categories: "common.countCategories",
+  rooms: "common.countRooms",
+  guests: "common.countGuests",
+  bookings: "common.countBookings",
+} as const;
+
+/** What the log keeps in English words, said in the reader's language. */
+const itemOf = ({ action, detail }: Entry, t: ReturnType<typeof useTranslations>) => {
+  if (action === "ai.switched") return t(detail.item === "on" ? "activity.aiOn" : "activity.aiOff");
+  if (action !== "records.added") return detail.item;
+  return Object.entries(COUNTS)
+    .map(
+      ([word, key]) =>
+        [key, Number(new RegExp(`(\\d+) ${word}`).exec(detail.item ?? "")?.[1])] as const,
+    )
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => t(key, { count }))
+    .join(", ");
+};
+
+/** `t` is next-intl's own: its `rich` puts the bold parts where each language wants them. */
+export const describeEntry = (entry: Entry, t: ReturnType<typeof useTranslations>) => {
+  const sentence = sentenceOf(entry);
+  // An action this screen does not know yet shows as recorded.
+  if (!sentence) return entry.action;
+  return t.rich(sentence, {
+    ...entry.detail,
+    item: itemOf(entry, t) ?? "",
+    b: (chunks) => <b>{chunks}</b>,
+  });
 };

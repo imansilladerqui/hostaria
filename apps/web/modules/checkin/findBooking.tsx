@@ -3,12 +3,14 @@
 import { Button, Loading, Panel, TextField } from "@hostaria/design-system";
 import { type FormEvent, useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem } from "@/lib/notice";
 import type { Face } from "./guestApi";
 import { HotelPage } from "./hotelPage";
 
 /** Where a hotel's website sends its guests: code and email, and the link goes to that email. */
 export const FindBooking = () => {
+  const t = useT();
   const [hotelId, setHotelId] = useState<string>();
   const [hotel, setHotel] = useState<Face>();
   const [error, setError] = useState<string>();
@@ -19,9 +21,9 @@ export const FindBooking = () => {
     const id = new URLSearchParams(window.location.search).get("hotel") ?? "";
     setHotelId(id);
     api<Face>(`checkin/hotels/${encodeURIComponent(id)}`).then(setHotel, () =>
-      setError("Online check-in is not available. Contact the hotel."),
+      setError(t("checkin.onlineCheckInIsNot")),
     );
-  }, []);
+  }, [t]);
 
   if (!hotel) return <Loading error={error} />;
 
@@ -43,18 +45,18 @@ export const FindBooking = () => {
   };
 
   return (
-    <HotelPage hotel={hotel} summary={`${hotel.city}. Online check-in.`}>
+    <HotelPage hotel={hotel} summary={t("checkin.onlineCheckIn2", { city: hotel.city })}>
       {sent ? (
         <Panel
-          title="Check your email"
-          description="If there is a booking with that code and email, the link is on its way."
-          action={<Button onClick={() => setSent(false)}>Try again</Button>}
+          title={t("checkin.checkYourEmail")}
+          description={t("checkin.ifThereIsABooking")}
+          action={<Button onClick={() => setSent(false)}>{t("checkin.tryAgain")}</Button>}
         />
       ) : (
-        <Panel title="Find your booking">
+        <Panel title={t("checkin.findYourBooking")}>
           <form onSubmit={submit} className="flex flex-col gap-group">
             <TextField
-              label="Booking code"
+              label={t("checkin.bookingCode")}
               name="code"
               required
               minLength={4}
@@ -63,7 +65,7 @@ export const FindBooking = () => {
               spellCheck={false}
             />
             <TextField
-              label="Email you booked with"
+              label={t("checkin.emailYouBookedWith")}
               name="email"
               type="email"
               required
@@ -72,7 +74,7 @@ export const FindBooking = () => {
               spellCheck={false}
             />
             <Button type="submit" variant="primary" className="self-end" busy={busy}>
-              {busy ? "Sending…" : "Send me the link"}
+              {busy ? t("checkin.sending") : t("checkin.sendMeTheLink")}
             </Button>
           </form>
         </Panel>

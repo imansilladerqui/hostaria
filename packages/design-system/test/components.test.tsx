@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as staticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl";
 import { describe, expect, it } from "vitest";
 import { AppShell, Button, ProposalCard, TextField } from "../src/index.js";
+import { designMessages } from "../src/messages.js";
 
 const noop = () => {};
+
+const renderToStaticMarkup = (ui: ReactNode) =>
+  staticMarkup(
+    <IntlProvider locale="en" messages={{ ds: designMessages.en }} timeZone="UTC">
+      {ui}
+    </IntlProvider>,
+  );
 
 describe("components", () => {
   it("a button does not submit forms unless asked to", () => {

@@ -1,0 +1,186 @@
+{
+  "importAFile": {
+    "en": "Import a file",
+    "es": "Importar un archivo"
+  },
+  "imported": {
+    "en": "Imported",
+    "es": "Importado"
+  },
+  "when": {
+    "en": "When",
+    "es": "Cuándo"
+  },
+  "file": {
+    "en": "File",
+    "es": "Archivo"
+  },
+  "lists": {
+    "en": "Lists",
+    "es": "Contiene"
+  },
+  "added": {
+    "en": "Added",
+    "es": "Añadido"
+  },
+  "by": {
+    "en": "By",
+    "es": "Por"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "seeWhatOfBrought": {
+    "en": "See what {fileName} of {when} brought",
+    "es": "Ver lo que trajo {fileName} del {when}"
+  },
+  "bringRoomsGuestsOrBookings": {
+    "en": "Bring rooms, guests or bookings from another system. Rooms first, then bookings.",
+    "es": "Trae habitaciones, huéspedes o reservas de otro sistema. Primero las habitaciones y después las reservas."
+  },
+  "imports": {
+    "en": "Imports",
+    "es": "Importaciones"
+  },
+  "nothingImportedYet": {
+    "en": "Nothing imported yet.",
+    "es": "Todavía no se ha importado nada."
+  },
+  "importYourFirstFile": {
+    "en": "Import your first file",
+    "es": "Importa tu primer archivo"
+  },
+  "rooms": {
+    "en": "Rooms",
+    "es": "Habitaciones"
+  },
+  "guests": {
+    "en": "Guests",
+    "es": "Huéspedes"
+  },
+  "bookings": {
+    "en": "Bookings",
+    "es": "Reservas"
+  },
+  "roomNumber": {
+    "en": "Room number",
+    "es": "Número de habitación"
+  },
+  "category": {
+    "en": "Category",
+    "es": "Categoría"
+  },
+  "pricePerNight": {
+    "en": "Price per night",
+    "es": "Precio por noche"
+  },
+  "floor": {
+    "en": "Floor",
+    "es": "Planta"
+  },
+  "name": {
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "email": {
+    "en": "Email",
+    "es": "Correo"
+  },
+  "phone": {
+    "en": "Phone",
+    "es": "Teléfono"
+  },
+  "country": {
+    "en": "Country",
+    "es": "País"
+  },
+  "idDocument": {
+    "en": "ID document",
+    "es": "Documento de identidad"
+  },
+  "guestName": {
+    "en": "Guest name",
+    "es": "Nombre del huésped"
+  },
+  "room": {
+    "en": "Room",
+    "es": "Habitación"
+  },
+  "checkIn": {
+    "en": "Check-in",
+    "es": "Entrada"
+  },
+  "checkOut": {
+    "en": "Check-out",
+    "es": "Salida"
+  },
+  "somethingWentWrongTryAgain": {
+    "en": "Something went wrong. Try again.",
+    "es": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "theFileIsTooBig": {
+    "en": "The file is too big: split it",
+    "es": "El archivo es demasiado grande: divídelo"
+  },
+  "csvFileUpTo200": {
+    "en": "CSV file, up to 200 rows",
+    "es": "Archivo CSV, hasta 200 filas"
+  },
+  "hostarIaChoseTheColumns": {
+    "en": "hostar.ia chose the columns from their headers, without reading your data. Check them.",
+    "es": "hostar.ia ha elegido las columnas por sus encabezados, sin leer tus datos. Revísalas."
+  },
+  "theFileLists": {
+    "en": "The file lists",
+    "es": "El archivo contiene"
+  },
+  "optional": {
+    "en": "{label}, optional",
+    "es": "{label}, opcional"
+  },
+  "notInTheFile": {
+    "en": "Not in the file",
+    "es": "No está en el archivo"
+  },
+  "from": {
+    "en": "From",
+    "es": "De"
+  },
+  "rows": {
+    "en": "rows:",
+    "es": "filas:"
+  },
+  "whatIsAlreadyThereStays": {
+    "en": ". What is already there stays as it is.",
+    "es": ". Lo que ya existe se queda como está."
+  },
+  "fixTheseInTheFile": {
+    "en": "Fix these in the file and choose it again:",
+    "es": "Corrige esto en el archivo y elígelo de nuevo:"
+  },
+  "import": {
+    "en": "Import",
+    "es": "Importar"
+  },
+  "checkTheFile": {
+    "en": "Check the file",
+    "es": "Revisar el archivo"
+  },
+  "new": {
+    "en": "New",
+    "es": "Nuevo"
+  },
+  "theFileWasRemovedIts": {
+    "en": "The file was removed: its guests no longer have to be kept.",
+    "es": "El archivo se quitó: ya no hace falta conservar a sus huéspedes."
+  },
+  "theFile": {
+    "en": "The file",
+    "es": "El archivo"
+  },
+  "nothingNew": {
+    "en": "nothing new",
+    "es": "nada nuevo"
+  }
+}

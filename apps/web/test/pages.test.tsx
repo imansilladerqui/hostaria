@@ -11,6 +11,7 @@ import { problem } from "@/lib/notice";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Home as HomePage } from "@/modules/hotels/home";
 import { LoginForm } from "@/modules/platform/loginForm";
+import { english } from "./english";
 import { fakeApi } from "./server";
 
 const passkey = vi.hoisted(() => ({
@@ -19,6 +20,7 @@ const passkey = vi.hoisted(() => ({
 }));
 vi.mock("@simplewebauthn/browser", () => passkey);
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
   useParams: () => ({ uid: "abc" }),
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
@@ -130,11 +132,11 @@ describe("activity", () => {
       "admin.invitationCancelled",
       "admin.joined",
     ];
-    for (const action of actions) expect(describeEntry(entry(1, action))).not.toBe(action);
-    expect(describeEntry(entry(1, "access.revoked", { detail: {} }))).toBe(
+    for (const action of actions) expect(describeEntry(entry(1, action), english)).not.toBe(action);
+    expect(describeEntry(entry(1, "access.revoked", { detail: {} }), english)).toBe(
       "Closed a browser session",
     );
-    expect(describeEntry(entry(1, "something.else"))).toBe("something.else");
+    expect(describeEntry(entry(1, "something.else"), english)).toBe("something.else");
   });
 
   it("shows administrators everything, a page at a time", async () => {

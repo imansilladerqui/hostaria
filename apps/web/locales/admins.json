@@ -1,0 +1,150 @@
+{
+  "invitationSentTo": {
+    "en": "Invitation sent to {email}",
+    "es": "Invitación enviada a {email}"
+  },
+  "noEmailServiceYetNothing": {
+    "en": "No email service yet: nothing was sent. The message is in {savedAs}",
+    "es": "Aún no hay servicio de correo: no se ha enviado nada. El mensaje está en {savedAs}"
+  },
+  "isNoLongerAnAdministrator": {
+    "en": "{email} is no longer an administrator",
+    "es": "{email} ya no es administrador"
+  },
+  "somethingWentWrongTryAgain": {
+    "en": "Something went wrong. Try again.",
+    "es": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "name": {
+    "en": "Name",
+    "es": "Nombre"
+  },
+  "you": {
+    "en": "You",
+    "es": "Tú"
+  },
+  "email": {
+    "en": "Email",
+    "es": "Correo"
+  },
+  "status": {
+    "en": "Status",
+    "es": "Estado"
+  },
+  "invited": {
+    "en": "Invited",
+    "es": "Invitado"
+  },
+  "active": {
+    "en": "Active",
+    "es": "Activo"
+  },
+  "actions": {
+    "en": "Actions",
+    "es": "Acciones"
+  },
+  "resendTheInvitationTo": {
+    "en": "Resend the invitation to {name}",
+    "es": "Reenviar la invitación a {name}"
+  },
+  "cancelTheInvitationOf": {
+    "en": "Cancel the invitation of {name}",
+    "es": "Cancelar la invitación de {name}"
+  },
+  "remove": {
+    "en": "Remove {name}",
+    "es": "Quitar a {name}"
+  },
+  "administrators": {
+    "en": "Administrators",
+    "es": "Administradores"
+  },
+  "sendThisLinkTo": {
+    "en": "Send this link to {email}",
+    "es": "Envía este enlace a {email}"
+  },
+  "itLetsThemChooseA": {
+    "en": "It lets them choose a password. It works once, for 24 hours, and is not shown again.",
+    "es": "Le permite elegir una contraseña. Sirve una vez, durante 24 horas, y no se vuelve a mostrar."
+  },
+  "invitationLink": {
+    "en": "Invitation link",
+    "es": "Enlace de invitación"
+  },
+  "linkCopied": {
+    "en": "Link copied",
+    "es": "Enlace copiado"
+  },
+  "sendByEmail": {
+    "en": "Send by email",
+    "es": "Enviar por correo"
+  },
+  "done": {
+    "en": "Done",
+    "es": "Listo"
+  },
+  "addAdministrator": {
+    "en": "Add administrator",
+    "es": "Añadir administrador"
+  },
+  "resendTheInvitationTo2": {
+    "en": "Resend the invitation to {name}?",
+    "es": "¿Reenviar la invitación a {name}?"
+  },
+  "aNewLinkGoesTo": {
+    "en": "A new link goes to {email}. The previous one stops working.",
+    "es": "Se envía un enlace nuevo a {email}. El anterior deja de funcionar."
+  },
+  "cancelTheInvitationOf2": {
+    "en": "Cancel the invitation of {name}?",
+    "es": "¿Cancelar la invitación de {name}?"
+  },
+  "theLinkStopsWorkingAnd": {
+    "en": "The link stops working and the account is deleted.",
+    "es": "El enlace deja de funcionar y la cuenta se borra."
+  },
+  "remove2": {
+    "en": "Remove {name}?",
+    "es": "¿Quitar a {name}?"
+  },
+  "theirAccountIsDeletedAnd": {
+    "en": "Their account is deleted and they are signed out at once.",
+    "es": "Su cuenta se borra y se cierra su sesión al momento."
+  },
+  "youWillConfirmItWith": {
+    "en": "You will confirm it with your passkey.",
+    "es": "Lo confirmarás con tu llave de acceso."
+  },
+  "confirmWithYourPassword": {
+    "en": "Confirm with your password",
+    "es": "Confirma con tu contraseña"
+  },
+  "addAnAdministrator": {
+    "en": "Add an administrator",
+    "es": "Añadir un administrador"
+  },
+  "theyWillBeAbleTo": {
+    "en": "They will be able to do everything you can.",
+    "es": "Podrá hacer todo lo que tú puedes."
+  },
+  "yourPassword": {
+    "en": "Your password",
+    "es": "Tu contraseña"
+  },
+  "createInvitationLink": {
+    "en": "Create invitation link",
+    "es": "Crear enlace de invitación"
+  },
+  "resendInvitation": {
+    "en": "Resend invitation",
+    "es": "Reenviar invitación"
+  },
+  "cancelInvitation": {
+    "en": "Cancel invitation",
+    "es": "Cancelar invitación"
+  },
+  "removeAdministrator": {
+    "en": "Remove administrator",
+    "es": "Quitar administrador"
+  }
+}

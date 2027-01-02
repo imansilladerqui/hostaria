@@ -2,6 +2,7 @@
 
 import { Button, Panel } from "@hostaria/design-system";
 import { type ChangeEvent, useRef } from "react";
+import { useT } from "@/lib/i18n";
 import { problem } from "@/lib/notice";
 import type { Screen } from "@/modules/hotels/hotelScreen";
 import { logoImage } from "./logoImage";
@@ -15,14 +16,14 @@ export type Settings = {
 
 /** The server's list, each dark enough for white text. Nothing chosen is ours, the first. */
 const COLORS = [
-  { value: null, name: "Indigo", swatch: "#5b46e0" },
-  { value: "#0f766e", name: "Teal", swatch: "#0f766e" },
-  { value: "#166534", name: "Green", swatch: "#166534" },
-  { value: "#9a3412", name: "Terracotta", swatch: "#9a3412" },
-  { value: "#9f1239", name: "Wine", swatch: "#9f1239" },
-  { value: "#6b21a8", name: "Purple", swatch: "#6b21a8" },
-  { value: "#1f2937", name: "Charcoal", swatch: "#1f2937" },
-];
+  { value: null, name: "checkin.indigo", swatch: "#5b46e0" },
+  { value: "#0f766e", name: "checkin.teal", swatch: "#0f766e" },
+  { value: "#166534", name: "checkin.green", swatch: "#166534" },
+  { value: "#9a3412", name: "checkin.terracotta", swatch: "#9a3412" },
+  { value: "#9f1239", name: "checkin.wine", swatch: "#9f1239" },
+  { value: "#6b21a8", name: "checkin.purple", swatch: "#6b21a8" },
+  { value: "#1f2937", name: "checkin.charcoal", swatch: "#1f2937" },
+] as const;
 
 /** How the guest's pages look for this hotel. */
 export const Appearance = ({
@@ -34,6 +35,7 @@ export const Appearance = ({
   busy: boolean;
   run: Screen<unknown>["run"];
 }) => {
+  const t = useT();
   const picker = useRef<HTMLInputElement>(null);
 
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -43,47 +45,58 @@ export const Appearance = ({
     if (!file) return;
     try {
       const image = await logoImage(file);
-      await run({ path: "checkin/logo", method: "PUT", body: { image }, done: "Logo saved" });
+      await run({
+        path: "checkin/logo",
+        method: "PUT",
+        body: { image },
+        done: t("checkin.logoSaved"),
+      });
     } catch (cause) {
       problem(cause);
     }
   };
 
   return (
-    <Panel title="Your hotel's look" description="On the pages your guests open.">
+    <Panel title={t("checkin.yourHotelSLook")} description={t("checkin.onThePagesYourGuests")}>
       <div className="flex flex-wrap items-center gap-item">
         {settings.logo ? (
           // biome-ignore lint/performance/noImgElement: a data URL, there is nothing to optimise
-          <img src={settings.logo} alt="Your logo" className="h-12 w-auto object-contain" />
+          <img
+            src={settings.logo}
+            alt={t("checkin.yourLogo")}
+            className="h-12 w-auto object-contain"
+          />
         ) : null}
         <Button busy={busy} onClick={() => picker.current?.click()}>
-          {settings.logo ? "Change logo" : "Upload logo"}
+          {settings.logo ? t("checkin.changeLogo") : t("checkin.uploadLogo")}
         </Button>
         {settings.logo ? (
           <Button
             busy={busy}
-            onClick={() => run({ path: "checkin/logo", method: "DELETE", done: "Logo removed" })}
+            onClick={() =>
+              run({ path: "checkin/logo", method: "DELETE", done: t("checkin.logoRemoved") })
+            }
           >
-            Remove logo
+            {t("checkin.removeLogo")}
           </Button>
         ) : null}
         <input
           ref={picker}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label="Hotel logo"
+          aria-label={t("checkin.hotelLogo")}
           onChange={upload}
           hidden
         />
       </div>
       <fieldset className="mt-group flex flex-wrap gap-near">
-        <legend className="mb-near font-semibold">Colour</legend>
+        <legend className="mb-near font-semibold">{t("checkin.colour")}</legend>
         {COLORS.map((color) => (
           <button
             key={color.name}
             type="button"
-            aria-label={color.name}
-            title={color.name}
+            aria-label={t(color.name)}
+            title={t(color.name)}
             aria-pressed={settings.color === color.value}
             disabled={busy}
             style={{ background: color.swatch }}
@@ -97,7 +110,7 @@ export const Appearance = ({
                   roomChoice: settings.roomChoice,
                   color: color.value,
                 },
-                done: "Saved",
+                done: t("checkin.saved"),
               })
             }
           />

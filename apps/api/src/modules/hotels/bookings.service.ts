@@ -3,6 +3,7 @@ import { and, asc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Executor } from "../../kernel/db/client.js";
 import type { Actor } from "../../kernel/http/actor.js";
+import { guestLanguage } from "../../kernel/mail/language.js";
 import { MailClient } from "../../kernel/mail/mailClient.js";
 import { ActivityService } from "../activity/index.js";
 import {
@@ -23,6 +24,7 @@ import {
   categories,
   charges,
   guests,
+  hotels,
   payments,
   rooms,
 } from "./schema.js";
@@ -257,15 +259,18 @@ export class BookingsService implements OnModuleInit {
           price: bookings.price,
           status: bookings.status,
           code: bookings.code,
+          country: guests.country,
+          timezone: hotels.timezone,
         })
         .from(bookings)
+        .innerJoin(hotels, eq(hotels.id, bookings.hotelId))
         .innerJoin(guests, eq(guests.id, bookings.guestId))
         .innerJoin(rooms, eq(rooms.id, bookings.roomId))
         .innerJoin(categories, eq(categories.id, rooms.categoryId))
         .where(and(eq(bookings.hotelId, hotel.id), eq(bookings.id, bookingId))),
     );
     if (!stay?.email || ["cancelled", "no_show", "checked_out"].includes(stay.status)) return;
-    const { email: to, status: _, ...details } = stay;
+    const { email: to, status: _, country, timezone, ...details } = stay;
     const action = await this.stays.confirmationAction(hotel.id, bookingId);
     const message = bookingConfirmationMail({
       ...details,
@@ -274,6 +279,7 @@ export class BookingsService implements OnModuleInit {
       hotel: hotel.name,
       city: hotel.city,
       currency: hotel.currency,
+      language: guestLanguage(country, timezone),
     });
     try {
       await this.mail.send(message);

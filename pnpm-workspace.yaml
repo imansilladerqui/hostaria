@@ -10,6 +10,7 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  "@parcel/watcher": false
 
 # drizzle-kit still asks for an old esbuild with a known flaw (GHSA-67mh-4wv8-2f99).
 overrides:

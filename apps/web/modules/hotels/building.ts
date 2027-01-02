@@ -1,4 +1,5 @@
 import type { RoomKind, StripDay } from "@hostaria/design-system";
+import { locale } from "@/lib/locale";
 import { type Booking, type Desk, isLive, isOff } from "./desk";
 
 /** The hotel seen as a building on one day: what happens in each room. No React here. */
@@ -53,7 +54,7 @@ export const stripDays = (start: string, desk: Desk, length = 14): StripDay[] =>
     const taken = desk.rooms.filter((room) => isTaken(roomOnDay(room.id, date, desk).kind)).length;
     const at = new Date(date);
     const format = (options: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(at);
+      new Intl.DateTimeFormat(locale(), { ...options, timeZone: "UTC" }).format(at);
     return {
       date,
       label: `${format({ weekday: "short" })} ${at.getUTCDate()}`,

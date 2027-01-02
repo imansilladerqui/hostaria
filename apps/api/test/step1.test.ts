@@ -73,6 +73,7 @@ describe("signed out", () => {
   it.each([
     ["GET", "/api/me"],
     ["PATCH", "/api/me/name"],
+    ["PATCH", "/api/me/look"],
     ["GET", "/api/connections"],
     ["GET", "/api/proposals"],
     ["GET", "/api/activity"],
@@ -111,6 +112,22 @@ describe("screen", () => {
     expect(log).toMatchObject([{ channel: "ui", detail: { from: ADMIN.name, to: "Jane D." } }]);
     await browser.request("/api/session", { method: "DELETE" });
     expect((await browser.request("/api/me")).status).toBe(401);
+  });
+
+  it("keeps the language and theme in the account, for whatever browser they use next", async () => {
+    const browser = await signedIn();
+    const save = (body: unknown) => browser.request("/api/me/look", { method: "PATCH", body });
+    expect((await save({ language: "fr" })).status).toBe(422);
+    expect((await save({})).status).toBe(422);
+    expect((await save({ language: "es", theme: "dark" })).status).toBe(204);
+    expect((await save({ theme: "light" })).status).toBe(204);
+
+    const other = new Browser();
+    const signIn = await other.login();
+    expect(signIn.headers.getSetCookie().join()).toMatch(/lang=es;.*theme=light;/);
+    const me = await other.request("/api/me");
+    expect(await me.json()).toMatchObject({ language: "es", theme: "light" });
+    expect(me.headers.getSetCookie().join()).toContain("lang=es;");
   });
 
   it("rejects changes asked from another website", async () => {

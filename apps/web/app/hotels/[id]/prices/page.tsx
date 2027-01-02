@@ -3,30 +3,32 @@
 import { type Column, IconButton, Panel, Table, TextField } from "@hostaria/design-system";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useT } from "@/lib/i18n";
 import { FieldsForm } from "@/modules/hotels/fieldsForm";
 import { HotelScreen, type Screen } from "@/modules/hotels/hotelScreen";
 import { type Category, type Inventory, money, toPrice } from "@/modules/hotels/inventory";
 
 const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
+  const t = useT();
   const { currency } = inventory;
   const edit = (category: Category) =>
     ask({
-      title: `Price of ${category.name}`,
+      title: t("hotels.priceOf", { name: category.name }),
       fields: (send) => (
         <FieldsForm
-          submit="Save price"
+          submit={t("hotels.savePrice")}
           busy={busy}
           onSubmit={({ price }) =>
             send({
               path: `categories/${category.id}/price`,
               method: "PUT",
               body: { price: toPrice(price) },
-              done: "Price saved",
+              done: t("hotels.priceSaved"),
             })
           }
         >
           <TextField
-            label={`Price per night (${currency})`}
+            label={t("hotels.pricePerNight2", { currency })}
             name="price"
             type="number"
             inputMode="decimal"
@@ -41,10 +43,16 @@ const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
 
   const { id } = useParams<{ id: string }>();
   const columns: Column<Category>[] = [
-    { key: "name", header: "Category", value: (row) => row.name, sortable: true, filter: "text" },
+    {
+      key: "name",
+      header: t("hotels.category"),
+      value: (row) => row.name,
+      sortable: true,
+      filter: "text",
+    },
     {
       key: "price",
-      header: "Price per night",
+      header: t("hotels.pricePerNight"),
       value: (row) => row.price ?? 0,
       render: (row) => money(row.price, currency),
       sortable: true,
@@ -53,24 +61,28 @@ const Prices = ({ data: inventory, busy, ask }: Screen<Inventory>) => {
   if (inventory.canManage) {
     columns.push({
       key: "actions",
-      header: "Actions",
+      header: t("hotels.actions"),
       value: () => "",
       render: (row) => (
-        <IconButton icon="open" label={`Set the price of ${row.name}`} onClick={() => edit(row)} />
+        <IconButton
+          icon="open"
+          label={t("hotels.setThePriceOf", { name: row.name })}
+          onClick={() => edit(row)}
+        />
       ),
     });
   }
 
   return (
-    <Panel description="What a night costs in each category. A room can have a price of its own.">
+    <Panel description={t("hotels.whatANightCostsIn")}>
       <Table
-        caption="Default prices"
+        caption={t("hotels.defaultPrices")}
         columns={columns}
         rows={inventory.categories}
         rowKey={(row) => row.id}
         pageSize={20}
-        empty="Add a category first."
-        emptyAction={<Link href={`/hotels/${id}/categories`}>Go to categories</Link>}
+        empty={t("hotels.addACategoryFirst")}
+        emptyAction={<Link href={`/hotels/${id}/categories`}>{t("hotels.goToCategories")}</Link>}
       />
     </Panel>
   );

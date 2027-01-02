@@ -3,6 +3,7 @@
 import { Button, Panel, TextArea } from "@hostaria/design-system";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { problem, success } from "@/lib/notice";
 
 export type Memory = { id: string; note: string };
@@ -19,6 +20,7 @@ export const MemoryCard = ({
   onKept: (memory: Memory) => void;
   onDone: () => void;
 }) => {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const path = `hotels/${encodeURIComponent(hotelId)}/assistant/memories`;
 
@@ -28,7 +30,7 @@ export const MemoryCard = ({
     setBusy(true);
     try {
       onKept(await api<Memory>(path, "POST", fields));
-      success("Remembered");
+      success(t("assistant.remembered"));
       onDone();
     } catch (cause) {
       problem(cause);
@@ -38,10 +40,10 @@ export const MemoryCard = ({
 
   return (
     <div className="animate-rise">
-      <Panel title="Remember this?" description="Only for you, in this hotel.">
+      <Panel title={t("assistant.rememberThis")} description={t("assistant.onlyForYouInThis")}>
         <form onSubmit={submit} className="grid gap-group">
           <TextArea
-            label="Note"
+            label={t("assistant.note")}
             name="note"
             defaultValue={note}
             minLength={3}
@@ -50,9 +52,9 @@ export const MemoryCard = ({
             required
           />
           <div className="flex justify-end gap-near">
-            <Button onClick={onDone}>Discard</Button>
+            <Button onClick={onDone}>{t("assistant.discard")}</Button>
             <Button type="submit" variant="primary" busy={busy}>
-              Remember
+              {t("assistant.remember")}
             </Button>
           </div>
         </form>

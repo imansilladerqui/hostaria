@@ -2,28 +2,30 @@
 
 import { Button, ProposalCard } from "@hostaria/design-system";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 /** Nothing is saved: it shows that a change waits for a person. */
 export const ExampleProposal = () => {
+  const t = useT();
   const [answer, setAnswer] = useState<string>();
 
   if (answer) {
     return (
       <div role="status" className="flex flex-col gap-item rounded-panel bg-ground p-section">
         <p className="font-semibold">{answer}</p>
-        <Button onClick={() => setAnswer(undefined)}>Show the proposal again</Button>
+        <Button onClick={() => setAnswer(undefined)}>{t("landing.showTheProposalAgain")}</Button>
       </div>
     );
   }
 
   return (
     <ProposalCard
-      proposedBy="your assistant"
-      title="Change the name on the account"
-      from="Front desk"
-      to="Night reception"
-      onConfirm={() => setAnswer("Confirmed. In hostar.ia the change would be applied now.")}
-      onDiscard={() => setAnswer("Discarded. Nothing changed.")}
+      proposedBy={t("landing.yourAssistant")}
+      title={t("landing.changeTheNameOnThe")}
+      from={t("landing.frontDesk")}
+      to={t("landing.nightReception")}
+      onConfirm={() => setAnswer(t("landing.confirmedInHostarIaThe"))}
+      onDiscard={() => setAnswer(t("landing.discardedNothingChanged"))}
     />
   );
 };

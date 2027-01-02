@@ -3,9 +3,11 @@
 import { Avatar, Badge, Button, TextField } from "@hostaria/design-system";
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import type { User } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 /** Only offers to save once there is something to save. */
 const NameForm = ({ current, onSave }: { current: string; onSave: (name: string) => void }) => {
+  const t = useT();
   const [name, setName] = useState(current);
   const changed = name.trim() !== current;
 
@@ -17,7 +19,7 @@ const NameForm = ({ current, onSave }: { current: string; onSave: (name: string)
   return (
     <form className="flex w-full items-end gap-item md:w-auto md:min-w-96" onSubmit={submit}>
       <TextField
-        label="Your name"
+        label={t("account.yourName")}
         name="name"
         autoComplete="name"
         value={name}
@@ -28,7 +30,7 @@ const NameForm = ({ current, onSave }: { current: string; onSave: (name: string)
         className="min-w-0 flex-1"
       />
       <Button type="submit" variant="primary" disabled={!changed}>
-        Save name
+        {t("account.saveName")}
       </Button>
     </form>
   );
@@ -46,6 +48,7 @@ export const ProfileHeader = ({
   onPhoto: (file: File) => void;
   onRemovePhoto: () => void;
 }) => {
+  const t = useT();
   const picker = useRef<HTMLInputElement>(null);
 
   const choose = (event: ChangeEvent<HTMLInputElement>) => {
@@ -64,19 +67,21 @@ export const ProfileHeader = ({
           <p className="truncate text-muted">{user.email}</p>
           {user.isAdmin ? (
             <span>
-              <Badge tone="action">Administrator</Badge>
+              <Badge tone="action">{t("account.administrator")}</Badge>
             </span>
           ) : null}
           <div className="mt-near flex flex-wrap gap-near">
             <Button onClick={() => picker.current?.click()}>
-              {user.avatarUrl ? "Change photo" : "Upload photo"}
+              {user.avatarUrl ? t("account.changePhoto") : t("account.uploadPhoto")}
             </Button>
-            {user.avatarUrl ? <Button onClick={onRemovePhoto}>Remove photo</Button> : null}
+            {user.avatarUrl ? (
+              <Button onClick={onRemovePhoto}>{t("account.removePhoto")}</Button>
+            ) : null}
             <input
               ref={picker}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              aria-label="Profile photo"
+              aria-label={t("account.profilePhoto")}
               onChange={choose}
               hidden
             />

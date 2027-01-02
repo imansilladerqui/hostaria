@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { Budgets } from "@/modules/assistant/budgets";
 import { set } from "./choose";
+import { english } from "./english";
 import { fakeApi } from "./server";
 
 afterEach(cleanup);
@@ -38,8 +40,8 @@ describe("AI spending on screen", () => {
     const entry = { action: "ai.limitChanged", detail: { hotel: "Hotel Mar", item: "$2.00" } };
     render(
       <>
-        <p>{describeEntry(entry as unknown as Entry)}</p>
-        <p>{describeEntry(off as unknown as Entry)}</p>
+        <p>{describeEntry(entry as unknown as Entry, english)}</p>
+        <p>{describeEntry(off as unknown as Entry, english)}</p>
       </>,
     );
     expect(screen.getByText(/Turned the AI/)).toBeDefined();

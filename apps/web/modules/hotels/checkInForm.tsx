@@ -1,27 +1,29 @@
+import type { T } from "@/lib/i18n";
 import type { Booking, Guest } from "./desk";
 import { FieldsForm } from "./fieldsForm";
 import { GuestFields, toGuest } from "./guestFields";
 import type { Screen } from "./hotelScreen";
 
 /** Opens the check-in: the guest's details are completed and the stay starts, together. */
-export const askCheckIn = <T,>(
-  ask: Screen<T>["ask"],
+export const askCheckIn = <Data,>(
+  t: T,
+  ask: Screen<Data>["ask"],
   booking: Booking,
   guest: Guest | undefined,
   busy: boolean,
 ) =>
   ask({
-    title: `Check in ${guest?.name}`,
+    title: t("bookings.checkInNamed", { name: guest?.name ?? "" }),
     fields: (send) => (
       <FieldsForm
-        submit="Check in"
+        submit={t("bookings.checkIn3")}
         busy={busy}
         onSubmit={(fields) =>
           send({
             path: `bookings/${booking.id}/check-in`,
             method: "POST",
             body: toGuest(fields),
-            done: "Checked in",
+            done: t("bookings.checkedIn"),
           })
         }
       >

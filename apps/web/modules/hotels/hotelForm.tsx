@@ -2,6 +2,7 @@
 
 import { Button, SelectField, TextField } from "@hostaria/design-system";
 import type { FormEvent } from "react";
+import { useT } from "@/lib/i18n";
 
 export type HotelFields = { name: string; city: string; timezone: string; currency: string };
 
@@ -26,6 +27,7 @@ export const HotelForm = ({
   busy: boolean;
   onSubmit: (hotel: Record<string, FormDataEntryValue>, form: HTMLFormElement) => void;
 }) => {
+  const t = useT();
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit(Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget);
@@ -33,7 +35,7 @@ export const HotelForm = ({
   return (
     <form onSubmit={send} className="grid items-start gap-group sm:grid-cols-2">
       <TextField
-        label="Hotel name"
+        label={t("hotels.hotelName")}
         name="name"
         autoComplete="off"
         defaultValue={hotel.name}
@@ -42,7 +44,7 @@ export const HotelForm = ({
         required
       />
       <TextField
-        label="City"
+        label={t("hotels.city")}
         name="city"
         autoComplete="off"
         defaultValue={hotel.city}
@@ -50,10 +52,10 @@ export const HotelForm = ({
         maxLength={120}
         required
       />
-      <SelectField label="Time zone" name="timezone" defaultValue={hotel.timezone}>
+      <SelectField label={t("hotels.timeZone")} name="timezone" defaultValue={hotel.timezone}>
         {options("timeZone", hotel.timezone)}
       </SelectField>
-      <SelectField label="Currency" name="currency" defaultValue={hotel.currency}>
+      <SelectField label={t("hotels.currency")} name="currency" defaultValue={hotel.currency}>
         {options("currency", hotel.currency)}
       </SelectField>
       <Button

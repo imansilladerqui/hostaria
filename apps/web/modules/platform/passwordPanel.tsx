@@ -3,6 +3,7 @@
 import { Button, Panel, PasswordField } from "@hostaria/design-system";
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { confirmWithPasskey } from "./confirmWithPasskey";
 
 /** A new password, proven with the current one or with the passkey. */
@@ -13,6 +14,7 @@ export const PasswordPanel = ({
   hasPasskey: boolean;
   onChange: (action: () => Promise<unknown>, done: string) => Promise<boolean>;
 }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -23,20 +25,20 @@ export const PasswordPanel = ({
     const done = await onChange(async () => {
       const proof = hasPasskey ? await confirmWithPasskey() : { password: form.get("current") };
       await api("password", "POST", { ...proof, newPassword: form.get("newPassword") });
-    }, "Password changed");
+    }, t("account.passwordChanged"));
     setBusy(false);
     if (done) setOpen(false);
   };
 
   return (
-    <Panel title="Password" description="Changing it signs out your other browsers.">
+    <Panel title={t("account.password")} description={t("account.changingItSignsOutYour")}>
       {open ? (
         <form onSubmit={submit} className="grid items-start gap-group sm:grid-cols-2">
           {hasPasskey ? (
-            <p className="text-muted sm:col-span-2">You will confirm it with your passkey.</p>
+            <p className="text-muted sm:col-span-2">{t("account.youWillConfirmItWith")}</p>
           ) : (
             <PasswordField
-              label="Current password"
+              label={t("account.currentPassword")}
               name="current"
               autoComplete="current-password"
               required
@@ -44,7 +46,7 @@ export const PasswordPanel = ({
             />
           )}
           <PasswordField
-            label="New password"
+            label={t("account.newPassword")}
             name="newPassword"
             autoComplete="new-password"
             minLength={14}
@@ -52,16 +54,16 @@ export const PasswordPanel = ({
           />
           <div className="mt-item flex justify-end gap-near sm:col-span-2">
             <Button type="submit" variant="primary" busy={busy}>
-              Save password
+              {t("account.savePassword")}
             </Button>
             <Button busy={busy} onClick={() => setOpen(false)}>
-              Cancel
+              {t("account.cancel")}
             </Button>
           </div>
         </form>
       ) : (
         <span>
-          <Button onClick={() => setOpen(true)}>Change password</Button>
+          <Button onClick={() => setOpen(true)}>{t("account.changePassword")}</Button>
         </span>
       )}
     </Panel>

@@ -123,6 +123,8 @@ export class StaffService implements OnModuleInit {
       inviterName: actor.user.name,
       hotel: hotel.name,
       role: input.role,
+      // Someone new has not chosen yet: the language of whoever invites them.
+      language: await this.people.languageOf(invited ? actor.user.id : userId, executor),
     };
     const message: Mail = url
       ? staffInvitationMail({ ...content, link: url })
@@ -152,6 +154,7 @@ export class StaffService implements OnModuleInit {
         hotel: hotel.name,
         role: member.role,
         link: this.people.invitationUrl(token),
+        language: await this.people.languageOf(actor.user.id),
       }),
     );
     await this.people.replaceInvitation(userId, token);

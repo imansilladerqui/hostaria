@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DocumentsPage from "@/app/hotels/[id]/documents/page";
 import { describeEntry, type Entry } from "@/modules/activity/describe";
 import { set } from "./choose";
+import { english } from "./english";
 import { fakeApi } from "./server";
 
 vi.mock("next/navigation", () => ({
@@ -55,8 +57,8 @@ describe("the documents of a hotel", () => {
       ({ action, detail: { hotel: "Hotel Mar", item: "Parking" } }) as unknown as Entry;
     render(
       <>
-        <p>{describeEntry(entry("document.saved"))}</p>
-        <p>{describeEntry(entry("document.removed"))}</p>
+        <p>{describeEntry(entry("document.saved"), english)}</p>
+        <p>{describeEntry(entry("document.removed"), english)}</p>
       </>,
     );
     expect(screen.getByText(/Saved the document/)).toBeDefined();

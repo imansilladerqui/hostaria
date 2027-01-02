@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { Spark } from "./brand.js";
 import { Button } from "./button.js";
+import { useT } from "./language.js";
 import { SelectField } from "./select.js";
 
 type Value = string | number | Date;
@@ -106,6 +107,7 @@ const Filters = <Row,>({
   filters: Record<string, Filter>;
   onChange: (key: string, filter: Filter) => void;
 }) => {
+  const t = useT();
   const id = useId();
   const field = (key: string, label: string, control: (id: string) => ReactNode) => (
     <div key={key} className="flex min-w-0 flex-col gap-near">
@@ -123,7 +125,7 @@ const Filters = <Row,>({
         const name = column.header.toLocaleLowerCase();
         const set = (change: Filter) => onChange(column.key, { ...current, ...change });
         if (column.filter === "text") {
-          return field(column.key, `Filter by ${name}`, (inputId) => (
+          return field(column.key, t("ds.filterBy", { name }), (inputId) => (
             <input
               id={inputId}
               type="search"
@@ -139,11 +141,11 @@ const Filters = <Row,>({
           return (
             <SelectField
               key={column.key}
-              label={`Filter by ${name}`}
+              label={t("ds.filterBy", { name })}
               value={current.is ?? ""}
               onChange={(event) => set({ is: event.target.value })}
             >
-              <option value="">All</option>
+              <option value="">{t("ds.all")}</option>
               {options.map((option) => (
                 <option key={option} value={option}>
                   {option}
@@ -156,15 +158,19 @@ const Filters = <Row,>({
           const first = rows[0];
           const type = first && column.value(first) instanceof Date ? "date" : "number";
           return (["from", "to"] as const).map((edge) =>
-            field(`${column.key}-${edge}`, `${column.header} ${edge}`, (inputId) => (
-              <input
-                id={inputId}
-                type={type}
-                value={current[edge] ?? ""}
-                onChange={(event) => set({ [edge]: event.target.value })}
-                className={FIELD}
-              />
-            )),
+            field(
+              `${column.key}-${edge}`,
+              t(edge === "from" ? "ds.rangeFrom" : "ds.rangeTo", { column: column.header }),
+              (inputId) => (
+                <input
+                  id={inputId}
+                  type={type}
+                  value={current[edge] ?? ""}
+                  onChange={(event) => set({ [edge]: event.target.value })}
+                  className={FIELD}
+                />
+              ),
+            ),
           );
         }
         return [];
@@ -216,10 +222,12 @@ export const Table = <Row,>({
   rowKey,
   pageSize = 20,
   initialSort,
-  empty = "Nothing here yet.",
+  empty: emptyText,
   emptyAction,
   initialFilters,
 }: TableProps<Row>) => {
+  const t = useT();
+  const empty = emptyText ?? t("ds.nothingHereYet");
   const [sort, setSort] = useState(initialSort);
   const [filters, setFilters] = useState<Record<string, Filter>>(() =>
     Object.fromEntries(Object.entries(initialFilters ?? {}).map(([key, is]) => [key, { is }])),
@@ -324,17 +332,20 @@ export const Table = <Row,>({
           ))}
         </tbody>
       </table>
-      {filtered.length === 0 ? <p className="text-muted">No rows match the filters.</p> : null}
+      {filtered.length === 0 ? <p className="text-muted">{t("ds.noRowsMatchTheFilters")}</p> : null}
       {filtered.length > size ? (
-        <nav aria-label={`${caption} pages`} className="flex flex-wrap items-center gap-item">
+        <nav
+          aria-label={t("ds.pages", { caption })}
+          className="flex flex-wrap items-center gap-item"
+        >
           <span aria-live="polite" className="text-muted">
-            {current * size + 1}–{current * size + visible.length} of {filtered.length}
+            {current * size + 1}–{current * size + visible.length} {t("ds.of")} {filtered.length}
           </span>
           <Button disabled={current === 0} onClick={() => setPage(current - 1)}>
-            Previous
+            {t("ds.previous")}
           </Button>
           <Button disabled={current === pages - 1} onClick={() => setPage(current + 1)}>
-            Next
+            {t("ds.next")}
           </Button>
         </nav>
       ) : null}
