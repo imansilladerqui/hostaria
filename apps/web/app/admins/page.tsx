@@ -117,10 +117,10 @@ const AdminsPage = () => {
       header: "Name",
       value: (admin) => admin.name,
       render: (admin) => (
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 items-center gap-item">
           <Avatar name={admin.name} />
           <span className="min-w-0 wrap-anywhere">
-            <b className="mr-2">{admin.name}</b>
+            <b className="mr-near">{admin.name}</b>
             {admin.id === myId ? <Badge tone="ok">You</Badge> : null}
           </span>
         </span>
@@ -153,7 +153,7 @@ const AdminsPage = () => {
       value: () => "",
       render: (admin) =>
         admin.invited ? (
-          <span className="flex gap-2">
+          <span className="flex gap-near">
             <IconButton
               icon="resend"
               label={`Resend the invitation to ${admin.name}`}
@@ -192,7 +192,7 @@ const AdminsPage = () => {
             value={link.url}
             onCopy={() => success("Link copied")}
           />
-          <span className="flex gap-2">
+          <span className="flex gap-near">
             <Button variant="primary" busy={busy} onClick={() => send(link)}>
               Send by email
             </Button>
@@ -276,7 +276,7 @@ const AdminsPage = () => {
             setAddError(undefined);
           }}
         >
-          <form className="grid items-start gap-4 sm:grid-cols-2" onSubmit={invite}>
+          <form className="grid items-start gap-group sm:grid-cols-2" onSubmit={invite}>
             <TextField
               label="Name"
               name="name"
@@ -307,7 +307,7 @@ const AdminsPage = () => {
               type="submit"
               variant="primary"
               busy={busy}
-              className="mt-3 justify-self-end sm:col-span-2"
+              className="mt-item justify-self-end sm:col-span-2"
             >
               Create invitation link
             </Button>

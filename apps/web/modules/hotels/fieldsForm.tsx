@@ -20,10 +20,10 @@ export const FieldsForm = ({
     onSubmit(Object.fromEntries(new FormData(event.currentTarget)));
   };
   return (
-    <form onSubmit={send} className="grid items-start gap-4 sm:grid-cols-2">
+    <form onSubmit={send} className="grid items-start gap-group sm:grid-cols-2">
       {children}
       {/* In a modal taller than the screen, the button stays in view with its space under it. */}
-      <div className="flex justify-end pt-3 sm:col-span-2 [dialog_&]:sticky [dialog_&]:bottom-0 [dialog_&]:-mb-5 [dialog_&]:bg-surface [dialog_&]:pb-5">
+      <div className="flex justify-end pt-item sm:col-span-2 [dialog_&]:sticky [dialog_&]:bottom-0 [dialog_&]:-mb-5 [dialog_&]:bg-surface [dialog_&]:pb-section">
         <Button type="submit" variant="primary" busy={busy}>
           {submit}
         </Button>

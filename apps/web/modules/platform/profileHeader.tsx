@@ -15,7 +15,7 @@ const NameForm = ({ current, onSave }: { current: string; onSave: (name: string)
   };
 
   return (
-    <form className="flex w-full items-end gap-3 md:w-auto md:min-w-96" onSubmit={submit}>
+    <form className="flex w-full items-end gap-item md:w-auto md:min-w-96" onSubmit={submit}>
       <TextField
         label="Your name"
         name="name"
@@ -56,18 +56,18 @@ export const ProfileHeader = ({
   };
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-5 rounded-panel border border-line bg-surface p-5 sm:p-6">
-      <div className="flex min-w-0 items-center gap-4">
+    <section className="flex flex-wrap items-center justify-between gap-section rounded-panel border border-line bg-surface p-section sm:p-section">
+      <div className="flex min-w-0 items-center gap-group">
         <Avatar name={user.name} src={user.avatarUrl} size="large" />
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="truncate font-display text-xl font-semibold">{user.name}</h2>
+        <div className="flex min-w-0 flex-col gap-tight">
+          <h2 className="truncate font-display text-heading font-semibold">{user.name}</h2>
           <p className="truncate text-muted">{user.email}</p>
           {user.isAdmin ? (
             <span>
               <Badge tone="action">Administrator</Badge>
             </span>
           ) : null}
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-near flex flex-wrap gap-near">
             <Button onClick={() => picker.current?.click()}>
               {user.avatarUrl ? "Change photo" : "Upload photo"}
             </Button>

@@ -105,7 +105,7 @@ export const ImportForm = ({
   const body = file && columns && { ...file, kind: columns.kind, mapping: columns.mapping };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-group">
       <TextField
         label="CSV file, up to 200 rows"
         type="file"
@@ -131,7 +131,7 @@ export const ImportForm = ({
               </option>
             ))}
           </SelectField>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-group sm:grid-cols-2">
             {FIELDS[columns.kind].map(([field, label, required]) => (
               <SelectField
                 key={`${columns.kind}-${field}`}
@@ -165,7 +165,7 @@ export const ImportForm = ({
       {preview?.problems.length ? (
         <div role="alert" className="text-danger">
           <p>Fix these in the file and choose it again:</p>
-          <ul className="max-h-40 overflow-y-auto text-[13px]">
+          <ul className="max-h-40 overflow-y-auto text-small">
             {preview.problems.map((problem) => (
               <li key={problem}>{problem}</li>
             ))}

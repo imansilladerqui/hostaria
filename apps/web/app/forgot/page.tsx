@@ -28,9 +28,9 @@ const ForgotPage = () => {
       {sent ? (
         <p>If there is an account with that email, a link is on its way. It works for one hour.</p>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} className="flex flex-col gap-group">
           <TextField label="Email" name="email" type="email" autoComplete="username" required />
-          <Button type="submit" variant="primary" className="mt-3 self-end" busy={busy}>
+          <Button type="submit" variant="primary" className="mt-item self-end" busy={busy}>
             Send me a link
           </Button>
         </form>

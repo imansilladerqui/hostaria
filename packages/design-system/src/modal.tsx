@@ -59,9 +59,9 @@ export const Modal = ({
       }}
       className="m-auto max-h-[90dvh] w-[min(32rem,calc(100vw-2rem))] animate-pop overflow-y-auto overscroll-contain rounded-panel bg-surface p-0 text-ink shadow-xl backdrop:animate-fade backdrop:bg-sidebar/60"
     >
-      <div className="flex flex-col gap-4 p-5">
+      <div className="flex flex-col gap-group p-section">
         <div>
-          <h2 id={titleId} className="font-display text-lg font-semibold text-balance">
+          <h2 id={titleId} className="font-display text-title font-semibold text-balance">
             {title}
           </h2>
           {description ? <p className="text-muted">{description}</p> : null}

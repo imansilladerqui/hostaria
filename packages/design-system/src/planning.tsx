@@ -22,7 +22,7 @@ const Chevron = ({ back }: { back?: boolean }) => (
 );
 
 const NAV =
-  "inline-flex size-10 cursor-pointer items-center justify-center rounded-control transition-colors hover:bg-ground";
+  "inline-flex size-control-sm cursor-pointer items-center justify-center rounded-control transition-colors hover:bg-ground";
 
 export type StripDay = {
   date: string;
@@ -56,10 +56,10 @@ export const DayStrip = ({
 }) => (
   <section
     aria-label="Pick a day"
-    className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-3 sm:p-4"
+    className="flex flex-col gap-item rounded-panel border border-line bg-surface p-item sm:p-group"
   >
-    <div className="flex flex-wrap items-center gap-2">
-      <h2 className="mr-auto font-display text-xl font-semibold tracking-tight">{title}</h2>
+    <div className="flex flex-wrap items-center gap-near">
+      <h2 className="mr-auto font-display text-heading font-semibold tracking-tight">{title}</h2>
       <button type="button" aria-label="Week before" onClick={onPrevious} className={NAV}>
         <Chevron back />
       </button>
@@ -70,12 +70,12 @@ export const DayStrip = ({
         type="button"
         disabled={selected === today}
         onClick={() => onSelect(today)}
-        className="h-10 cursor-pointer rounded-control border border-line-strong px-4 font-medium transition-colors hover:bg-ground disabled:pointer-events-none disabled:opacity-50"
+        className="h-control-sm cursor-pointer rounded-control border border-line-strong px-group font-medium transition-colors hover:bg-ground disabled:pointer-events-none disabled:opacity-50"
       >
         Today
       </button>
     </div>
-    <div className="grid grid-cols-7 gap-1.5 lg:grid-cols-14">
+    <div className="grid grid-cols-7 gap-near lg:grid-cols-14">
       {days.map((day) => {
         const chosen = day.date === selected;
         return (
@@ -85,21 +85,21 @@ export const DayStrip = ({
             aria-pressed={chosen}
             aria-label={`${day.longLabel}, ${day.free} rooms free`}
             onClick={() => onSelect(day.date)}
-            className={`flex min-h-24 cursor-pointer flex-col items-center gap-1 rounded-field border-2 px-1 py-2 transition-[background-color,translate] duration-150 hover:-translate-y-0.5 ${chosen ? "border-action bg-action-tint" : `border-transparent hover:bg-ground ${day.weekend ? "bg-weekend" : ""}`}`}
+            className={`flex min-h-24 cursor-pointer flex-col items-center gap-tight rounded-field border-2 px-tight py-near transition-[background-color,translate] duration-150 hover:-translate-y-0.5 ${chosen ? "border-action bg-action-tint" : `border-transparent hover:bg-ground ${day.weekend ? "bg-weekend" : ""}`}`}
           >
             <span
-              className={`text-xs font-semibold ${chosen ? "text-action-ink" : "text-subtle"} ${day.date === today ? "underline underline-offset-4" : ""}`}
+              className={`text-caption font-semibold ${chosen ? "text-action-ink" : "text-subtle"} ${day.date === today ? "underline underline-offset-4" : ""}`}
             >
               {day.label}
             </span>
-            <span aria-hidden="true" className="flex h-10 w-full items-end justify-center">
+            <span aria-hidden="true" className="flex h-control-sm w-full items-end justify-center">
               <span
                 className={`block w-3/5 rounded-t transition-[height] duration-300 ease-out-soft ${day.occupancy >= 1 ? "bg-full" : chosen ? "bg-action-ink" : "bg-bar"}`}
                 style={{ height: `${Math.max(4, Math.round(day.occupancy * 40))}px` }}
               />
             </span>
             <span
-              className={`text-[13px] ${day.free === 0 ? "font-bold text-danger" : "text-muted"}`}
+              className={`text-small ${day.free === 0 ? "font-bold text-danger" : "text-muted"}`}
             >
               {day.free}
             </span>
@@ -182,26 +182,26 @@ export const RoomTile = ({
     aria-pressed={selected}
     aria-label={`Room ${number}, ${category}, ${target ? "can move here" : KINDS[kind].tag}${guest ? `, ${guest}` : ""}`}
     style={{ animationDelay: `${delay}ms` }}
-    className={`flex min-h-32 min-w-0 animate-rise cursor-pointer flex-col items-start gap-1 rounded-field p-2.5 text-left transition-[translate,box-shadow,opacity] duration-150 ease-out-soft enabled:hover:-translate-y-0.5 enabled:hover:shadow-lift disabled:cursor-default ${target ? "border-2 border-ok-ink bg-ok" : KINDS[kind].tile} ${selected ? "outline-2 outline-ink outline-offset-2" : ""} ${dimmed ? "opacity-30" : ""}`}
+    className={`flex min-h-32 min-w-0 animate-rise cursor-pointer flex-col items-start gap-tight rounded-field p-item text-left transition-[translate,box-shadow,opacity] duration-150 ease-out-soft enabled:hover:-translate-y-0.5 enabled:hover:shadow-lift disabled:cursor-default ${target ? "border-2 border-ok-ink bg-ok" : KINDS[kind].tile} ${selected ? "outline-2 outline-ink outline-offset-2" : ""} ${dimmed ? "opacity-30" : ""}`}
   >
-    <span className="flex w-full items-baseline justify-between gap-1">
-      <span className="font-display text-lg leading-none font-semibold">{number}</span>
+    <span className="flex w-full items-baseline justify-between gap-tight">
+      <span className="font-display text-title leading-none font-semibold">{number}</span>
       <span
-        className={`truncate text-[10px] font-semibold ${kind === "leave" ? "text-subtle" : "text-muted"}`}
+        className={`truncate text-tiny font-semibold ${kind === "leave" ? "text-subtle" : "text-muted"}`}
       >
         {category}
       </span>
     </span>
     <span
-      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${target ? "bg-ok-ink text-surface" : KINDS[kind].chip}`}
+      className={`rounded-chip px-near py-hair text-tiny font-bold ${target ? "bg-ok-ink text-surface" : KINDS[kind].chip}`}
     >
       {target ? "Move here" : KINDS[kind].tag}
     </span>
-    <span className={`w-full truncate text-[13px] font-semibold ${guest ? "" : "text-muted"}`}>
+    <span className={`w-full truncate text-small font-semibold ${guest ? "" : "text-muted"}`}>
       {guest ?? "—"}
     </span>
     <span
-      className={`w-full truncate text-[11px] ${urgent ? "font-bold text-danger" : kind === "leave" ? "text-subtle" : "text-muted"}`}
+      className={`w-full truncate text-tiny ${urgent ? "font-bold text-danger" : kind === "leave" ? "text-subtle" : "text-muted"}`}
     >
       {detail}
     </span>
@@ -210,7 +210,7 @@ export const RoomTile = ({
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: the position is the day
           key={index}
-          className={`h-1.5 flex-1 rounded-[1px] ${busy ? "bg-taken" : "border border-line-strong"}`}
+          className={`h-1.5 flex-1 rounded-chip ${busy ? "bg-taken" : "border border-line-strong"}`}
         />
       ))}
     </span>
@@ -230,15 +230,15 @@ export const Floor = ({
   total: number;
   children: ReactNode;
 }) => (
-  <section aria-label={`Floor ${label}`} className="grid grid-cols-[52px_minmax(0,1fr)] gap-3">
-    <div className="flex flex-col justify-center gap-0.5 border-r-2 border-floor pr-2">
-      <span className="font-display text-xl leading-none font-semibold">{label}</span>
-      <span className="text-[11px] text-muted">floor</span>
-      <span className="text-[11px] text-muted">
+  <section aria-label={`Floor ${label}`} className="grid grid-cols-[52px_minmax(0,1fr)] gap-item">
+    <div className="flex flex-col justify-center gap-hair border-r-2 border-floor pr-near">
+      <span className="font-display text-heading leading-none font-semibold">{label}</span>
+      <span className="text-tiny text-muted">floor</span>
+      <span className="text-tiny text-muted">
         {taken === undefined ? `${total} ${total === 1 ? "room" : "rooms"}` : `${taken}/${total}`}
       </span>
     </div>
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">{children}</div>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-near">{children}</div>
   </section>
 );
 
@@ -252,12 +252,17 @@ export const Stats = ({
   label: string;
   items: { label: string; value: number | string; tone?: keyof typeof TONES }[];
 }) => (
-  <fieldset aria-label={label} className="min-w-0 rounded-panel border border-line bg-surface p-4">
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(72px,1fr))] gap-2">
+  <fieldset
+    aria-label={label}
+    className="min-w-0 rounded-panel border border-line bg-surface p-group"
+  >
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(72px,1fr))] gap-near">
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse gap-0.5">
-          <dt className="text-xs text-muted">{item.label}</dt>
-          <dd className={`text-2xl font-bold ${TONES[item.tone ?? "default"]}`}>{item.value}</dd>
+        <div key={item.label} className="flex flex-col-reverse gap-hair">
+          <dt className="text-caption text-muted">{item.label}</dt>
+          <dd className={`text-display font-bold ${TONES[item.tone ?? "default"]}`}>
+            {item.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -283,16 +288,16 @@ export const RoomCard = ({
   <article
     aria-label={`Room ${number}, ${category}`}
     style={{ animationDelay: `${delay}ms` }}
-    className="flex min-w-0 animate-rise flex-col items-start gap-1 rounded-field border border-line-strong bg-surface p-2.5"
+    className="flex min-w-0 animate-rise flex-col items-start gap-tight rounded-field border border-line-strong bg-surface p-item"
   >
-    <span className="font-display text-lg leading-none font-semibold">{number}</span>
-    <span className="w-full truncate text-[11px] font-semibold text-muted">{category}</span>
-    <span className="text-[13px] font-semibold">{price}</span>
+    <span className="font-display text-title leading-none font-semibold">{number}</span>
+    <span className="w-full truncate text-tiny font-semibold text-muted">{category}</span>
+    <span className="text-small font-semibold">{price}</span>
     {note ? (
-      <span className="rounded-md bg-action-tint px-1.5 py-0.5 text-[10px] font-bold text-action-ink">
+      <span className="rounded-chip bg-action-tint px-near py-hair text-tiny font-bold text-action-ink">
         {note}
       </span>
     ) : null}
-    {actions ? <span className="mt-auto flex gap-2 pt-2">{actions}</span> : null}
+    {actions ? <span className="mt-auto flex gap-near pt-near">{actions}</span> : null}
   </article>
 );

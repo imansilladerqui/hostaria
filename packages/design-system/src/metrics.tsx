@@ -20,13 +20,13 @@ export const Metric = ({
 }) => (
   <section
     aria-label={label}
-    className="flex min-w-0 animate-rise flex-col gap-1 rounded-panel border border-line bg-surface p-4 sm:p-5"
+    className="flex min-w-0 animate-rise flex-col gap-tight rounded-panel border border-line bg-surface p-group sm:p-section"
   >
-    <h2 className="text-[13px] font-semibold text-muted">{label}</h2>
-    <p className="font-display text-3xl font-bold tracking-tight break-words">{value}</p>
+    <h2 className="text-small font-semibold text-muted">{label}</h2>
+    <p className="font-display text-hero font-bold tracking-tight break-words">{value}</p>
     {change ? (
       <p
-        className={`w-fit rounded-md px-1.5 py-0.5 text-xs font-semibold ${trend === "up" ? "bg-ok text-ok-ink" : trend === "down" ? "bg-leave-tint text-leave" : "bg-ground text-muted"}`}
+        className={`w-fit rounded-chip px-near py-hair text-caption font-semibold ${trend === "up" ? "bg-ok text-ok-ink" : trend === "down" ? "bg-leave-tint text-leave" : "bg-ground text-muted"}`}
       >
         {change}
       </p>
@@ -45,8 +45,8 @@ export const Bars = ({
 }) => {
   const top = Math.max(1, ...items.map((item) => item.value));
   return (
-    <figure className="mt-3 flex flex-col gap-1">
-      <div aria-hidden="true" className="flex h-24 items-end gap-0.5 border-b border-line">
+    <figure className="mt-item flex flex-col gap-tight">
+      <div aria-hidden="true" className="flex h-24 items-end gap-hair border-b border-line">
         {items.map((item, index) => (
           <span
             key={item.label}
@@ -62,7 +62,7 @@ export const Bars = ({
           </span>
         ))}
       </div>
-      <div aria-hidden="true" className="flex justify-between text-[11px] text-muted">
+      <div aria-hidden="true" className="flex justify-between text-tiny text-muted">
         <span>{items[0]?.label}</span>
         <span>{items.at(-1)?.label}</span>
       </div>

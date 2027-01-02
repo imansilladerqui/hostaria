@@ -195,7 +195,7 @@ const AccountView = ({
       <Panel
         title={`${data.guest}, room ${data.room}`}
         action={
-          <span className="flex flex-wrap items-center gap-2">
+          <span className="flex flex-wrap items-center gap-near">
             <Badge tone={isOff(status) ? "neutral" : "action"}>{STATUS[status]}</Badge>
             {canManage && status !== "confirmed" ? (
               <Button busy={busy} onClick={() => setUndoing(true)}>
@@ -233,7 +233,7 @@ const AccountView = ({
         <p className="text-muted">
           {day(data.checkIn)} to {day(data.checkOut)}
         </p>
-        <dl className="mt-3 grid grid-cols-2 gap-4 tabular-nums sm:grid-cols-4">
+        <dl className="mt-item grid grid-cols-2 gap-group tabular-nums sm:grid-cols-4">
           {[
             [
               `Nights (${data.nights} × ${money(data.price, currency)})`,
@@ -247,8 +247,8 @@ const AccountView = ({
             ],
           ].map(([label, value]) => (
             <div key={label}>
-              <dt className="text-[13px] text-muted">{label}</dt>
-              <dd className="font-display text-xl font-semibold">
+              <dt className="text-small text-muted">{label}</dt>
+              <dd className="font-display text-heading font-semibold">
                 {money(Number(value), currency)}
               </dd>
             </div>
@@ -269,7 +269,7 @@ const AccountView = ({
         action={refund && !canManage ? null : addButton("payments", paymentLabel)}
       >
         {open && refund && !canManage ? (
-          <p className="mb-3 text-muted">A manager records the money given back.</p>
+          <p className="mb-item text-muted">A manager records the money given back.</p>
         ) : null}
         <Table
           caption="Payments"

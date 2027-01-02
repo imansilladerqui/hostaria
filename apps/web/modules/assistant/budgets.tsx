@@ -139,7 +139,7 @@ export const Budgets = () => {
       </Panel>
       {editing ? (
         <Modal title={`AI limit of ${editing.hotel}`} onClose={() => setEditing(undefined)}>
-          <form className="grid gap-4" onSubmit={(event) => save(event, editing.hotelId)}>
+          <form className="grid gap-group" onSubmit={(event) => save(event, editing.hotelId)}>
             <TextField
               label="Dollars per month"
               name="limitUsd"

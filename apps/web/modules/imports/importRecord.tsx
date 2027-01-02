@@ -10,7 +10,7 @@ export const ImportRecord = ({ path }: { path: string }) => {
   if (!record.data) return <Waiting error={record.error} />;
   const { added, content } = record.data;
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-group">
       {Object.entries(added)
         .filter(([, names]) => names.length > 0)
         .map(([what, names]) => (
@@ -26,7 +26,7 @@ export const ImportRecord = ({ path }: { path: string }) => {
       ) : (
         <div>
           <h3 className="font-semibold">The file</h3>
-          <pre className="max-h-64 overflow-auto rounded-panel bg-ground p-3 text-[12px]">
+          <pre className="max-h-64 overflow-auto rounded-panel bg-ground p-item text-caption">
             {content}
           </pre>
         </div>

@@ -42,7 +42,10 @@ const AccountPage = () => {
   if (user.secondFactorMissing) {
     return (
       <Shell user={user} title="Add your passkey">
-        <p role="status" className="max-w-prose rounded-panel bg-action-tint p-4 text-action-ink">
+        <p
+          role="status"
+          className="max-w-prose rounded-panel bg-action-tint p-group text-action-ink"
+        >
           Administrators need two-step verification. Add a passkey to open the rest of hostar.ia.
         </p>
         {twoStep}
@@ -73,9 +76,9 @@ const AccountPage = () => {
         }
         onRemovePhoto={() => run(() => api("me/avatar", "DELETE"), "Photo removed")}
       />
-      <div className="grid items-start gap-5 xl:grid-cols-2">
+      <div className="grid items-start gap-section xl:grid-cols-2">
         {factors.data ? (
-          <div className="grid gap-5">
+          <div className="grid gap-section">
             {twoStep}
             <PasswordPanel hasPasskey={factors.data.factors.length > 0} onChange={run} />
           </div>

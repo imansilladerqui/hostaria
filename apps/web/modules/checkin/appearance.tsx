@@ -51,7 +51,7 @@ export const Appearance = ({
 
   return (
     <Panel title="Your hotel's look" description="On the pages your guests open.">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-item">
         {settings.logo ? (
           // biome-ignore lint/performance/noImgElement: a data URL, there is nothing to optimise
           <img src={settings.logo} alt="Your logo" className="h-12 w-auto object-contain" />
@@ -76,8 +76,8 @@ export const Appearance = ({
           hidden
         />
       </div>
-      <fieldset className="mt-4 flex flex-wrap gap-2">
-        <legend className="mb-2 font-semibold">Colour</legend>
+      <fieldset className="mt-group flex flex-wrap gap-near">
+        <legend className="mb-near font-semibold">Colour</legend>
         {COLORS.map((color) => (
           <button
             key={color.name}
@@ -87,7 +87,7 @@ export const Appearance = ({
             aria-pressed={settings.color === color.value}
             disabled={busy}
             style={{ background: color.swatch }}
-            className="size-10 cursor-pointer rounded-full border-2 border-line-strong aria-pressed:outline-2 aria-pressed:outline-ink"
+            className="size-control-sm cursor-pointer rounded-full border-2 border-line-strong aria-pressed:outline-2 aria-pressed:outline-ink"
             onClick={() =>
               run({
                 path: "checkin/settings",

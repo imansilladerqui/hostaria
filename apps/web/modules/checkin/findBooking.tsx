@@ -52,7 +52,7 @@ export const FindBooking = () => {
         />
       ) : (
         <Panel title="Find your booking">
-          <form onSubmit={submit} className="flex flex-col gap-4">
+          <form onSubmit={submit} className="flex flex-col gap-group">
             <TextField
               label="Booking code"
               name="code"

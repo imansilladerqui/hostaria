@@ -27,7 +27,7 @@ export const Switch = ({ checked, label, onChange, className = "", ...props }: S
         setPressed(true);
         onChange(!checked);
       }}
-      className={`group inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-1 font-semibold disabled:cursor-wait ${className}`}
+      className={`group inline-flex min-h-control cursor-pointer items-center gap-item rounded-control px-tight font-semibold disabled:cursor-wait ${className}`}
     >
       <span
         key={String(checked)}
@@ -38,7 +38,7 @@ export const Switch = ({ checked, label, onChange, className = "", ...props }: S
       </span>
       <span
         aria-hidden="true"
-        className={`relative h-8 w-14 rounded-full transition-colors duration-300 ${checked ? "bg-action" : "bg-line-strong"}`}
+        className={`relative h-compact w-14 rounded-full transition-colors duration-300 ${checked ? "bg-action" : "bg-line-strong"}`}
       >
         {pressed ? (
           <span

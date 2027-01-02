@@ -58,7 +58,7 @@ const HotelPage = () => {
             }
           />
         ) : (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr_auto_1fr]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-group gap-y-near sm:grid-cols-[auto_1fr_auto_1fr]">
             <dt className="text-muted">City</dt>
             <dd>{hotel.data.city}</dd>
             <dt className="text-muted">Time zone</dt>

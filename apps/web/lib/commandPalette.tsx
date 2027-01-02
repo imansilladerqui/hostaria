@@ -99,7 +99,7 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
       aria-label="Search"
       onClose={close}
       onCancel={close}
-      className="mx-auto mt-[12dvh] overscroll-contain w-[min(34rem,calc(100vw-2rem))] rounded-panel border border-line bg-surface p-2 text-ink shadow-xl backdrop:bg-sidebar/60"
+      className="mx-auto mt-[12dvh] overscroll-contain w-[min(34rem,calc(100vw-2rem))] rounded-panel border border-line bg-surface p-near text-ink shadow-xl backdrop:bg-sidebar/60"
     >
       <input
         // The dialog exists to type in it: it was opened by a key.
@@ -119,9 +119,9 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
           setAt(0);
         }}
         onKeyDown={move}
-        className="h-11 w-full rounded-control border border-line-strong bg-ground px-4"
+        className="h-control w-full rounded-control border border-line-strong bg-ground px-group"
       />
-      <div id="palette-list" role="listbox" aria-label="Results" className="mt-2 flex flex-col">
+      <div id="palette-list" role="listbox" aria-label="Results" className="mt-near flex flex-col">
         {entries.map((entry, index) => (
           <button
             key={entry.key}
@@ -132,7 +132,7 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
             tabIndex={-1}
             onMouseMove={() => setAt(index)}
             onClick={() => choose(entry)}
-            className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-4 text-left ${index === current ? "bg-action-tint text-action-ink" : ""}`}
+            className={`flex min-h-control cursor-pointer items-center justify-between gap-item rounded-control px-group text-left ${index === current ? "bg-action-tint text-action-ink" : ""}`}
           >
             <span
               className="min-w-0 truncate"
@@ -140,11 +140,11 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
             >
               {entry.label}
             </span>
-            <span className="text-[13px] text-muted">{entry.kind}</span>
+            <span className="text-small text-muted">{entry.kind}</span>
           </button>
         ))}
       </div>
-      {entries.length === 0 ? <p className="p-3 text-muted">Nothing matches.</p> : null}
+      {entries.length === 0 ? <p className="p-item text-muted">Nothing matches.</p> : null}
     </dialog>
   );
 };

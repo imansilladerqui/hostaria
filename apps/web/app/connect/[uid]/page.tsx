@@ -53,12 +53,12 @@ const ConnectPage = () => {
         </>
       ) : null}
       {details && user ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-group">
           <p className="wrap-anywhere">
             <b>{details.clientName}</b> wants to sign in as <b>{user.name}</b> ({user.email}).
           </p>
           {details.verified ? null : (
-            <p className="rounded-panel border border-line bg-ground p-3">
+            <p className="rounded-panel border border-line bg-ground p-item">
               The application chose that name itself: hostar.ia has not checked it.
             </p>
           )}
@@ -72,7 +72,7 @@ const ConnectPage = () => {
               It can see who you are, change your name and view or revoke your access.
             </p>
           )}
-          <p className="text-[13px] text-muted">
+          <p className="text-small text-muted">
             The answer goes back to <b>{details.redirectHost}</b>. Allow it only if you have just
             asked for this connection.
           </p>

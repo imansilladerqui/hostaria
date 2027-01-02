@@ -1,12 +1,12 @@
 const Step = ({ name, detail, active }: { name: string; detail: string; active: boolean }) => (
   <li
-    className={`flex min-w-0 flex-1 items-center gap-3 rounded-panel border p-3.5 transition-colors ${
+    className={`flex min-w-0 flex-1 items-center gap-item rounded-panel border p-group transition-colors ${
       active ? "border-action bg-action-tint" : "border-dashed border-line-strong"
     }`}
   >
     <span
       aria-hidden="true"
-      className={`flex size-8 shrink-0 items-center justify-center rounded-full font-bold ${
+      className={`flex size-compact shrink-0 items-center justify-center rounded-full font-bold ${
         active ? "bg-action text-white" : "bg-ground text-muted"
       }`}
     >
@@ -21,7 +21,7 @@ const Step = ({ name, detail, active }: { name: string; detail: string; active: 
 
 /** What stands between a stranger and this account, in the order it is asked. */
 export const SignInPath = ({ on }: { on: boolean }) => (
-  <ol aria-label="Steps to sign in" className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+  <ol aria-label="Steps to sign in" className="flex flex-col gap-near sm:flex-row sm:items-stretch">
     <Step name="Password" detail="Always asked" active />
     <li
       aria-hidden="true"

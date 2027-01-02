@@ -188,8 +188,8 @@ export const SelectField = ({
   };
 
   return (
-    <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
-      <label htmlFor={selectId} className="text-[13px] font-medium text-subtle">
+    <div className={`flex min-w-0 flex-col gap-near ${className}`}>
+      <label htmlFor={selectId} className="text-small font-medium text-subtle">
         {label}
       </label>
       <button
@@ -209,7 +209,7 @@ export const SelectField = ({
         }}
         onKeyDown={onKeyDown}
         onBlur={() => setPlace(undefined)}
-        className={`flex h-11 w-full min-w-32 cursor-pointer items-center gap-2 rounded-control border bg-surface pr-3 pl-3 text-left text-ink disabled:cursor-default disabled:opacity-60 ${open ? "border-action" : "border-line-strong"}`}
+        className={`flex h-control w-full min-w-32 cursor-pointer items-center gap-near rounded-control border bg-surface pr-item pl-item text-left text-ink disabled:cursor-default disabled:opacity-60 ${open ? "border-action" : "border-line-strong"}`}
       >
         <span className="min-w-0 flex-1 truncate">{options[selected]?.text}</span>
         <Icon
@@ -243,7 +243,7 @@ export const SelectField = ({
           style={place}
           // Keeps the focus on the field while the list is used.
           onMouseDown={(event) => event.preventDefault()}
-          className="z-50 animate-rise overflow-y-auto rounded-panel border border-line bg-surface p-1 text-ink shadow-lift"
+          className="z-50 animate-rise overflow-y-auto rounded-panel border border-line bg-surface p-tight text-ink shadow-lift"
         >
           {options.map((option, index) => (
             <div
@@ -256,7 +256,7 @@ export const SelectField = ({
               onMouseEnter={() => setActive(index)}
               onClick={() => choose(index)}
               onKeyDown={() => {}}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 ${index === active ? "bg-action-tint text-action-ink" : ""} ${index === selected ? "font-semibold" : ""}`}
+              className={`flex cursor-pointer items-center gap-near rounded-chip px-item py-near ${index === active ? "bg-action-tint text-action-ink" : ""} ${index === selected ? "font-semibold" : ""}`}
             >
               <span className="min-w-0 flex-1 truncate">{option.text}</span>
               {index === selected ? <Icon path="M5 12l5 5 9-10" className="shrink-0" /> : null}

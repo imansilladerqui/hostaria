@@ -46,30 +46,30 @@ export const Website = ({
 
   return (
     <Panel title="Your website">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-section">
+        <div className="flex flex-col gap-tight">
           <CopyField
             label="Link for a “Check in online” button"
             value={`${origin}/checkin/find?hotel=${hotelId}`}
             onCopy={copied}
           />
-          <p className="text-[13px] text-muted">
+          <p className="text-small text-muted">
             Guests type their booking code and email, and the link is sent to them.
           </p>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-item">
           <p>
             <span className="block font-semibold">API keys</span>
-            <span className="block text-[13px] text-muted">
+            <span className="block text-small text-muted">
               For a developer to do check-in inside your website. Keep them on your server, never in
               the page.
             </span>
           </p>
           {keys.map((key) => (
-            <div key={key.id} className="flex items-center justify-between gap-3">
+            <div key={key.id} className="flex items-center justify-between gap-item">
               <span className="min-w-0 break-words">
                 <span className="font-semibold">{key.name}</span>
-                <span className="block text-[13px] text-muted">
+                <span className="block text-small text-muted">
                   {key.lastUsedAt ? `Last used ${day(key.lastUsedAt)}` : "Never used"}
                 </span>
               </span>
@@ -79,11 +79,11 @@ export const Website = ({
             </div>
           ))}
           {created ? (
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-tight">
               <CopyField label="New key, shown only now" value={created} onCopy={copied} />
             </div>
           ) : null}
-          <form onSubmit={create} className="flex flex-wrap items-end gap-3">
+          <form onSubmit={create} className="flex flex-wrap items-end gap-item">
             <TextField
               label="Name of the new key"
               name="name"

@@ -44,7 +44,7 @@ export const Team = ({
   const actions = (person: Person) => {
     if (person.id === you) return null;
     return (
-      <span className="flex gap-2">
+      <span className="flex gap-near">
         {person.invited ? (
           <IconButton
             icon="resend"
@@ -70,10 +70,10 @@ export const Team = ({
       header: "Name",
       value: (person) => person.name,
       render: (person) => (
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 items-center gap-item">
           <Avatar name={person.name} />
           <span className="min-w-0 wrap-anywhere">
-            <b className="mr-2">{person.name}</b>
+            <b className="mr-near">{person.name}</b>
             {person.id === you ? <Badge tone="ok">You</Badge> : null}
           </span>
         </span>
@@ -170,7 +170,7 @@ export const InviteForm = ({
     onInvite(Object.fromEntries(new FormData(event.currentTarget)));
   };
   return (
-    <form onSubmit={send} className="grid items-start gap-4 sm:grid-cols-2">
+    <form onSubmit={send} className="grid items-start gap-group sm:grid-cols-2">
       <TextField
         label="Name"
         name="name"
@@ -195,7 +195,7 @@ export const InviteForm = ({
         type="submit"
         variant="primary"
         busy={busy}
-        className="mt-3 justify-self-end sm:col-span-2"
+        className="mt-item justify-self-end sm:col-span-2"
       >
         Send invitation
       </Button>

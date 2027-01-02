@@ -47,7 +47,7 @@ export const RoomChoice = ({
       title="Choose your room"
       description={`These ${category} rooms are free for your whole stay, at your price.`}
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-item">
         {floors(rooms).map(({ floor, rooms: own }) => (
           <Floor
             key={floor ?? "none"}
@@ -63,14 +63,14 @@ export const RoomChoice = ({
                   aria-pressed={mine}
                   disabled={busy}
                   onClick={() => (mine ? undefined : choose(room.id, room.number))}
-                  className={`min-h-20 cursor-pointer rounded-control border-2 p-3 text-left font-display text-xl font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
+                  className={`min-h-20 cursor-pointer rounded-control border-2 p-item text-left font-display text-heading font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
                     mine
                       ? "border-action bg-action-tint"
                       : "border-line bg-surface hover:border-action"
                   }`}
                 >
                   {room.number}
-                  <span className="block font-sans text-[13px] font-normal text-muted">
+                  <span className="block font-sans text-small font-normal text-muted">
                     {mine ? "Your room" : "Free"}
                   </span>
                 </button>

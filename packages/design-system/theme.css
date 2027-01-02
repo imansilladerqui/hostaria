@@ -57,7 +57,41 @@
   --color-sidebar-active: #5b46e0;
   --color-sidebar-ink: #cdc9ea;
 
+  /*
+   * Space, named after what it separates. Screens use these and no loose numbers (a test holds them
+   * to it): padding, margin and gap take the same names.
+   */
+  --spacing-hair: 0.125rem;
+  --spacing-tight: 0.25rem;
+  --spacing-near: 0.5rem;
+  --spacing-item: 0.75rem;
+  --spacing-group: 1rem;
+  --spacing-section: 1.25rem;
+  --spacing-page: 2rem;
+  --spacing-screen: 4rem;
+
+  /* The height of what is pressed. */
+  --spacing-compact: 2rem;
+  --spacing-control-sm: 2.5rem;
+  --spacing-control: 2.75rem;
+
+  /* Type, by role. */
+  --text-tiny: 0.6875rem;
+  --text-caption: 0.75rem;
+  --text-small: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-lead: 0.9375rem;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.55;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.4;
+  --text-display: 1.5rem;
+  --text-display--line-height: 1.33;
+  --text-hero: 1.875rem;
+  --text-hero--line-height: 1.2;
+
   /* Round: controls are pills, what holds them is soft. */
+  --radius-chip: 8px;
   --radius-control: 999px;
   --radius-field: 18px;
   --radius-panel: 24px;

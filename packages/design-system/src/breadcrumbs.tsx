@@ -15,10 +15,10 @@ export const Breadcrumbs = ({
   /** The app's router link, such as Next's `Link`. Plain anchors by default. */
   linkComponent?: ComponentType<LinkProps>;
 }) => (
-  <nav aria-label="Breadcrumb" className="text-[13px]">
-    <ol className="flex flex-wrap items-center gap-x-2">
+  <nav aria-label="Breadcrumb" className="text-small">
+    <ol className="flex flex-wrap items-center gap-x-near">
       {items.map((item, index) => (
-        <li key={item.href ?? item.label} className="flex min-w-0 items-center gap-2">
+        <li key={item.href ?? item.label} className="flex min-w-0 items-center gap-near">
           {index > 0 ? (
             <span aria-hidden="true" className="text-muted">
               /
@@ -27,12 +27,12 @@ export const Breadcrumbs = ({
           {item.href ? (
             <LinkComponent
               href={item.href}
-              className="flex min-h-8 items-center rounded-control font-medium text-action-ink hover:underline"
+              className="flex min-h-compact items-center rounded-control font-medium text-action-ink hover:underline"
             >
               {item.label}
             </LinkComponent>
           ) : (
-            <span aria-current="page" className="min-h-8 content-center truncate text-muted">
+            <span aria-current="page" className="min-h-compact content-center truncate text-muted">
               {item.label}
             </span>
           )}

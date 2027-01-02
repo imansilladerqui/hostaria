@@ -21,7 +21,7 @@ export const TravellerFields = ({
   const field = (name: string) => ({ name: `${prefix}.${name}` });
   const kept = saved?.documentEnding;
   return (
-    <div className="grid items-start gap-4 sm:grid-cols-2">
+    <div className="grid items-start gap-group sm:grid-cols-2">
       <input type="hidden" {...field("id")} value={saved?.id ?? ""} />
       <TextField
         {...field("firstName")}

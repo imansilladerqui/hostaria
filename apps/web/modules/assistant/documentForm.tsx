@@ -25,7 +25,7 @@ export const DocumentForm = ({
     onSubmit({ ...Object.fromEntries(new FormData(event.currentTarget)), forGuests });
   };
   return (
-    <form className="grid gap-4" onSubmit={submit}>
+    <form className="grid gap-group" onSubmit={submit}>
       <TextField
         label="Title"
         name="title"
@@ -43,10 +43,10 @@ export const DocumentForm = ({
         rows={10}
         required
       />
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-item">
         <span>
           Guests can read it
-          <span className="block text-[13px] text-muted">In the online check-in chat.</span>
+          <span className="block text-small text-muted">In the online check-in chat.</span>
         </span>
         <Switch checked={forGuests} label="Guests can read it" onChange={setForGuests} />
       </div>

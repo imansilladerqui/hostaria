@@ -125,7 +125,7 @@ const Bookings = ({ data, busy, run, ask, hotelId }: Screen<Desk> & { hotelId: s
         const who = guestNames.get(row.guestId);
         const confirmed = row.status === "confirmed";
         return (
-          <span className="flex gap-2">
+          <span className="flex gap-near">
             <IconButton
               icon="checkIn"
               label={`Check in ${who}`}

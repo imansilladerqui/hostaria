@@ -12,18 +12,18 @@ export const TraceSteps = ({ trace }: { trace: Trace }) => (
     <p className="text-muted">
       {trace.model ?? "No model answered"}. {seconds(trace.ms)} in all.
     </p>
-    <ol className="grid gap-3">
+    <ol className="grid gap-item">
       {trace.steps.map((step, index) => (
         // The steps of a stored answer never move.
         // biome-ignore lint/suspicious/noArrayIndexKey: their place is what tells them apart
-        <li key={index} className="grid gap-1 rounded-control border border-line p-3">
-          <span className="flex flex-wrap items-center gap-2 font-semibold">
+        <li key={index} className="grid gap-tight rounded-control border border-line p-item">
+          <span className="flex flex-wrap items-center gap-near font-semibold">
             {step.kind === "tool" ? step.name : "Model"}
             {(step.kind === "tool" ? step.failed : step.stop === "error") ? (
               <Badge tone="neutral">Failed</Badge>
             ) : null}
           </span>
-          <span className="text-[13px] text-muted">{detail(step)}</span>
+          <span className="text-small text-muted">{detail(step)}</span>
         </li>
       ))}
     </ol>

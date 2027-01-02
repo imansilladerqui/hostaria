@@ -90,7 +90,7 @@ const Fields = ({
   };
 
   return (
-    <form onSubmit={submit} className="grid items-start gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid items-start gap-group sm:grid-cols-2">
       <SelectField
         label="Guest"
         name="guestId"
@@ -164,7 +164,7 @@ const Fields = ({
         min={desk.today}
         className="sm:col-span-2"
       />
-      <div className="flex justify-end gap-2 sm:col-span-2">
+      <div className="flex justify-end gap-near sm:col-span-2">
         <Button onClick={onDone}>Discard</Button>
         <Button type="submit" variant="primary" busy={busy} disabled={!roomId}>
           Add booking

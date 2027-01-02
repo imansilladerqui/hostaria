@@ -36,9 +36,9 @@ export const ConfirmModal = ({
   };
   return (
     <Modal title={title} description={description} error={error} onClose={onClose}>
-      <form onSubmit={send} className="flex flex-col gap-4">
+      <form onSubmit={send} className="flex flex-col gap-group">
         {children}
-        <div className="mt-3 flex flex-wrap justify-end gap-2">
+        <div className="mt-item flex flex-wrap justify-end gap-near">
           <Button onClick={onClose}>Go back</Button>
           <Button type="submit" variant={tone} busy={busy}>
             {confirm}

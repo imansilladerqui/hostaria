@@ -67,7 +67,7 @@ export const ExampleBuilding = () => {
   const room = FLOORS.flatMap((each) => each.rooms).find((each) => each.number === picked);
 
   return (
-    <figure className="flex min-w-0 flex-col gap-3 rounded-panel bg-ground p-4 text-ink sm:p-5">
+    <figure className="flex min-w-0 flex-col gap-item rounded-panel bg-ground p-group text-ink sm:p-section">
       {FLOORS.map(({ floor, rooms }, level) => (
         <Floor key={floor} label={floor} total={rooms.length}>
           {rooms.map((each, index) => (
@@ -85,11 +85,11 @@ export const ExampleBuilding = () => {
           ))}
         </Floor>
       ))}
-      <p aria-live="polite" className="rounded-control bg-surface px-3 py-2.5 font-semibold">
+      <p aria-live="polite" className="rounded-control bg-surface px-item py-item font-semibold">
         Room {room?.number}: {room?.says}
         {room?.guest ? `, ${room.guest}` : ""}.
       </p>
-      <figcaption className="text-[13px] text-muted">
+      <figcaption className="text-small text-muted">
         An example with invented guests. Press a room.
       </figcaption>
     </figure>

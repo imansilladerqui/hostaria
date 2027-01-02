@@ -28,11 +28,11 @@ const Person = ({ person }: { person: Draft["travellers"][number] }) => {
     ["Relation", person.kinship],
   ].filter(([, value]) => value);
   return (
-    <div className="flex flex-col gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
+    <div className="flex flex-col gap-tight border-t border-line pt-item first:border-t-0 first:pt-0">
       <h3 className="font-semibold">
         {[person.firstName, person.lastName, person.secondLastName].filter(Boolean).join(" ")}
       </h3>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 wrap-anywhere">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-group gap-y-hair wrap-anywhere">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-muted">{label}</dt>
@@ -102,15 +102,15 @@ export const GuestChat = ({
   };
 
   const bubble =
-    "max-w-[85%] animate-msg-in whitespace-pre-wrap rounded-2xl px-4 py-2.5 wrap-anywhere";
+    "max-w-[85%] animate-msg-in whitespace-pre-wrap rounded-field px-group py-item wrap-anywhere";
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-group">
       <Panel title="Check in by chatting">
         <AiNote>
           An AI (Claude, by Anthropic) reads what you write here. Document numbers, phones and
           emails are hidden from it when it recognises them.
         </AiNote>
-        <div role="log" aria-live="polite" className="flex flex-col gap-2.5">
+        <div role="log" aria-live="polite" className="flex flex-col gap-item">
           <p className={`${bubble} self-start bg-ground`}>
             Hi {firstName}. Tell me about yourself and whoever is coming with you, in your own words
             and in your language. You can also ask me about the hotel. To start: your full name,
@@ -130,7 +130,7 @@ export const GuestChat = ({
           ) : null}
           <div ref={end} />
         </div>
-        <form onSubmit={send} className="flex items-end gap-2">
+        <form onSubmit={send} className="flex items-end gap-near">
           <textarea
             aria-label="Your message"
             name="message"
@@ -142,7 +142,7 @@ export const GuestChat = ({
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) void send(event);
             }}
-            className="min-w-0 flex-1 rounded-field border border-line-strong bg-surface px-4 py-2"
+            className="min-w-0 flex-1 rounded-field border border-line-strong bg-surface px-group py-near"
           />
           <Button type="submit" variant="primary" busy={Boolean(busy)} disabled={!text.trim()}>
             Send
@@ -156,7 +156,7 @@ export const GuestChat = ({
             <Person key={index} person={person} />
           ))}
           {draft.arrivalTime ? <p>Arriving around {draft.arrivalTime}.</p> : null}
-          <p className="text-[13px] text-muted">
+          <p className="text-small text-muted">
             Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep
             them for three years. If something is wrong, say so in the chat.
           </p>

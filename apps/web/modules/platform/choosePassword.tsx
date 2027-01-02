@@ -34,7 +34,7 @@ export const ChoosePassword = ({ heading, path }: { heading: string; path: strin
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} className="flex flex-col gap-group">
           <p className="text-muted">At least 14 characters. A few unrelated words work well.</p>
           <PasswordField
             label="Password"
@@ -50,7 +50,7 @@ export const ChoosePassword = ({ heading, path }: { heading: string; path: strin
             minLength={14}
             required
           />
-          <Button type="submit" variant="primary" className="mt-3 self-end" busy={busy}>
+          <Button type="submit" variant="primary" className="mt-item self-end" busy={busy}>
             {busy ? "Saving…" : "Set password"}
           </Button>
         </form>

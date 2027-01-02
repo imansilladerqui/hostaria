@@ -44,7 +44,8 @@ export type TableProps<Row> = {
 
 type Filter = { is?: string; from?: string; to?: string };
 
-const FIELD = "h-11 min-w-0 rounded-control border border-line-strong bg-surface px-3 text-ink";
+const FIELD =
+  "h-control min-w-0 rounded-control border border-line-strong bg-surface px-item text-ink";
 
 const compare = (a: Value, b: Value) =>
   typeof a === "string" || typeof b === "string"
@@ -107,8 +108,8 @@ const Filters = <Row,>({
 }) => {
   const id = useId();
   const field = (key: string, label: string, control: (id: string) => ReactNode) => (
-    <div key={key} className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={`${id}-${key}`} className="text-[13px] font-medium text-subtle">
+    <div key={key} className="flex min-w-0 flex-col gap-near">
+      <label htmlFor={`${id}-${key}`} className="text-small font-medium text-subtle">
         {label}
       </label>
       {control(`${id}-${key}`)}
@@ -116,7 +117,7 @@ const Filters = <Row,>({
   );
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-item">
       {columns.flatMap((column) => {
         const current = filters[column.key] ?? {};
         const name = column.header.toLocaleLowerCase();
@@ -228,7 +229,7 @@ export const Table = <Row,>({
 
   if (all.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-panel border border-dashed border-line-strong px-4 py-10 text-center">
+      <div className="flex flex-col items-center gap-item rounded-panel border border-dashed border-line-strong px-group py-page text-center">
         <span className="text-ai">
           <Spark />
         </span>
@@ -253,7 +254,7 @@ export const Table = <Row,>({
   const visible = filtered.slice(current * size, (current + 1) * size);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-item">
       {columns.some((column) => column.filter) ? (
         <Filters
           columns={columns}
@@ -268,7 +269,7 @@ export const Table = <Row,>({
       <table className="w-full border-collapse text-left max-md:block">
         <caption className="sr-only">{caption}</caption>
         <thead className="max-md:block">
-          <tr className="border-b border-line text-muted max-md:flex max-md:flex-wrap max-md:gap-x-4">
+          <tr className="border-b border-line text-muted max-md:flex max-md:flex-wrap max-md:gap-x-group">
             {columns.map((column) => {
               const direction = sort?.key === column.key ? sort.direction : undefined;
               return (
@@ -278,7 +279,7 @@ export const Table = <Row,>({
                   aria-sort={
                     direction ? (direction === "asc" ? "ascending" : "descending") : undefined
                   }
-                  className={`py-1 pr-4 font-medium md:first:pl-2 ${column.sortable ? "" : "max-md:sr-only"}`}
+                  className={`py-tight pr-group font-medium md:first:pl-near ${column.sortable ? "" : "max-md:sr-only"}`}
                 >
                   {column.sortable ? (
                     <button
@@ -287,7 +288,7 @@ export const Table = <Row,>({
                         setSort(nextSort(sort, column.key));
                         setPage(0);
                       }}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control font-medium hover:text-ink"
+                      className="inline-flex min-h-control cursor-pointer items-center gap-tight rounded-control font-medium hover:text-ink"
                     >
                       {column.header}
                       <Chevron direction={direction} />
@@ -307,14 +308,14 @@ export const Table = <Row,>({
               // On its way out: neither read nor pressed.
               inert={gone.has(rowKey(row))}
               aria-hidden={gone.has(rowKey(row)) || undefined}
-              className={`${gone.has(rowKey(row)) ? "animate-dissolve " : ""}border-b border-line transition-colors last:border-b-0 hover:bg-ground max-md:mb-3 max-md:flex max-md:flex-col max-md:gap-2 max-md:rounded-panel max-md:border max-md:p-4 max-md:last:border-b`}
+              className={`${gone.has(rowKey(row)) ? "animate-dissolve " : ""}border-b border-line transition-colors last:border-b-0 hover:bg-ground max-md:mb-item max-md:flex max-md:flex-col max-md:gap-near max-md:rounded-panel max-md:border max-md:p-group max-md:last:border-b`}
             >
               {columns.map((column) => (
                 <td
                   key={column.key}
                   // On a phone each row is a card, and each value says what it is.
                   data-label={column.header}
-                  className="wrap-anywhere md:py-3 md:pr-4 md:first:pl-2 max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:text-right max-md:before:shrink-0 max-md:before:text-[13px] max-md:before:text-muted max-md:before:content-[attr(data-label)]"
+                  className="wrap-anywhere md:py-item md:pr-group md:first:pl-near max-md:flex max-md:items-center max-md:justify-between max-md:gap-group max-md:text-right max-md:before:shrink-0 max-md:before:text-small max-md:before:text-muted max-md:before:content-[attr(data-label)]"
                 >
                   {column.render ? column.render(row) : String(column.value(row) ?? "") || "—"}
                 </td>
@@ -325,7 +326,7 @@ export const Table = <Row,>({
       </table>
       {filtered.length === 0 ? <p className="text-muted">No rows match the filters.</p> : null}
       {filtered.length > size ? (
-        <nav aria-label={`${caption} pages`} className="flex flex-wrap items-center gap-3">
+        <nav aria-label={`${caption} pages`} className="flex flex-wrap items-center gap-item">
           <span aria-live="polite" className="text-muted">
             {current * size + 1}–{current * size + visible.length} of {filtered.length}
           </span>

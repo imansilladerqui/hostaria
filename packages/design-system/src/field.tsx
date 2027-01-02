@@ -7,15 +7,16 @@ export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string;
 };
 
-const INPUT = "h-11 w-full rounded-control border border-line-strong bg-surface px-3 text-ink";
-const LABEL = "text-[13px] font-medium text-subtle";
+const INPUT =
+  "h-control w-full rounded-control border border-line-strong bg-surface px-item text-ink";
+const LABEL = "text-small font-medium text-subtle";
 
 /** Label, input and error, connected for screen readers. */
 export const TextField = ({ label, error, id, className = "", ...props }: TextFieldProps) => {
   const generated = useId();
   const inputId = id ?? generated;
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex flex-col gap-near ${className}`}>
       <label htmlFor={inputId} className={LABEL}>
         {label}
       </label>
@@ -27,7 +28,7 @@ export const TextField = ({ label, error, id, className = "", ...props }: TextFi
         className={INPUT}
       />
       {error ? (
-        <span id={`${inputId}-error`} className="text-[13px] text-danger">
+        <span id={`${inputId}-error`} className="text-small text-danger">
           {error}
         </span>
       ) : null}
@@ -45,14 +46,14 @@ export const TextArea = ({
   const generated = useId();
   const inputId = id ?? generated;
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex flex-col gap-near ${className}`}>
       <label htmlFor={inputId} className={LABEL}>
         {label}
       </label>
       <textarea
         {...props}
         id={inputId}
-        className="w-full rounded-field border border-line-strong bg-surface px-4 py-2.5 text-ink"
+        className="w-full rounded-field border border-line-strong bg-surface px-group py-item text-ink"
       />
     </div>
   );
@@ -88,7 +89,7 @@ export const PasswordField = ({
   const inputId = id ?? generated;
   const [visible, setVisible] = useState(false);
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex flex-col gap-near ${className}`}>
       <label htmlFor={inputId} className={LABEL}>
         {label}
       </label>
@@ -97,14 +98,14 @@ export const PasswordField = ({
           {...props}
           id={inputId}
           type={visible ? "text" : "password"}
-          className={`${INPUT} pr-12`}
+          className={`${INPUT} pr-screen`}
         />
         <button
           type="button"
           onClick={() => setVisible(!visible)}
           aria-pressed={visible}
           aria-label="Show password"
-          className="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-control px-3 text-action-ink"
+          className="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-control px-item text-action-ink"
         >
           <Eye off={visible} />
         </button>
@@ -156,7 +157,7 @@ export const CopyField = ({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-near">
       <label htmlFor={inputId} className={LABEL}>
         {label}
       </label>
@@ -167,13 +168,13 @@ export const CopyField = ({
           value={value}
           translate="no"
           onFocus={(event) => event.target.select()}
-          className={`${INPUT} truncate pr-12`}
+          className={`${INPUT} truncate pr-screen`}
         />
         <button
           type="button"
           onClick={copy}
           aria-label={`Copy ${label.toLowerCase()}`}
-          className="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-control px-3 text-action-ink"
+          className="absolute inset-y-0 right-0 flex cursor-pointer items-center rounded-control px-item text-action-ink"
         >
           <CopyIcon done={copied === value} />
         </button>

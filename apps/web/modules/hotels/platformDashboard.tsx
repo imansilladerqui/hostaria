@@ -79,7 +79,7 @@ export const PlatformDashboard = ({ user }: { user: User }) => {
 
   return (
     <Shell user={user} title={`Hello, ${user.name}`} wide>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-group md:grid-cols-2 xl:grid-cols-3">
         {(currencies.length ? currencies : ["EUR"]).map((currency) => {
           const say = (value: number) => money(value, currency);
           const of = (day: Day) => day.collected[currency] ?? 0;
@@ -109,7 +109,7 @@ export const PlatformDashboard = ({ user }: { user: User }) => {
           <Bars label="New bookings by day" items={series((day) => day.bookings)} />
         </Metric>
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-group lg:grid-cols-4">
         <Metric
           label="Hotels"
           value={hotels.length}

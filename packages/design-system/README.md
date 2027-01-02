@@ -35,4 +35,6 @@ Fonts: set `--font-inter` and `--font-space-grotesk` (for example with `next/fon
 - Aurora and the AI tokens are only for what an AI says or proposes.
 - Two themes, one set of tokens: `data-theme="dark"` on `<html>`. Use tokens, never `white` or a
   hex color, on anything that changes with the theme.
+- Space and type come from the tokens in `theme.css` (`gap-item`, `p-section`, `text-small`), never
+  from numbers. A test checks it.
 - Everything is in English.
