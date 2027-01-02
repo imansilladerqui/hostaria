@@ -31,6 +31,6 @@ import { StaysService } from "./stays.service.js";
     StaysService,
     HotelsMcpTools,
   ],
-  exports: [StaysService],
+  exports: [StaysService, HotelsService, RecordsService],
 })
 export class HotelsModule {}

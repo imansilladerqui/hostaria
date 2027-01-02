@@ -40,6 +40,7 @@ export const HotelScreen = <T extends { name: string }>({
     | "checkin"
     | "assistant"
     | "documents"
+    | "imports"
     | `bookings/${string}/account`;
   /** A screen of the main menu: the hotel is chosen there instead of being part of the address. */
   outside?: { hotelId: string; title: string; top: (data: T) => ReactNode };
