@@ -5,6 +5,7 @@ export default defineConfig({
     projects: [
       "apps/api",
       "apps/web",
+      "packages/design-system",
       { test: { name: "cli", include: ["apps/cli/test/**/*.test.ts"], environment: "node" } },
       { test: { name: "scripts", include: [".github/scripts/*.test.mjs"] } },
     ],

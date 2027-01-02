@@ -6,15 +6,17 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "docker compose stop api web && docker compose up -d --wait db && pnpm --parallel --filter @hostaria/api --filter @hostaria/web dev",
+    "dev": "docker compose stop api web && docker compose up -d --wait db && pnpm build:ds && pnpm --parallel --filter @hostaria/design-system --filter @hostaria/api --filter @hostaria/web dev",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "test": "vitest run",
+    "typecheck": "pnpm build:ds && pnpm -r typecheck",
+    "test": "pnpm build:ds && vitest run",
     "lint": "biome check --formatter-enabled=false .",
     "format": "biome check --write .",
     "cli": "node apps/cli/dist/main.js",
-    "test:coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json",
-    "format:check": "biome format ."
+    "test:coverage": "pnpm build:ds && vitest run --coverage --reporter=default --reporter=json --outputFile.json=coverage/tests.json",
+    "format:check": "biome format .",
+    "build:ds": "pnpm --filter @hostaria/design-system build",
+    "storybook": "pnpm --filter @hostaria/design-system storybook"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

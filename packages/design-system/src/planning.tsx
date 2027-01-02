@@ -1,0 +1,287 @@
+import type { ReactNode } from "react";
+
+/*
+ * The planning: a hotel seen as a building. Presentational only: what happens in a room on a day is
+ * worked out by the app.
+ */
+
+const Chevron = ({ back }: { back?: boolean }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width={18}
+    height={18}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={back ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
+  </svg>
+);
+
+const NAV =
+  "inline-flex size-10 cursor-pointer items-center justify-center rounded-control transition-colors hover:bg-ground";
+
+export type StripDay = {
+  date: string;
+  /** Short, such as "Mon 3". */
+  label: string;
+  /** In full, for screen readers. */
+  longLabel: string;
+  weekend: boolean;
+  /** From 0 to 1. */
+  occupancy: number;
+  free: number;
+};
+
+/** Two weeks of occupancy as bars; one day is the one looked at. */
+export const DayStrip = ({
+  title,
+  days,
+  selected,
+  today,
+  onSelect,
+  onPrevious,
+  onNext,
+}: {
+  title: string;
+  days: StripDay[];
+  selected: string;
+  today: string;
+  onSelect: (date: string) => void;
+  onPrevious: () => void;
+  onNext: () => void;
+}) => (
+  <section
+    aria-label="Pick a day"
+    className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-3 sm:p-4"
+  >
+    <div className="flex flex-wrap items-center gap-2">
+      <h2 className="mr-auto font-display text-xl font-semibold tracking-tight">{title}</h2>
+      <button type="button" aria-label="Week before" onClick={onPrevious} className={NAV}>
+        <Chevron back />
+      </button>
+      <button type="button" aria-label="Week after" onClick={onNext} className={NAV}>
+        <Chevron />
+      </button>
+      <button
+        type="button"
+        disabled={selected === today}
+        onClick={() => onSelect(today)}
+        className="h-10 cursor-pointer rounded-control border border-line-strong px-4 font-medium transition-colors hover:bg-ground disabled:pointer-events-none disabled:opacity-50"
+      >
+        Today
+      </button>
+    </div>
+    <div className="grid grid-cols-7 gap-1.5 lg:grid-cols-14">
+      {days.map((day) => {
+        const chosen = day.date === selected;
+        return (
+          <button
+            key={day.date}
+            type="button"
+            aria-pressed={chosen}
+            aria-label={`${day.longLabel}, ${day.free} rooms free`}
+            onClick={() => onSelect(day.date)}
+            className={`flex min-h-24 cursor-pointer flex-col items-center gap-1 rounded-field border-2 px-1 py-2 transition-[background-color,translate] duration-150 hover:-translate-y-0.5 ${chosen ? "border-action bg-action-tint" : `border-transparent hover:bg-ground ${day.weekend ? "bg-weekend" : ""}`}`}
+          >
+            <span
+              className={`text-xs font-semibold ${chosen ? "text-action-ink" : "text-subtle"} ${day.date === today ? "underline underline-offset-4" : ""}`}
+            >
+              {day.label}
+            </span>
+            <span aria-hidden="true" className="flex h-10 w-full items-end justify-center">
+              <span
+                className={`block w-3/5 rounded-t transition-[height] duration-300 ease-out-soft ${day.occupancy >= 1 ? "bg-full" : chosen ? "bg-action" : "bg-bar"}`}
+                style={{ height: `${Math.max(4, Math.round(day.occupancy * 40))}px` }}
+              />
+            </span>
+            <span
+              className={`text-[13px] ${day.free === 0 ? "font-bold text-danger" : "text-muted"}`}
+            >
+              {day.free}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </section>
+);
+
+const KINDS = {
+  arrive: {
+    tag: "Arrives",
+    tile: "border-2 border-action bg-surface",
+    chip: "bg-action text-white",
+  },
+  swap: {
+    tag: "Changes",
+    tile: "border-2 border-action bg-surface",
+    chip: "bg-leave text-surface",
+  },
+  leave: {
+    tag: "Leaves",
+    tile: "border border-leave bg-leave-tint",
+    chip: "bg-leave text-surface",
+  },
+  stay: {
+    tag: "Staying",
+    tile: "border border-occupied bg-occupied",
+    chip: "bg-surface text-subtle",
+  },
+  free: {
+    tag: "Free",
+    tile: "border border-dashed border-bar bg-surface",
+    chip: "bg-ground text-muted",
+  },
+};
+
+export type RoomKind = keyof typeof KINDS;
+
+/** One room on one day: who is in it and, underneath, how busy the coming days are. */
+export const RoomTile = ({
+  number,
+  category,
+  kind,
+  guest,
+  detail,
+  strip,
+  selected,
+  dimmed,
+  target,
+  disabled,
+  delay = 0,
+  onClick,
+}: {
+  number: string;
+  category: string;
+  kind: RoomKind;
+  guest?: string;
+  detail?: string;
+  /** Taken or not on each day from the one looked at. */
+  strip: boolean[];
+  selected?: boolean;
+  /** Filtered out: still there, so the building keeps its shape. */
+  dimmed?: boolean;
+  /** A stay can be moved here. */
+  target?: boolean;
+  disabled?: boolean;
+  /** Milliseconds before it enters: top to bottom, left to right. */
+  delay?: number;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    aria-pressed={selected}
+    aria-label={`Room ${number}, ${category}, ${target ? "can move here" : KINDS[kind].tag}${guest ? `, ${guest}` : ""}`}
+    style={{ animationDelay: `${delay}ms` }}
+    className={`flex min-h-32 min-w-0 animate-rise cursor-pointer flex-col items-start gap-1 rounded-field p-2.5 text-left transition-[translate,box-shadow,opacity] duration-150 ease-out-soft enabled:hover:-translate-y-0.5 enabled:hover:shadow-lift disabled:cursor-default ${target ? "border-2 border-ok-ink bg-ok" : KINDS[kind].tile} ${selected ? "outline-2 outline-ink outline-offset-2" : ""} ${dimmed ? "opacity-30" : ""}`}
+  >
+    <span className="flex w-full items-baseline justify-between gap-1">
+      <span className="font-display text-lg leading-none font-semibold">{number}</span>
+      <span className="truncate text-[10px] font-semibold text-muted">{category}</span>
+    </span>
+    <span
+      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${target ? "bg-ok-ink text-surface" : KINDS[kind].chip}`}
+    >
+      {target ? "Move here" : KINDS[kind].tag}
+    </span>
+    <span className={`w-full truncate text-[13px] font-semibold ${guest ? "" : "text-muted"}`}>
+      {guest ?? "—"}
+    </span>
+    <span className="w-full truncate text-[11px] text-muted">{detail}</span>
+    <span aria-hidden="true" className="mt-auto flex w-full gap-px">
+      {strip.map((busy, index) => (
+        <span
+          // biome-ignore lint/suspicious/noArrayIndexKey: the position is the day
+          key={index}
+          className={`h-1.5 flex-1 rounded-[1px] ${busy ? "bg-taken" : "bg-line-strong"}`}
+        />
+      ))}
+    </span>
+  </button>
+);
+
+/** A floor of the building: its number on the side, its rooms in a grid. */
+export const Floor = ({
+  label,
+  taken,
+  total,
+  children,
+}: {
+  label: string;
+  /** Left out where no day is being looked at. */
+  taken?: number;
+  total: number;
+  children: ReactNode;
+}) => (
+  <section aria-label={`Floor ${label}`} className="grid grid-cols-[52px_minmax(0,1fr)] gap-3">
+    <div className="flex flex-col justify-center gap-0.5 border-r-2 border-floor pr-2">
+      <span className="font-display text-xl leading-none font-semibold">{label}</span>
+      <span className="text-[11px] text-muted">floor</span>
+      <span className="text-[11px] text-muted">
+        {taken === undefined ? `${total} ${total === 1 ? "room" : "rooms"}` : `${taken}/${total}`}
+      </span>
+    </div>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">{children}</div>
+  </section>
+);
+
+const TONES = { default: "text-ink", action: "text-action-ink", leave: "text-leave" };
+
+/** A few big figures side by side. */
+export const Stats = ({
+  label,
+  items,
+}: {
+  label: string;
+  items: { label: string; value: number | string; tone?: keyof typeof TONES }[];
+}) => (
+  <fieldset aria-label={label} className="min-w-0 rounded-panel border border-line bg-surface p-4">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(72px,1fr))] gap-2">
+      {items.map((item) => (
+        <div key={item.label} className="flex flex-col-reverse gap-0.5">
+          <dt className="text-xs text-muted">{item.label}</dt>
+          <dd className={`text-2xl font-bold ${TONES[item.tone ?? "default"]}`}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </fieldset>
+);
+
+/** One room as it is, whatever the day: what it is, what it costs and what can be done with it. */
+export const RoomCard = ({
+  number,
+  category,
+  price,
+  note,
+  actions,
+  delay = 0,
+}: {
+  number: string;
+  category: string;
+  price: string;
+  note?: string;
+  actions?: ReactNode;
+  delay?: number;
+}) => (
+  <article
+    aria-label={`Room ${number}, ${category}`}
+    style={{ animationDelay: `${delay}ms` }}
+    className="flex min-w-0 animate-rise flex-col items-start gap-1 rounded-field border border-line-strong bg-surface p-2.5"
+  >
+    <span className="font-display text-lg leading-none font-semibold">{number}</span>
+    <span className="w-full truncate text-[11px] font-semibold text-muted">{category}</span>
+    <span className="text-[13px] font-semibold">{price}</span>
+    {note ? (
+      <span className="rounded-md bg-action-tint px-1.5 py-0.5 text-[10px] font-bold text-action-ink">
+        {note}
+      </span>
+    ) : null}
+    {actions ? <span className="mt-auto flex gap-2 pt-2">{actions}</span> : null}
+  </article>
+);

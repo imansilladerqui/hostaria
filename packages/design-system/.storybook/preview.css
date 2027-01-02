@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "../theme.css";
+
+/* In Storybook the classes come from the sources, not from the built package. */
+@source "../src";
+@source "../stories";

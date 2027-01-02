@@ -5,12 +5,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/cli/package.json apps/cli/
-COPY vendor vendor
+COPY packages/design-system/package.json packages/design-system/
 RUN pnpm install --frozen-lockfile
 COPY apps apps
+COPY packages packages
 # The addresses the web app forwards to are fixed at build time.
 ENV API_URL=http://api:4100 NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter @hostaria/api build && pnpm --filter @hostaria/web build \
+RUN pnpm build:ds && pnpm --filter @hostaria/api build && pnpm --filter @hostaria/web build \
   && pnpm --filter @hostaria/api deploy --legacy --prod /out/api
 
 # What runs holds no sources, no build tools and no development dependencies.
