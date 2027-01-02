@@ -35,7 +35,7 @@ export const Spark = ({ size = 16 }: { size?: number }) => (
 /** Logo plus wordmark. `onDark` lightens ".ia" for the ink sidebar. */
 export const Wordmark = ({ size = 32, onDark = false }: { size?: number; onDark?: boolean }) => (
   <span
-    className={`flex items-center gap-2.5 font-display font-bold tracking-tight ${size >= 56 ? "text-4xl" : "text-[22px]"}`}
+    className={`flex items-center gap-item font-display font-bold tracking-tight ${size >= 56 ? "text-4xl" : "text-heading"}`}
   >
     <Logo size={size} />
     <span>

@@ -83,7 +83,7 @@ export const Arrivals = ({
       header: "Actions",
       value: () => "",
       render: (row) => (
-        <span className="flex gap-2">
+        <span className="flex gap-near">
           <IconButton
             as={Link}
             href={`/arrivals/${encodeURIComponent(hotelId)}/${row.bookingId}`}
@@ -111,12 +111,12 @@ export const Arrivals = ({
   return (
     <>
       <Panel title="Settings" description={canManage ? undefined : "A manager can change these."}>
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-group">
           {OPTIONS.map((option) => (
-            <li key={option.key} className="flex items-center justify-between gap-4">
+            <li key={option.key} className="flex items-center justify-between gap-group">
               <span>
                 <span className="block font-semibold">{option.label}</span>
-                <span className="block text-[13px] text-muted">{option.help}</span>
+                <span className="block text-small text-muted">{option.help}</span>
               </span>
               <Switch
                 label={option.label}

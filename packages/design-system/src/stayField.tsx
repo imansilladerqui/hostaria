@@ -57,7 +57,7 @@ const Arrow = ({ back }: { back?: boolean }) => (
   </svg>
 );
 const NAV =
-  "flex size-10 cursor-pointer items-center justify-center rounded-control text-subtle hover:bg-ground hover:text-ink disabled:pointer-events-none disabled:opacity-30";
+  "flex size-control-sm cursor-pointer items-center justify-center rounded-control text-subtle hover:bg-ground hover:text-ink disabled:pointer-events-none disabled:opacity-30";
 
 /**
  * The nights of a stay: check-in and check-out picked on one calendar. It opens under the field,
@@ -146,8 +146,8 @@ export const StayField = ({
   const nights = nightsBetween(stay.from, stay.to);
 
   return (
-    <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
-      <span id={`${id}-label`} className="text-[13px] font-medium text-subtle">
+    <div className={`flex min-w-0 flex-col gap-near ${className}`}>
+      <span id={`${id}-label`} className="text-small font-medium text-subtle">
         {label}
       </span>
       <input type="hidden" name={checkInName} value={stay.from} />
@@ -159,12 +159,12 @@ export const StayField = ({
         aria-controls={id}
         aria-describedby={`${id}-label`}
         onClick={toggle}
-        className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 rounded-control border border-line-strong bg-surface px-3 py-2 text-left text-ink hover:border-action"
+        className="flex min-h-control cursor-pointer flex-wrap items-center justify-between gap-x-item rounded-control border border-line-strong bg-surface px-item py-near text-left text-ink hover:border-action"
       >
         <span className="tabular-nums">
           {SHORT.format(at(stay.from))} – {SHORT.format(at(stay.to))}
         </span>
-        <span className="text-[13px] text-muted">
+        <span className="text-small text-muted">
           {nights} {nights === 1 ? "night" : "nights"}
         </span>
       </button>
@@ -173,7 +173,7 @@ export const StayField = ({
         <div
           id={id}
           onKeyDown={onKeyDown}
-          className="animate-rise rounded-panel border border-line bg-surface p-3"
+          className="animate-rise rounded-panel border border-line bg-surface p-item"
         >
           <div className="mx-auto max-w-80">
             <div className="flex items-center justify-between">
@@ -198,9 +198,9 @@ export const StayField = ({
                 <Arrow />
               </button>
             </div>
-            <div ref={grid} className="grid grid-cols-7 gap-y-1 text-center tabular-nums">
+            <div ref={grid} className="grid grid-cols-7 gap-y-tight text-center tabular-nums">
               {WEEKDAYS.map((day) => (
-                <span key={day} aria-hidden="true" className="py-1 text-[12px] text-muted">
+                <span key={day} aria-hidden="true" className="py-tight text-caption text-muted">
                   {day}
                 </span>
               ))}
@@ -232,7 +232,7 @@ export const StayField = ({
                       aria-pressed={edge || inside}
                       onClick={() => pick(date)}
                       onMouseEnter={() => setHover(date)}
-                      className={`h-10 w-full cursor-pointer rounded-control disabled:pointer-events-none disabled:opacity-30 ${edge ? "bg-action font-semibold text-white" : inside ? "text-action-ink hover:bg-action/20" : "hover:bg-action/20"}`}
+                      className={`h-control-sm w-full cursor-pointer rounded-control disabled:pointer-events-none disabled:opacity-30 ${edge ? "bg-action font-semibold text-white" : inside ? "text-action-ink hover:bg-action/20" : "hover:bg-action/20"}`}
                     >
                       {index + 1}
                     </button>
@@ -240,14 +240,14 @@ export const StayField = ({
                 );
               })}
             </div>
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <p aria-live="polite" className="text-[13px] text-muted">
+            <div className="flex items-center justify-between gap-item pt-near">
+              <p aria-live="polite" className="text-small text-muted">
                 {start ? "Now pick the check-out." : "Pick a day to start over."}
               </p>
               <button
                 type="button"
                 onClick={close}
-                className="h-9 shrink-0 cursor-pointer rounded-control px-3 text-[13px] font-semibold text-action-ink hover:bg-action-tint"
+                className="h-control-sm shrink-0 cursor-pointer rounded-control px-item text-small font-semibold text-action-ink hover:bg-action-tint"
               >
                 Done
               </button>

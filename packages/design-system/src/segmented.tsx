@@ -11,7 +11,7 @@ export const Segmented = <Value extends string>({
   value: Value;
   onChange: (value: Value) => void;
 }) => (
-  <fieldset className="flex w-fit max-w-full flex-wrap gap-1 rounded-panel border border-line bg-surface p-1">
+  <fieldset className="flex w-fit max-w-full flex-wrap gap-tight rounded-panel border border-line bg-surface p-tight">
     <legend className="sr-only">{label}</legend>
     {options.map((option) => (
       <button
@@ -19,7 +19,7 @@ export const Segmented = <Value extends string>({
         type="button"
         aria-pressed={value === option.value}
         onClick={() => onChange(option.value)}
-        className={`h-9 cursor-pointer rounded-lg px-3.5 text-[13px] font-semibold transition-colors ${value === option.value ? "bg-ink text-surface" : "text-subtle hover:bg-ground"}`}
+        className={`h-control-sm cursor-pointer rounded-chip px-group text-small font-semibold transition-colors ${value === option.value ? "bg-ink text-surface" : "text-subtle hover:bg-ground"}`}
       >
         {option.label}
       </button>

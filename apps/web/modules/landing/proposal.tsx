@@ -9,7 +9,7 @@ export const ExampleProposal = () => {
 
   if (answer) {
     return (
-      <div role="status" className="flex flex-col gap-3 rounded-panel bg-ground p-5">
+      <div role="status" className="flex flex-col gap-item rounded-panel bg-ground p-section">
         <p className="font-semibold">{answer}</p>
         <Button onClick={() => setAnswer(undefined)}>Show the proposal again</Button>
       </div>

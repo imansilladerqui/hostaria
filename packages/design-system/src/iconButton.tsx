@@ -37,7 +37,7 @@ export const IconButton = <As extends ElementType = "button">({
       {...(Element === "button" ? { type: "button" } : {})}
       {...props}
       aria-label={label}
-      className={`group relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-surface transition duration-[420ms] ease-spring hover:shadow-lift active:scale-85 active:duration-100 disabled:pointer-events-none disabled:opacity-50 ${tone === "danger" ? "text-danger hover:bg-danger-tint" : "text-subtle hover:bg-ground hover:text-ink"} ${className}`}
+      className={`group relative inline-flex size-control shrink-0 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-surface transition duration-[420ms] ease-spring hover:shadow-lift active:scale-85 active:duration-100 disabled:pointer-events-none disabled:opacity-50 ${tone === "danger" ? "text-danger hover:bg-danger-tint" : "text-subtle hover:bg-ground hover:text-ink"} ${className}`}
     >
       <svg
         viewBox="0 0 24 24"
@@ -57,7 +57,7 @@ export const IconButton = <As extends ElementType = "button">({
       </svg>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-control bg-ink px-2 py-1 text-[12px] font-medium text-surface group-hover:block group-hover:animate-fade group-focus-visible:block max-md:right-auto max-md:left-0"
+        className="pointer-events-none absolute right-0 bottom-full z-10 mb-tight hidden whitespace-nowrap rounded-control bg-ink px-near py-tight text-caption font-medium text-surface group-hover:block group-hover:animate-fade group-focus-visible:block max-md:right-auto max-md:left-0"
       >
         {label}
       </span>

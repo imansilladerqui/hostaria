@@ -70,8 +70,8 @@ export const Registration = ({ hotelId, bookingId }: { hotelId: string; bookingI
   };
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-8 print:p-0">
-      <div className="flex flex-wrap items-center gap-3 print:hidden">
+    <main className="mx-auto flex max-w-3xl flex-col gap-group p-group sm:p-page print:p-0">
+      <div className="flex flex-wrap items-center gap-item print:hidden">
         <Link href="/arrivals" className="mr-auto">
           Back to online check-in
         </Link>
@@ -95,29 +95,31 @@ export const Registration = ({ hotelId, bookingId }: { hotelId: string; bookingI
       {data.travellers.map((person) => (
         <article
           key={person.id}
-          className="break-inside-avoid rounded-panel bg-surface p-5 print:break-after-page print:p-0"
+          className="break-inside-avoid rounded-panel bg-surface p-section print:break-after-page print:p-0"
         >
-          <h1 className="font-display text-xl font-bold">
+          <h1 className="font-display text-heading font-bold">
             {[person.firstName, person.lastName, person.secondLastName].filter(Boolean).join(" ")}
           </h1>
-          <p className="text-[13px] text-muted">
+          <p className="text-small text-muted">
             Traveller registration at {data.hotel.name}, {data.hotel.city}. Booking {data.code},
             room {data.room}, {day(data.checkIn)} to {day(data.checkOut)}.
           </p>
-          <dl className="mt-4 grid gap-x-4 gap-y-2 sm:grid-cols-2 print:grid-cols-2">
+          <dl className="mt-group grid gap-x-group gap-y-near sm:grid-cols-2 print:grid-cols-2">
             {facts(person).map(([label, value]) =>
               value ? (
                 <div key={label}>
-                  <dt className="text-[13px] text-muted">{label}</dt>
+                  <dt className="text-small text-muted">{label}</dt>
                   <dd className="break-words">{value}</dd>
                 </div>
               ) : null,
             )}
           </dl>
           {person.signs ? (
-            <p className="mt-10 border-t border-current pt-1 text-[13px] text-muted">Signature</p>
+            <p className="mt-page border-t border-current pt-tight text-small text-muted">
+              Signature
+            </p>
           ) : (
-            <p className="mt-4 text-[13px] text-muted">Under 14: no signature needed.</p>
+            <p className="mt-group text-small text-muted">Under 14: no signature needed.</p>
           )}
         </article>
       ))}

@@ -109,8 +109,8 @@ export const Planning = ({
         onPrevious={() => shift(-7)}
         onNext={() => shift(7)}
       />
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-3">
+      <div className="flex flex-wrap items-start gap-section">
+        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-item">
           <Segmented
             label="Rooms shown"
             value={filter}
@@ -123,7 +123,7 @@ export const Planning = ({
           {moving ? (
             <div
               role="status"
-              className="flex animate-rise flex-wrap items-center gap-3 rounded-panel bg-ok px-4 py-3 text-ok-ink"
+              className="flex animate-rise flex-wrap items-center gap-item rounded-panel bg-ok px-group py-item text-ok-ink"
             >
               <span className="mr-auto">
                 Choose a free room for {nameOf(moving)}, {day(moving.checkIn)} to{" "}
@@ -134,7 +134,7 @@ export const Planning = ({
           ) : null}
           {rooms.length === 0 ? <p className="text-muted">Add rooms to see the building.</p> : null}
           {/* Keyed by day, so the building enters again and the change of date is seen. */}
-          <div key={picked} className="flex flex-col gap-3">
+          <div key={picked} className="flex flex-col gap-item">
             {floors(rooms).map(({ floor, rooms: own }, level) => (
               <Floor
                 key={floor ?? "none"}
@@ -168,7 +168,7 @@ export const Planning = ({
             ))}
           </div>
         </div>
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 lg:max-w-[360px]">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-item lg:max-w-[360px]">
           {selected ? (
             <Panel
               title={`Room ${selected.number}`}
@@ -176,20 +176,23 @@ export const Planning = ({
               action={<Button onClick={() => setRoomId(undefined)}>Close</Button>}
             >
               {shown.length === 0 ? <p className="text-muted">No stays from this day.</p> : null}
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-near">
                 {shown.map((stay) => {
                   const who = nameOf(stay);
                   const live = isLive(stay.status);
                   return (
-                    <li key={stay.id} className="flex flex-col gap-2 rounded-control bg-ground p-3">
-                      <span className="flex flex-wrap items-center justify-between gap-2">
+                    <li
+                      key={stay.id}
+                      className="flex flex-col gap-near rounded-control bg-ground p-item"
+                    >
+                      <span className="flex flex-wrap items-center justify-between gap-near">
                         <span className="font-semibold">{who}</span>
                         <Badge tone={STATUS_TONE[stay.status]}>{STATUS[stay.status]}</Badge>
                       </span>
-                      <span className="text-[13px] text-muted">
+                      <span className="text-small text-muted">
                         {day(stay.checkIn)} to {day(stay.checkOut)}
                       </span>
-                      <span className="flex flex-wrap items-center gap-2">
+                      <span className="flex flex-wrap items-center gap-near">
                         <IconButton
                           icon="checkIn"
                           label={`Check in ${who}`}
@@ -231,7 +234,7 @@ export const Planning = ({
                     New booking here
                   </Button>
                   {guests.length === 0 ? (
-                    <p className="text-[13px] text-muted">Add a guest first.</p>
+                    <p className="text-small text-muted">Add a guest first.</p>
                   ) : null}
                 </>
               ) : null}

@@ -129,7 +129,7 @@ export const TwoStep = ({
         <form
           key={pending.kind}
           onSubmit={confirm}
-          className="flex animate-rise flex-col gap-4 rounded-panel bg-ground p-4"
+          className="flex animate-rise flex-col gap-group rounded-panel bg-ground p-group"
         >
           <p className="font-semibold">
             {pending.kind === "add"
@@ -148,7 +148,7 @@ export const TwoStep = ({
               className="max-w-sm"
             />
           ) : null}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-near">
             <Button type="submit" variant="primary" busy={busy}>
               {pending.kind === "add"
                 ? "Continue"

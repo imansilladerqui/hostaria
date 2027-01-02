@@ -48,8 +48,8 @@ export const Dashboard = ({
     ) : (
       <ul className="flex flex-col divide-y divide-line">
         {stays.map((stay) => (
-          <li key={stay.id} className="flex min-w-0 items-center gap-3 py-2.5">
-            <span className="w-12 shrink-0 font-display text-lg font-semibold">
+          <li key={stay.id} className="flex min-w-0 items-center gap-item py-item">
+            <span className="w-12 shrink-0 font-display text-title font-semibold">
               {numbers.get(stay.roomId)}
             </span>
             {row(stay, names.get(stay.guestId) ?? "")}
@@ -60,7 +60,7 @@ export const Dashboard = ({
   const person = (who: string, note: string) => (
     <span className="mr-auto flex min-w-0 flex-col">
       <span className="truncate font-semibold">{who}</span>
-      <span className="text-[13px] text-muted">{note}</span>
+      <span className="text-small text-muted">{note}</span>
     </span>
   );
   const account = (stay: Booking, who: string) => (
@@ -74,7 +74,7 @@ export const Dashboard = ({
 
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-group md:grid-cols-2 xl:grid-cols-3">
         <Metric
           label="Occupancy tonight"
           value={`${now.occupancy}%`}
@@ -97,13 +97,13 @@ export const Dashboard = ({
           <Bars label="Departures by day" items={series("departures")} />
         </Metric>
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-group lg:grid-cols-4">
         <Metric label="Waiting to check in" value={arriving.length} />
         <Metric label="Waiting to check out" value={leaving.length} />
         <Metric label="In house" value={inHouse.length} />
         <Metric label="Free rooms" value={now.free} />
       </div>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid items-start gap-section lg:grid-cols-2">
         <Panel title="Arriving" action={<Link href="/bookings">All bookings</Link>}>
           {list(arriving, "Nobody left to check in today.", (stay, who) => (
             <>

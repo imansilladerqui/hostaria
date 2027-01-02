@@ -67,18 +67,18 @@ export const LoginForm = ({ onDone }: { onDone: () => void }) => {
     return <SecondStep onDone={onDone} onStartAgain={() => setNeedsPasskey(false)} />;
   }
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-group">
       <Button variant="primary" className="self-center" busy={busy} onClick={signInWithPasskey}>
         <KeyIcon />
         Sign in with a passkey
       </Button>
-      <p className="flex items-center gap-3 text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+      <p className="flex items-center gap-item text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
         or with your password
       </p>
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form onSubmit={submit} className="flex flex-col gap-group">
         <TextField label="Email" name="email" type="email" autoComplete="username" required />
         <PasswordField label="Password" name="password" autoComplete="current-password" required />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-item flex flex-wrap items-center justify-between gap-item">
           <Link href="/forgot" className="text-muted underline">
             Forgot your password?
           </Link>

@@ -5,9 +5,9 @@ export const Waiting = ({ error }: { error?: string }) =>
   error ? (
     <p className="text-muted">{error}</p>
   ) : (
-    <div role="status" className="flex flex-col gap-2">
+    <div role="status" className="flex flex-col gap-near">
       <span className="sr-only">Loading…</span>
-      <Skeleton className="h-11" />
-      <Skeleton className="h-11 w-2/3" />
+      <Skeleton className="h-control" />
+      <Skeleton className="h-control w-2/3" />
     </div>
   );

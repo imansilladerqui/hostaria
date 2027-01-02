@@ -7,7 +7,7 @@ export const initials = (name: string) =>
     .map((word) => word[0]?.toUpperCase() ?? "")
     .join("");
 
-const SIZES = { small: "size-8 text-[13px]", large: "size-16 font-display text-xl" };
+const SIZES = { small: "size-compact text-small", large: "size-16 font-display text-heading" };
 
 /** A person's photo, or their initials. Decorative: their name is always written next to it. */
 export const Avatar = ({
@@ -50,7 +50,7 @@ export const Badge = ({
   children: ReactNode;
 }) => (
   <span
-    className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]}`}
+    className={`whitespace-nowrap rounded-full px-item py-hair text-caption font-semibold ${TONES[tone]}`}
   >
     {children}
   </span>

@@ -52,7 +52,7 @@ const Guests = ({ data, busy, run, ask }: Screen<Desk>) => {
       header: "Actions",
       value: () => "",
       render: (row) => (
-        <span className="flex gap-2">
+        <span className="flex gap-near">
           <IconButton icon="open" label={`Edit ${row.name}`} onClick={() => edit(row)} />
           <IconButton
             icon="remove"

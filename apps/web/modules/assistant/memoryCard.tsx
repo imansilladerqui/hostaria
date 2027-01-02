@@ -39,7 +39,7 @@ export const MemoryCard = ({
   return (
     <div className="animate-rise">
       <Panel title="Remember this?" description="Only for you, in this hotel.">
-        <form onSubmit={submit} className="grid gap-4">
+        <form onSubmit={submit} className="grid gap-group">
           <TextArea
             label="Note"
             name="note"
@@ -49,7 +49,7 @@ export const MemoryCard = ({
             rows={3}
             required
           />
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-near">
             <Button onClick={onDone}>Discard</Button>
             <Button type="submit" variant="primary" busy={busy}>
               Remember

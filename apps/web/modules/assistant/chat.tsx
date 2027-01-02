@@ -152,39 +152,41 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
 
   return (
     // Its heading is hidden by `globals.css`: the logo stands for it.
-    <div className="ai-screen flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-2 text-center">
+    <div className="ai-screen flex flex-col gap-section">
+      <div className="flex flex-col items-center gap-near text-center">
         {/* The company's logo. The page's own heading says the name to screen readers. */}
         <div aria-hidden="true">
           <Wordmark size={56} />
         </div>
-        <p className="max-w-xl text-sm text-muted">
+        <p className="max-w-xl text-body text-muted">
           Ask about your hotel: arrivals, free rooms, online check-ins and prices.
         </p>
       </div>
 
       {data.ready ? (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid items-start gap-section xl:grid-cols-[minmax(0,1fr)_320px]">
           <section
             aria-label="Conversation"
-            className="flex min-h-[520px] flex-col rounded-[26px] border border-ai-line bg-surface px-4 pt-5 pb-3 sm:px-5"
+            className="flex min-h-[520px] flex-col rounded-panel border border-ai-line bg-surface px-group pt-section pb-item sm:px-section"
           >
             <div
               role="log"
               aria-live="polite"
               // A form is read whole: the talk grows with it instead of scrolling inside.
-              className={`flex flex-1 flex-col gap-3 overflow-y-auto px-1 pb-4 ${form ? "" : "max-h-[62vh]"}`}
+              className={`flex flex-1 flex-col gap-item overflow-y-auto px-tight pb-group ${form ? "" : "max-h-[62vh]"}`}
             >
               {messages.length === 0 ? (
-                <div className="m-auto flex flex-col items-center gap-4 py-10 text-center">
-                  <p className="font-display text-xl font-semibold">What do you need to know?</p>
-                  <div className="flex flex-wrap justify-center gap-2">
+                <div className="m-auto flex flex-col items-center gap-group py-page text-center">
+                  <p className="font-display text-heading font-semibold">
+                    What do you need to know?
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-near">
                     {EXAMPLES.map((example) => (
                       <button
                         key={example}
                         type="button"
                         onClick={() => ask(example)}
-                        className="cursor-pointer rounded-full border border-line bg-ground px-3.5 py-2 text-[13px] text-subtle transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:border-ai hover:text-ink active:scale-97"
+                        className="cursor-pointer rounded-full border border-line bg-ground px-group py-near text-small text-subtle transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:border-ai hover:text-ink active:scale-97"
                       >
                         {example}
                       </button>
@@ -198,7 +200,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                       // Messages are only ever added at the end.
                       // biome-ignore lint/suspicious/noArrayIndexKey: a stable, append-only list
                       key={index}
-                      className="max-w-[80%] animate-msg-in self-end whitespace-pre-wrap break-words rounded-[18px_18px_4px_18px] bg-action px-4 py-2.5 text-[15px] text-white motion-reduce:animate-none"
+                      className="max-w-[80%] animate-msg-in self-end whitespace-pre-wrap break-words rounded-[18px_18px_4px_18px] bg-action px-group py-item text-lead text-white motion-reduce:animate-none"
                     >
                       <span className="sr-only">You: </span>
                       {message.content}
@@ -207,10 +209,10 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                     <div
                       // biome-ignore lint/suspicious/noArrayIndexKey: a stable, append-only list
                       key={index}
-                      className="flex max-w-[92%] animate-msg-in items-start gap-2.5 motion-reduce:animate-none"
+                      className="flex max-w-[92%] animate-msg-in items-start gap-item motion-reduce:animate-none"
                     >
                       <Face />
-                      <p className="min-w-0 whitespace-pre-wrap break-words rounded-[4px_18px_18px_18px] border border-line bg-ground px-4 py-3 text-[15px] leading-relaxed">
+                      <p className="min-w-0 whitespace-pre-wrap break-words rounded-[4px_18px_18px_18px] border border-line bg-ground px-group py-item text-lead leading-relaxed">
                         <span className="sr-only">hostar.ia: </span>
                         {message.fresh ? (
                           <Typed text={message.content} live={message.live} />
@@ -223,12 +225,12 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                 )
               )}
               {waiting && messages.at(-1)?.role !== "assistant" ? (
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-item">
                   <Face />
                   <div
                     role="status"
                     aria-label="Thinking…"
-                    className="flex gap-1 rounded-[4px_18px_18px_18px] border border-line bg-ground px-4 py-4"
+                    className="flex gap-tight rounded-[4px_18px_18px_18px] border border-line bg-ground px-group py-group"
                   >
                     {[0, 150, 300].map((delay) => (
                       <span
@@ -258,18 +260,18 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
               <div ref={end} />
             </div>
             {waitingHere.length ? (
-              <div className="flex max-h-[40vh] flex-col gap-3 overflow-y-auto px-1 pb-3">
+              <div className="flex max-h-[40vh] flex-col gap-item overflow-y-auto px-tight pb-item">
                 <Proposals proposals={waitingHere} currentName="" onDecide={decide} />
               </div>
             ) : null}
             {error ? (
-              <p role="alert" className="pb-2 text-[13px] text-danger">
+              <p role="alert" className="pb-near text-small text-danger">
                 {error}
               </p>
             ) : null}
             <form
               onSubmit={submit}
-              className="flex items-center gap-2 rounded-full border border-line-strong bg-ground py-1.5 pr-1.5 pl-4 focus-within:border-ai focus-within:ring-2 focus-within:ring-ai"
+              className="flex items-center gap-near rounded-full border border-line-strong bg-ground py-near pr-near pl-group focus-within:border-ai focus-within:ring-2 focus-within:ring-ai"
             >
               <input
                 aria-label="Your question"
@@ -279,13 +281,13 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                 placeholder="Write your question…"
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-[15px] placeholder:text-muted focus-visible:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-lead placeholder:text-muted focus-visible:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Send"
                 disabled={waiting || !text.trim()}
-                className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-aurora text-on-aurora transition duration-150 ease-out-soft enabled:hover:scale-110 enabled:active:scale-95 disabled:cursor-default disabled:opacity-40"
+                className="flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-full bg-aurora text-on-aurora transition duration-150 ease-out-soft enabled:hover:scale-110 enabled:active:scale-95 disabled:cursor-default disabled:opacity-40"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
                   <path
@@ -301,25 +303,28 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
             </form>
           </section>
 
-          <aside className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
-            <div className="flex items-center gap-2">
+          <aside className="flex flex-col gap-item rounded-field border border-line bg-surface p-section">
+            <div className="flex items-center gap-near">
               <h2 className="mr-auto font-display font-semibold">Conversations</h2>
               <button
                 type="button"
                 onClick={start}
                 disabled={waiting}
-                className="cursor-pointer rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold text-subtle hover:text-ink disabled:opacity-50"
+                className="cursor-pointer rounded-full border border-line-strong px-item py-near text-caption font-semibold text-subtle hover:text-ink disabled:opacity-50"
               >
                 New conversation
               </button>
             </div>
-            {past.length === 0 ? <p className="text-[13px] text-muted">Nothing yet.</p> : null}
-            <ul className="flex flex-col gap-1">
+            {past.length === 0 ? <p className="text-small text-muted">Nothing yet.</p> : null}
+            <ul className="flex flex-col gap-tight">
               {past.map((each) => (
-                <li key={each.id} className="flex items-center gap-2 border-l-2 border-line pl-3">
+                <li
+                  key={each.id}
+                  className="flex items-center gap-near border-l-2 border-line pl-item"
+                >
                   <button
                     type="button"
-                    className="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left text-[13px] text-subtle hover:text-ink aria-[current=true]:font-semibold aria-[current=true]:text-ink"
+                    className="min-w-0 flex-1 cursor-pointer truncate py-near text-left text-small text-subtle hover:text-ink aria-[current=true]:font-semibold aria-[current=true]:text-ink"
                     aria-current={each.id === open ? "true" : undefined}
                     disabled={waiting}
                     onClick={() => show(each.id)}
@@ -331,7 +336,7 @@ export const Chat = ({ data, run, busy, hotelId }: Screen<Talk> & { hotelId: str
                     aria-label={`Delete ${each.title}`}
                     disabled={busy || waiting}
                     onClick={() => setRemoving(each)}
-                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ground hover:text-ink disabled:opacity-50"
+                    className="flex size-compact shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ground hover:text-ink disabled:opacity-50"
                   >
                     <span aria-hidden="true">×</span>
                   </button>
@@ -396,7 +401,7 @@ const Opened = ({
   );
 
 const Face = () => (
-  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-ai-line bg-surface text-ai">
+  <span className="mt-hair flex size-compact shrink-0 items-center justify-center rounded-full border border-ai-line bg-surface text-ai">
     <Spark size={15} />
   </span>
 );

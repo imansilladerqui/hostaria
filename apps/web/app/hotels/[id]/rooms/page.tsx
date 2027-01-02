@@ -126,7 +126,7 @@ const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
       header: "Price per night",
       value: (row) => priceOf(row) ?? 0,
       render: (row) => (
-        <span className="inline-flex flex-wrap items-center gap-2">
+        <span className="inline-flex flex-wrap items-center gap-near">
           {money(priceOf(row), currency)}
           {row.price === null ? null : <Badge tone="action">Own price</Badge>}
         </span>
@@ -139,7 +139,7 @@ const Rooms = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
       key: "actions",
       header: "Actions",
       value: () => "",
-      render: (row) => <span className="flex gap-2">{actions(row)}</span>,
+      render: (row) => <span className="flex gap-near">{actions(row)}</span>,
     });
   }
 

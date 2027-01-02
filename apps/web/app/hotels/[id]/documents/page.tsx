@@ -55,7 +55,7 @@ const Documents = ({ data, busy, run, ask }: Screen<Data>) => {
       header: "Actions",
       value: () => "",
       render: (each) => (
-        <span className="flex gap-2">
+        <span className="flex gap-near">
           <IconButton icon="open" label={`Edit ${each.title}`} onClick={() => edit(each)} />
           <IconButton
             icon="remove"

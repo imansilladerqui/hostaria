@@ -63,7 +63,7 @@ export const AppShell = ({
   const hidden = collapsed ? "lg:sr-only" : "";
   const centred = collapsed ? "lg:justify-center lg:px-0" : "";
   const item =
-    "group flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 transition-colors hover:bg-sidebar-hover hover:text-white";
+    "group flex min-h-control-sm items-center gap-item rounded-chip px-item transition-colors hover:bg-sidebar-hover hover:text-white";
   const moving = "transition-transform duration-200 ease-out-soft group-hover:scale-115";
 
   return (
@@ -73,18 +73,18 @@ export const AppShell = ({
     >
       <a
         href="#main"
-        className="sr-only rounded-control bg-surface font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:px-4 focus:py-2"
+        className="sr-only rounded-control bg-surface font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:px-group focus:py-near"
       >
         Skip to content
       </a>
-      <div className="flex min-w-0 flex-col gap-4 bg-sidebar px-3.5 py-4 text-sidebar-ink lg:sticky lg:top-0 lg:h-screen lg:gap-7 lg:py-5">
+      <div className="flex min-w-0 flex-col gap-group bg-sidebar px-group py-group text-sidebar-ink lg:sticky lg:top-0 lg:h-screen lg:gap-page lg:py-section">
         <div
-          className={`flex items-center justify-between gap-2 ${collapsed ? "lg:flex-col" : ""}`}
+          className={`flex items-center justify-between gap-near ${collapsed ? "lg:flex-col" : ""}`}
         >
           <LinkComponent
             href="/"
             aria-label="hostar.ia, home"
-            className={`rounded-lg px-2.5 text-white ${centred}`}
+            className={`rounded-chip px-item text-white ${centred}`}
           >
             <span className={collapsed ? "lg:hidden" : ""}>
               <Wordmark size={30} onDark />
@@ -101,7 +101,7 @@ export const AppShell = ({
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand menu" : "Collapse menu"}
             title={collapsed ? "Expand menu" : "Collapse menu"}
-            className="hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-sidebar-hover hover:text-white lg:flex"
+            className="hidden size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-chip transition-colors hover:bg-sidebar-hover hover:text-white lg:flex"
           >
             <NavIcon
               name="collapse"
@@ -110,7 +110,7 @@ export const AppShell = ({
           </button>
         </div>
         <nav aria-label="Main">
-          <ul className="flex flex-wrap gap-0.5 lg:flex-col">
+          <ul className="flex flex-wrap gap-hair lg:flex-col">
             {links.map((link) => (
               <li key={link.href}>
                 <LinkComponent
@@ -127,13 +127,13 @@ export const AppShell = ({
           </ul>
         </nav>
         <div
-          className={`flex items-center gap-2.5 px-1 lg:mt-auto ${collapsed ? "lg:flex-col lg:px-0" : ""}`}
+          className={`flex items-center gap-item px-tight lg:mt-auto ${collapsed ? "lg:flex-col lg:px-0" : ""}`}
         >
           <LinkComponent
             href={userHref}
             aria-current={currentPath === userHref ? "page" : undefined}
             title="My account"
-            className={`${item} min-w-0 flex-1 px-1.5 font-medium text-white aria-[current=page]:bg-sidebar-active ${collapsed ? "lg:flex-none" : ""}`}
+            className={`${item} min-w-0 flex-1 px-near font-medium text-white aria-[current=page]:bg-sidebar-active ${collapsed ? "lg:flex-none" : ""}`}
           >
             <Avatar name={userName} src={userImage} />
             <span className={`truncate ${hidden}`}>{userName}</span>
@@ -151,10 +151,10 @@ export const AppShell = ({
       </div>
       <main
         id="main"
-        className={`mx-auto flex w-full min-w-0 flex-col gap-5 px-4 py-6 *:animate-rise lg:px-8 lg:py-8 ${wide ? "" : "max-w-6xl"}`}
+        className={`mx-auto flex w-full min-w-0 flex-col gap-section px-group py-section *:animate-rise lg:px-page lg:py-page ${wide ? "" : "max-w-6xl"}`}
       >
         {breadcrumbs}
-        <h1 className="font-display text-3xl font-bold tracking-tight text-balance">{title}</h1>
+        <h1 className="font-display text-hero font-bold tracking-tight text-balance">{title}</h1>
         {children}
       </main>
     </div>

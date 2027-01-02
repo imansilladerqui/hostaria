@@ -20,13 +20,13 @@ export const Tabs = ({
   linkComponent?: ComponentType<LinkProps>;
 }) => (
   <nav aria-label={label} className="border-b border-line">
-    <ul className="flex flex-wrap gap-1">
+    <ul className="flex flex-wrap gap-tight">
       {tabs.map((tab) => (
         <li key={tab.href}>
           <LinkComponent
             href={tab.href}
             aria-current={currentPath === tab.href ? "page" : undefined}
-            className="-mb-px flex min-h-11 items-center border-b-2 border-transparent px-3 text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink aria-[current=page]:border-action aria-[current=page]:font-semibold aria-[current=page]:text-action-ink"
+            className="-mb-px flex min-h-control items-center border-b-2 border-transparent px-item text-muted transition-colors duration-200 hover:border-line-strong hover:text-ink aria-[current=page]:border-action aria-[current=page]:font-semibold aria-[current=page]:text-action-ink"
           >
             {tab.label}
           </LinkComponent>

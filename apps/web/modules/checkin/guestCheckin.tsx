@@ -55,7 +55,7 @@ const Form = ({
   };
 
   return (
-    <form onSubmit={submit} onInput={() => setDirty(true)} className="flex flex-col gap-4">
+    <form onSubmit={submit} onInput={() => setDirty(true)} className="flex flex-col gap-group">
       {drafts.map((draft, index) => (
         <Panel
           key={draft.key}
@@ -94,7 +94,7 @@ const Form = ({
           defaultValue={stay.arrivalTime ?? ""}
         />
       </Panel>
-      <p className="text-[13px] text-muted">
+      <p className="text-small text-muted">
         Spanish law (Royal Decree 933/2021) requires the hotel to collect these details and keep
         them for three years. You sign at the desk when you arrive.
       </p>
@@ -148,16 +148,16 @@ export const GuestCheckin = () => {
             action={<Button onClick={() => setEditing(true)}>Change details</Button>}
           >
             {stay.qr ? (
-              <figure className="flex flex-col items-center gap-2">
+              <figure className="flex flex-col items-center gap-near">
                 {/* biome-ignore lint/performance/noImgElement: a data URL, there is nothing to optimise */}
                 <img
                   src={stay.qr}
                   alt="QR code of your check-in"
                   width={192}
                   height={192}
-                  className="rounded-control bg-white p-2"
+                  className="rounded-control bg-white p-near"
                 />
-                <figcaption className="text-center text-[13px] text-muted">
+                <figcaption className="text-center text-small text-muted">
                   Show it at the desk and they open your check-in at once.
                 </figcaption>
               </figure>

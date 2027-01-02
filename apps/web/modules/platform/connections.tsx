@@ -36,7 +36,7 @@ export const ConnectedAccess = ({
           return (
             <Row key={session.id}>
               <span className="min-w-0">
-                <b className="mr-2">{name}</b>
+                <b className="mr-near">{name}</b>
                 {session.current ? <Badge tone="ok">This browser</Badge> : null}
                 <span className="block text-muted">Since {when(session.createdAt)}</span>
               </span>
@@ -54,7 +54,7 @@ export const ConnectedAccess = ({
         {data.apps.map((app) => (
           <Row key={app.id}>
             <span className="min-w-0 wrap-anywhere">
-              <b className="mr-2">{app.clientName}</b>
+              <b className="mr-near">{app.clientName}</b>
               <Badge tone="action">Application</Badge>
               <span className="block text-muted">Authorized on {when(app.createdAt)}</span>
             </span>

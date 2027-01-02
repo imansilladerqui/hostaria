@@ -31,7 +31,7 @@ export const HotelForm = ({
     onSubmit(Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget);
   };
   return (
-    <form onSubmit={send} className="grid items-start gap-4 sm:grid-cols-2">
+    <form onSubmit={send} className="grid items-start gap-group sm:grid-cols-2">
       <TextField
         label="Hotel name"
         name="name"
@@ -60,7 +60,7 @@ export const HotelForm = ({
         type="submit"
         variant="primary"
         busy={busy}
-        className="mt-3 justify-self-end sm:col-span-2"
+        className="mt-item justify-self-end sm:col-span-2"
       >
         {submit}
       </Button>

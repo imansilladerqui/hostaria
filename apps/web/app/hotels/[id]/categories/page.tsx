@@ -69,7 +69,7 @@ const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
       header: "Actions",
       value: () => "",
       render: (row) => (
-        <span className="flex gap-2">
+        <span className="flex gap-near">
           <IconButton icon="open" label={`Edit ${row.name}`} onClick={() => edit(row)} />
           <IconButton
             icon="remove"

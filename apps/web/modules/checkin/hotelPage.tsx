@@ -28,9 +28,9 @@ export const HotelPage = ({
   summary: string;
   children: ReactNode;
 }) => (
-  <main className="mx-auto flex max-w-2xl flex-col gap-4 p-4 sm:py-10">
+  <main className="mx-auto flex max-w-2xl flex-col gap-group p-group sm:py-page">
     <div style={theme(hotel.color)} className="contents">
-      <header className="flex flex-col items-start gap-2">
+      <header className="flex flex-col items-start gap-near">
         {hotel.logo ? (
           // biome-ignore lint/performance/noImgElement: a data URL, there is nothing to optimise
           <img
@@ -41,13 +41,15 @@ export const HotelPage = ({
             className="h-14 w-auto object-contain"
           />
         ) : null}
-        <h1 className="text-balance break-words font-display text-2xl font-bold">{hotel.name}</h1>
+        <h1 className="text-balance break-words font-display text-display font-bold">
+          {hotel.name}
+        </h1>
         <p className="text-muted">{summary}</p>
       </header>
       {children}
     </div>
     {/* Our mark keeps our colour, whatever the hotel's is. */}
-    <footer className="flex items-center justify-center gap-2 pt-4 text-[13px] text-muted">
+    <footer className="flex items-center justify-center gap-near pt-group text-small text-muted">
       Powered by <Wordmark size={16} />
     </footer>
   </main>
