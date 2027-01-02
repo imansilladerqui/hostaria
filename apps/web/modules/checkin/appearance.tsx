@@ -87,7 +87,7 @@ export const Appearance = ({
             aria-pressed={settings.color === color.value}
             disabled={busy}
             style={{ background: color.swatch }}
-            className="size-10 cursor-pointer rounded-full border-2 border-surface aria-pressed:outline-2 aria-pressed:outline-ink"
+            className="size-10 cursor-pointer rounded-full border-2 border-line-strong aria-pressed:outline-2 aria-pressed:outline-ink"
             onClick={() =>
               run({
                 path: "checkin/settings",

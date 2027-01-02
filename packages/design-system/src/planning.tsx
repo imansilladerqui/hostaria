@@ -94,7 +94,7 @@ export const DayStrip = ({
             </span>
             <span aria-hidden="true" className="flex h-10 w-full items-end justify-center">
               <span
-                className={`block w-3/5 rounded-t transition-[height] duration-300 ease-out-soft ${day.occupancy >= 1 ? "bg-full" : chosen ? "bg-action" : "bg-bar"}`}
+                className={`block w-3/5 rounded-t transition-[height] duration-300 ease-out-soft ${day.occupancy >= 1 ? "bg-full" : chosen ? "bg-action-ink" : "bg-bar"}`}
                 style={{ height: `${Math.max(4, Math.round(day.occupancy * 40))}px` }}
               />
             </span>
@@ -128,7 +128,7 @@ const KINDS = {
   },
   stay: {
     tag: "Staying",
-    tile: "border border-occupied bg-occupied",
+    tile: "border border-bar bg-occupied",
     chip: "bg-surface text-subtle",
   },
   free: {
@@ -147,6 +147,7 @@ export const RoomTile = ({
   kind,
   guest,
   detail,
+  urgent,
   strip,
   selected,
   dimmed,
@@ -160,6 +161,8 @@ export const RoomTile = ({
   kind: RoomKind;
   guest?: string;
   detail?: string;
+  /** The detail asks for something to be done now. */
+  urgent?: boolean;
   /** Taken or not on each day from the one looked at. */
   strip: boolean[];
   selected?: boolean;
@@ -183,7 +186,11 @@ export const RoomTile = ({
   >
     <span className="flex w-full items-baseline justify-between gap-1">
       <span className="font-display text-lg leading-none font-semibold">{number}</span>
-      <span className="truncate text-[10px] font-semibold text-muted">{category}</span>
+      <span
+        className={`truncate text-[10px] font-semibold ${kind === "leave" ? "text-subtle" : "text-muted"}`}
+      >
+        {category}
+      </span>
     </span>
     <span
       className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${target ? "bg-ok-ink text-surface" : KINDS[kind].chip}`}
@@ -193,13 +200,17 @@ export const RoomTile = ({
     <span className={`w-full truncate text-[13px] font-semibold ${guest ? "" : "text-muted"}`}>
       {guest ?? "—"}
     </span>
-    <span className="w-full truncate text-[11px] text-muted">{detail}</span>
+    <span
+      className={`w-full truncate text-[11px] ${urgent ? "font-bold text-danger" : kind === "leave" ? "text-subtle" : "text-muted"}`}
+    >
+      {detail}
+    </span>
     <span aria-hidden="true" className="mt-auto flex w-full gap-px">
       {strip.map((busy, index) => (
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: the position is the day
           key={index}
-          className={`h-1.5 flex-1 rounded-[1px] ${busy ? "bg-taken" : "bg-line-strong"}`}
+          className={`h-1.5 flex-1 rounded-[1px] ${busy ? "bg-taken" : "border border-line-strong"}`}
         />
       ))}
     </span>
