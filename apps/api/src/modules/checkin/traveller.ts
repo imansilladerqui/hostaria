@@ -43,6 +43,16 @@ export const checkinSchema = z.object({
     .nullable()
     .default(null),
 });
+/** What the guest's chat sends: it is kept by the guest's page, not by us. */
+export const chatSchema = z.object({
+  messages: z
+    .array(
+      z.object({ role: z.enum(["user", "assistant"]), text: z.string().trim().min(1).max(2000) }),
+    )
+    .min(1)
+    .max(40)
+    .refine((said) => said[0]?.role === "user" && said.at(-1)?.role === "user"),
+});
 export const roomChoiceSchema = z.object({ roomId: z.uuid() });
 /** Each dark enough for white text on it. */
 export const COLORS = [
@@ -66,6 +76,7 @@ export const requestSchema = z.object({ hotelId: z.uuid(), ...booking });
 export const sessionSchema = z.object(booking);
 export const linkSchema = z.object({ send: z.boolean() });
 
+export type ChatInput = z.infer<typeof chatSchema>;
 export type TravellerInput = z.infer<typeof traveller>;
 export type CheckinInput = z.infer<typeof checkinSchema>;
 export type SettingsInput = z.infer<typeof settingsSchema>;

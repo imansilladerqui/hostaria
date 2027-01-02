@@ -51,10 +51,10 @@ export const PasswordPanel = ({
             required
           />
           <div className="mt-3 flex justify-end gap-2 sm:col-span-2">
-            <Button type="submit" variant="primary" disabled={busy}>
+            <Button type="submit" variant="primary" busy={busy}>
               Save password
             </Button>
-            <Button disabled={busy} onClick={() => setOpen(false)}>
+            <Button busy={busy} onClick={() => setOpen(false)}>
               Cancel
             </Button>
           </div>

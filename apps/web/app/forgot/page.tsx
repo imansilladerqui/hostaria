@@ -30,7 +30,7 @@ const ForgotPage = () => {
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <TextField label="Email" name="email" type="email" autoComplete="username" required />
-          <Button type="submit" variant="primary" className="mt-3 self-end" disabled={busy}>
+          <Button type="submit" variant="primary" className="mt-3 self-end" busy={busy}>
             Send me a link
           </Button>
         </form>

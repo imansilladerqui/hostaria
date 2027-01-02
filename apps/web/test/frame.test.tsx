@@ -10,18 +10,31 @@ import * as invitation from "@/app/invitation/layout";
 import RootLayout, { generateMetadata } from "@/app/layout";
 import * as login from "@/app/login/layout";
 import * as reset from "@/app/reset/layout";
+import * as traces from "@/app/traces/layout";
 import { browserName } from "@/modules/platform/browserName";
 import { squarePhoto } from "@/modules/platform/squarePhoto";
 
 vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "inter" }),
-  Space_Grotesk: () => ({ variable: "grotesk" }),
+  Manrope: () => ({ variable: "body" }),
+  Sora: () => ({ variable: "heading" }),
 }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 
 describe("page frames", () => {
   it("gives each screen its own tab title", () => {
-    const pages = [account, activity, admins, connect, forgot, hotels, invitation, login, reset];
+    const pages = [
+      account,
+      activity,
+      admins,
+      connect,
+      forgot,
+      hotels,
+      invitation,
+      login,
+      reset,
+      traces,
+    ];
     const titles = pages.map((page) => page.metadata.title);
     expect(new Set(titles).size).toBe(pages.length);
     for (const page of pages) {
@@ -33,6 +46,7 @@ describe("page frames", () => {
   it("is in English", async () => {
     const html = renderToStaticMarkup(await RootLayout({ children: "inside" }));
     expect(html).toContain('lang="en"');
+    expect(html).toContain('data-theme="light"');
   });
 });
 

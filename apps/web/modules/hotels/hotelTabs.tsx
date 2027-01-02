@@ -51,6 +51,7 @@ export const HotelTabs = ({ id }: { id: string }) => {
           { href: `${base}/rooms`, label: "Rooms" },
           { href: `${base}/categories`, label: "Categories" },
           { href: `${base}/prices`, label: "Prices" },
+          { href: `${base}/documents`, label: "Documents" },
         ]}
       />
     </>

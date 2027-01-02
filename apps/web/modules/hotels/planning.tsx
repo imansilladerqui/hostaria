@@ -211,7 +211,7 @@ export const Planning = ({
                           icon="account"
                           label={`Account of ${who}`}
                         />
-                        <Button disabled={!live || busy} onClick={() => setMovingId(stay.id)}>
+                        <Button busy={busy} disabled={!live} onClick={() => setMovingId(stay.id)}>
                           Change room
                         </Button>
                       </span>

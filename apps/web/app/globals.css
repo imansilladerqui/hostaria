@@ -5,3 +5,31 @@
  * `@source`, and would serve the previous styles.
  */
 @source "../node_modules/@hostaria/design-system/dist";
+
+/* How the hostar.ia chat moves. */
+@theme {
+  --animate-msg-in: msg-in 420ms var(--ease-spring) both;
+  --animate-typing: typing 1s ease-in-out infinite;
+
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.9);
+    }
+  }
+  @keyframes typing {
+    50% {
+      opacity: 0.4;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* The chat shows the logo: the page's heading stays for screen readers. */
+main:has(.ai-screen) > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

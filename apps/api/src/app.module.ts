@@ -7,6 +7,7 @@ import { HealthController } from "./kernel/http/health.controller.js";
 import { createMailClient, MailClient } from "./kernel/mail/mailClient.js";
 import { McpRegistry } from "./kernel/mcp/registry.js";
 import { ActivityModule } from "./modules/activity/index.js";
+import { AssistantModule } from "./modules/assistant/index.js";
 import { CheckinModule } from "./modules/checkin/index.js";
 import { HotelsModule } from "./modules/hotels/index.js";
 import { PlatformModule } from "./modules/platform/index.js";
@@ -32,7 +33,14 @@ class KernelModule implements OnApplicationShutdown {
 }
 
 @Module({
-  imports: [KernelModule, ActivityModule, PlatformModule, HotelsModule, CheckinModule],
+  imports: [
+    KernelModule,
+    ActivityModule,
+    PlatformModule,
+    HotelsModule,
+    CheckinModule,
+    AssistantModule,
+  ],
   controllers: [HealthController],
 })
 export class AppModule {}

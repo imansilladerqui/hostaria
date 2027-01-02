@@ -108,7 +108,8 @@ export const TwoStep = ({
               </span>
               <Button
                 variant="danger"
-                disabled={busy || (compulsory && data.factors.length === 1)}
+                busy={busy}
+                disabled={compulsory && data.factors.length === 1}
                 onClick={() =>
                   start(
                     data.factors.length === 1
@@ -148,21 +149,21 @@ export const TwoStep = ({
             />
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" variant="primary" disabled={busy}>
+            <Button type="submit" variant="primary" busy={busy}>
               {pending.kind === "add"
                 ? "Continue"
                 : pending.kind === "off"
                   ? "Turn off"
                   : "Remove passkey"}
             </Button>
-            <Button disabled={busy} onClick={() => setPending(undefined)}>
+            <Button busy={busy} onClick={() => setPending(undefined)}>
               Cancel
             </Button>
           </div>
         </form>
       ) : on ? (
         <span>
-          <Button disabled={busy} onClick={() => start({ kind: "add" })}>
+          <Button busy={busy} onClick={() => start({ kind: "add" })}>
             Add another device
           </Button>
         </span>

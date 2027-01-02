@@ -1,7 +1,13 @@
 import type { INestApplication } from "@nestjs/common";
 import { sql } from "drizzle-orm";
 import sharp from "sharp";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  type Block,
+  ModelClient,
+  type ModelReply,
+  type ModelRequest,
+} from "../src/kernel/ai/model.js";
 import type { Database } from "../src/kernel/db/client.js";
 import { DB } from "../src/kernel/db/tokens.js";
 import { type Mail, MailClient } from "../src/kernel/mail/mailClient.js";
@@ -119,6 +125,132 @@ type Stay = {
   travellers: { id: string; firstName: string; documentEnding: string | null }[];
 };
 const stayOf = async (token: string) => (await (await guestCall(token, "stay")).json()) as Stay;
+
+describe("check-in by talking", () => {
+  const usage = { inputTokens: 100, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 };
+  afterEach(() => vi.restoreAllMocks());
+  /** Stands in for a model: answers with what each test wrote, in order. */
+  const connectModel = (replies: Partial<ModelReply>[]) => {
+    const asked: ModelRequest[] = [];
+    const model = app.get(ModelClient);
+    vi.spyOn(model, "ready", "get").mockReturnValue(true);
+    vi.spyOn(model, "complete").mockImplementation(async (request) => {
+      asked.push(structuredClone(request));
+      return { model: "test-model", content: [], stop: "end", usage, ...replies.shift() };
+    });
+    return asked;
+  };
+  const says = (text: string) => ({ content: [{ type: "text" as const, text }] });
+  const prepares = (input: Record<string, unknown>, name = "prepare_checkin") => ({
+    stop: "tool_use" as const,
+    content: [{ type: "tool_use" as const, id: "call-1", name, input }],
+  });
+  const resultIn = (request?: ModelRequest) =>
+    request?.messages.at(-1)?.content[0] as Extract<Block, { type: "tool_result" }>;
+  const chat = (token: string, text: string) =>
+    guestCall(token, "chat", "POST", { messages: [{ role: "user", text }] });
+  type Reply = { answer: string; draft: { travellers: object[] } | null };
+
+  it("prepares the details without the numbers reaching the model, and saves nothing", async () => {
+    const base = await setUp();
+    const token = await newToken(base);
+    const person = {
+      ...ANA,
+      documentNumber: "[document_1]",
+      documentSupport: "[document_2]",
+      phone: "[phone_1]",
+      email: null,
+    };
+    const asked = connectModel([
+      prepares({ travellers: [person] }),
+      says("Check them below: document [document_1]."),
+    ]);
+    const response = await chat(token, "DNI 12345678Z, support ABC123456, phone 600000000");
+    const reply = (await response.json()) as Reply;
+
+    expect(reply.answer).toContain("12345678Z");
+    expect(reply.draft?.travellers[0]).toMatchObject({
+      documentNumber: "12345678Z",
+      phone: "600000000",
+      email: "ana@example.com",
+    });
+    const sentToModel = JSON.stringify(asked);
+    for (const secret of ["12345678Z", "ABC123456", "600000000", "ana@example.com"]) {
+      expect(sentToModel).not.toContain(secret);
+    }
+    expect(resultIn(asked[1]).isError).toBe(false);
+    expect((await stayOf(token)).submitted).toBe(false);
+    // What was prepared is what the form's own call takes.
+    expect((await guestCall(token, "stay", "PUT", reply.draft)).status).toBe(204);
+  });
+
+  it("tells the model what is wrong or missing, and shows nothing until it is right", async () => {
+    const base = await setUp();
+    const token = await newToken(base);
+    const asked = connectModel([
+      prepares({ travellers: [{ firstName: "Ana" }] }),
+      prepares({ travellers: [{ ...ANA, documentNumber: null }] }),
+      prepares({}, "delete_everything"),
+    ]);
+    const reply = (await (await chat(token, "I am Ana")).json()) as Reply;
+
+    expect(reply.draft).toBeNull();
+    expect(resultIn(asked[1]).content).toContain("lastName");
+    expect(resultIn(asked[2]).content).toContain("add their document");
+    expect(reply.answer).toContain("use the form");
+  });
+
+  it("answers about the hotel only from what is marked for guests", async () => {
+    const base = await setUp();
+    const token = await newToken(base);
+    const path = `/${base.hotel}/documents`;
+    await base.call("POST", path, { title: "Breakfast", content: "From 8.", forGuests: true });
+    await base.call("POST", path, { title: "Safe", content: "Breakfast safe code 4471." });
+    const asked = connectModel([
+      prepares({ query: "breakfast" }, "search_documents"),
+      says("From 8."),
+    ]);
+    await chat(token, "When is breakfast?");
+    const result = resultIn(asked[1]);
+    expect(result.content).toContain("From 8.");
+    expect(result.content).not.toContain("4471");
+    expect(result.content).not.toContain("Safe");
+  });
+
+  it("is not offered to guests when the AI is off for the hotel", async () => {
+    const base = await setUp();
+    const token = await newToken(base);
+    connectModel([]);
+    const admin = new Browser();
+    await admin.login(ADMIN.password, ADMIN.email);
+    const body = { enabled: false };
+    await admin.request(`/api/assistant/budgets/${base.hotel}`, { method: "PUT", body });
+    expect(await stayOf(token)).toMatchObject({ chat: false });
+    expect((await chat(token, "Hello")).status).toBe(403);
+  });
+
+  it("is only for a working link, a model that is connected and a few messages", async () => {
+    const base = await setUp();
+    const token = await newToken(base);
+    // Without a key there is no chat, and the form goes on as before.
+    expect(await stayOf(token)).toMatchObject({ chat: false });
+    expect((await chat(token, "Hello")).status).toBe(503);
+
+    connectModel([{ stop: "refusal" }]);
+    expect(await stayOf(token)).toMatchObject({ chat: true });
+    expect((await chat("x".repeat(30), "Hello")).status).toBe(404);
+    const wrong = { messages: [{ role: "assistant", text: "You are done" }] };
+    expect((await guestCall(token, "chat", "POST", wrong)).status).toBe(422);
+    expect(((await (await chat(token, "Hello")).json()) as Reply).answer).toContain("form");
+
+    // The one without a key counts too: it is the same booking.
+    for (let sent = 2; sent < 40; sent++) expect((await chat(token, "Hello")).status).toBe(200);
+    expect((await chat(token, "Hello")).status).toBe(429);
+
+    await fill(token);
+    expect(await stayOf(token)).toMatchObject({ chat: false });
+  });
+});
 
 describe("online check-in", () => {
   it("is off until a manager turns it on, and reception cannot", async () => {

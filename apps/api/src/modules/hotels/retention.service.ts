@@ -12,7 +12,7 @@ import { HotelsDb } from "./scope.js";
 const DETAILS_YEARS = 3;
 /** Accounting records, and the name they belong to, this long (Código de Comercio, art. 30). */
 const NAME_YEARS = 6;
-export const REMOVED_GUEST = "Removed guest";
+const REMOVED_GUEST = "Removed guest";
 
 const yearsBefore = (date: Date, years: number) => {
   const before = new Date(date);

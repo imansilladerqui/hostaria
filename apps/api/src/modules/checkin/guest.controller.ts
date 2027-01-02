@@ -16,9 +16,12 @@ import { Access } from "../../kernel/http/access.js";
 import { ZodPipe } from "../../kernel/http/zodPipe.js";
 import { WindowCounter } from "../../kernel/windowCounter.js";
 import { GuestService } from "./guest.service.js";
+import { GuestChatService } from "./guestChat.service.js";
 import { KeysService } from "./keys.service.js";
 import {
+  type ChatInput,
   type CheckinInput,
+  chatSchema,
   checkinSchema,
   requestSchema,
   roomChoiceSchema,
@@ -58,6 +61,7 @@ export class GuestController {
   constructor(
     private readonly guests: GuestService,
     private readonly keys: KeysService,
+    private readonly chats: GuestChatService,
   ) {}
 
   /** Runs a guest's call, counting it for its link and, if the link is wrong, for its sender. */
@@ -84,6 +88,12 @@ export class GuestController {
   @HttpCode(204)
   async save(@Req() request: Request, @Body(new ZodPipe(checkinSchema)) body: CheckinInput) {
     await this.withToken(request, (token) => this.guests.save(token, body));
+  }
+
+  @Post("chat")
+  @HttpCode(200)
+  chat(@Req() request: Request, @Body(new ZodPipe(chatSchema)) body: ChatInput) {
+    return this.withToken(request, (token) => this.chats.reply(token, body));
   }
 
   @Get("rooms")

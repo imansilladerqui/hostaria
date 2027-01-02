@@ -35,7 +35,7 @@ export const SecondStep = ({
   return (
     <div className="flex flex-col gap-3">
       <p>One more step: confirm it is you with your fingerprint, face or device PIN.</p>
-      <Button variant="primary" disabled={busy} onClick={prove}>
+      <Button variant="primary" busy={busy} onClick={prove}>
         {busy ? "Waiting for your passkey…" : "Use your passkey"}
       </Button>
       <button type="button" className="cursor-pointer text-muted underline" onClick={onStartAgain}>

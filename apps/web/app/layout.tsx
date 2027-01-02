@@ -1,14 +1,16 @@
 import { Toaster } from "@hostaria/design-system";
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { DESCRIPTION, siteUrl } from "@/lib/site";
+import { THEME_COOKIE, themeOf } from "@/lib/theme";
 import "./globals.css";
 
 // next/font downloads the fonts at build time and serves them from this site: no calls to Google.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
+const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
+const heading = Sora({ subsets: ["latin"], variable: "--font-heading" });
 
 export const generateMetadata = (): Metadata => ({
   metadataBase: new URL(siteUrl()),
@@ -23,13 +25,14 @@ export const generateMetadata = (): Metadata => ({
     locale: "en_GB",
   },
 });
-export const viewport: Viewport = { themeColor: "#121826" };
+export const viewport: Viewport = { themeColor: "#17132f" };
 
 const RootLayout = async ({ children }: { children: ReactNode }) => {
   // Each page is built per request: its scripts carry that request's nonce (see `proxy.ts`).
   await connection();
+  const theme = themeOf((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" data-theme={theme} className={`${body.variable} ${heading.variable}`}>
       <body>
         {children}
         <Toaster />

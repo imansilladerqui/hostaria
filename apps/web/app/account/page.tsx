@@ -6,6 +6,7 @@ import { problem, success } from "@/lib/notice";
 import { Shell } from "@/lib/shell";
 import { useData } from "@/lib/useData";
 import { type Proposal, Proposals } from "@/modules/activity/proposals";
+import { AppearancePanel } from "@/modules/platform/appearancePanel";
 import { ConnectedAccess, type Connections } from "@/modules/platform/connections";
 import { PasswordPanel } from "@/modules/platform/passwordPanel";
 import { ProfileHeader } from "@/modules/platform/profileHeader";
@@ -88,6 +89,7 @@ const AccountPage = () => {
           />
         ) : null}
       </div>
+      <AppearancePanel />
     </Shell>
   );
 };

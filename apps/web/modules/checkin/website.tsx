@@ -73,7 +73,7 @@ export const Website = ({
                   {key.lastUsedAt ? `Last used ${day(key.lastUsedAt)}` : "Never used"}
                 </span>
               </span>
-              <Button disabled={busy} onClick={() => setRemoving(key)}>
+              <Button busy={busy} onClick={() => setRemoving(key)}>
                 Remove key
               </Button>
             </div>
@@ -92,7 +92,7 @@ export const Website = ({
               autoComplete="off"
               className="min-w-0 flex-1"
             />
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" busy={busy}>
               Create key
             </Button>
           </form>

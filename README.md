@@ -6,6 +6,8 @@ screen, from an AI assistant and from the terminal, with the same user, permissi
 It is built as a **modular monolith**: one repository, one deploy, one database and one sign-in,
 split into modules that could each leave on their own.
 
+Press ⌘K (Ctrl+K) on any screen to jump to another screen or to a guest.
+
 ## Status
 
 In development, not yet deployed. The first version of this repository is kept under the `v0` tag.
@@ -170,15 +172,27 @@ Tests start a real Postgres in Docker. CI fails below 90 % of statements, functi
 branches. On a pull request it also runs Lighthouse on the public screens (it only warns), suggests
 automatic fixes and posts a quality report.
 
-| Folder                          | What it holds                                                      |
-| ------------------------------- | ------------------------------------------------------------------ |
-| `apps/api/src/kernel`           | What every module relies on. Knows no module.                      |
-| `apps/api/src/modules/activity` | AI proposals and the who-did-what log. Uses no module.             |
-| `apps/api/src/modules/platform` | Users, sessions and the OAuth server. Uses `activity`.             |
-| `apps/api/src/modules/hotels`   | Hotels and their teams. Uses `platform` and `activity`.            |
-| `apps/api/src/modules/checkin`  | Online check-in. Uses `hotels` and `activity`.                     |
-| `apps/web`                      | Screens; each module's pieces in `modules/`. The only public port. |
-| `apps/cli`                      | Terminal tool; each module's commands in `modules/`.               |
+| Folder                           | What it holds                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| `apps/api/src/kernel`            | What every module relies on. Knows no module.                                           |
+| `apps/api/src/modules/activity`  | AI proposals and the who-did-what log. Uses no module.                                  |
+| `apps/api/src/modules/platform`  | Users, sessions and the OAuth server. Uses `activity`.                                  |
+| `apps/api/src/modules/hotels`    | Hotels and their teams. Uses `platform` and `activity`.                                 |
+| `apps/api/src/modules/checkin`   | Online check-in. Uses `hotels` and `activity`.                                          |
+| `apps/api/src/modules/assistant` | The chat with the assistant. Uses `hotels`, and other modules only through their tools. |
+| `apps/web`                       | Screens; each module's pieces in `modules/`. The only public port.                      |
+| `apps/cli`                       | Terminal tool; each module's commands in `modules/`.                                    |
+
+## Assistant evals
+
+`pnpm --filter @hostaria/api eval` puts the assistant's cases (`apps/api/evals/cases.ts`) to the
+real model, on a throwaway database with made-up guests. **Every run costs money**, so no test or CI
+job starts it. It needs Docker and `ANTHROPIC_API_KEY` (read from `.env`), and writes what was
+answered, what failed and the tokens used to `apps/api/evals/results/`.
+
+- `EVAL_RUNS=3` repeats each case: a model does not answer the same twice.
+- `EVAL_DRY=1` calls no model, to check the runner itself.
+- A failure seen in real use becomes a new case.
 
 ## Module rules
 
@@ -280,6 +294,12 @@ the hotel's website:
 | `GET /api/checkin/rooms`    | `Authorization: Checkin <token>` | The rooms the guest may choose, if the hotel lets them |
 | `PUT /api/checkin/room`     | `Authorization: Checkin <token>` | `{roomId}`                                             |
 
+With `ANTHROPIC_API_KEY` set, the guest can also do it by chatting: hostar.ia asks for what is
+missing, in their language, and shows the details for the guest to confirm. The model saves nothing,
+and the conversation is not kept. Documents, phones and emails are hidden from the model when
+recognised; names, birth dates and addresses do reach it. Limits: 40 messages an hour per booking
+and 300 per hotel; tokens are logged, not stored. The form is always there.
+
 Once done, the guest sees a QR code, and gets it by email the first time, that opens their check-in
 on the hotel's screen, for whoever is signed in there. Wrong links, keys and codes are limited per address, and the link of one booking
 is emailed on request at most three times an hour.
@@ -287,6 +307,67 @@ is emailed on request at most three times an hour.
 The link's token travels after `#`, and the guest's API takes it in the `Authorization` header
 (`Checkin <token>`), so it is in no server log. Only its hash is stored. Sending the data to
 SES.Hospedajes is not built.
+
+## hostar.ia
+
+"hostar.ia" in the menu is a chat about one hotel: arrivals, free rooms, prices for managers and how
+far each online check-in got, and what the hotel wrote down. It runs on Claude Haiku 5.5. To turn it on, put a key from
+console.anthropic.com in `.env` as `ANTHROPIC_API_KEY` and restart. **Every question costs money**, with a
+monthly cap per hotel (below). Without a key the screen says it is not connected.
+
+- It uses the same tools as an external assistant, with the person's own permissions. The hotel
+  comes from the address, never from the model.
+- It changes nothing by itself: a change is proposed under the chat and a person confirms it. It can
+  propose prices, invitations, records and sending the online check-in link.
+- Booking and checking a guest in open their form under the chat, filled with what was said. The
+  person completes it and sends it, with the same call and permissions as from their screens. An
+  outside assistant proposes the check-in instead.
+- Guests' full names, emails, phones, identity documents, bank accounts and cards are swapped for
+  labels before anything reaches the model, and swapped back in the answer. A first name on its own
+  is not recognised.
+- Conversations are private to each person, kept by the database too, and deleted after 90 days.
+- Every call to the model from the staff chat records its tokens in `assistant.usage`.
+- Every answer, staff or guest, leaves a trace: each model call and tool, how long it took, its
+  tokens and how it ended. Never what was said or looked up. Platform administrators read the latest
+  200 in "AI usage"; they are deleted after 90 days.
+- The hotel's rules, schedules and services are written by its managers in Settings, "Documents"
+  (up to 50). The AI, and outside assistants, search them with `search_documents` and answer from the
+  pieces found. The search is Postgres full text, in Spanish and English: no other service, no cost.
+  Guests' data does not belong there. The guest check-in chat reads only those a manager marks
+  "Guests can read it", off by default. So a guest with a check-in link may learn about those, and nothing else.
+- Each person has their own memory, per hotel: up to 20 short preferences sent with their
+  questions. The AI only shows what it would keep, the person confirms it, and they remove it under
+  "Memory". Notes with a guest's full name, email, phone or document are refused. They go when the
+  account does.
+- Each hotel has a monthly spending limit on the AI, $1 unless a platform administrator sets
+  another in "AI usage", where each hotel also has a switch that turns its AI off (staff and guest
+  chats; outside assistants, which you do not pay for, keep their tools). The cost of staff and guest chats is estimated from their
+  traces with Haiku 5.5's prices (`apps/api/src/kernel/ai/price.ts`), by UTC month. At the limit the
+  chats stop before calling the model; forms and screens keep working. Answers already under way
+  finish, so a little may go over. The account's own limit in console.anthropic.com is the backstop.
+- A provider is one class: `ModelClient`, in `apps/api/src/kernel/ai/model.ts`.
+- 60 questions an hour per person.
+
+## Assistant benchmark
+
+`pnpm --filter @hostaria/api benchmark` asks the same eight questions, three times each, through a
+direct API call and through our harness, with a small hotel (2 rooms, 2 bookings) and a busy one
+(30 rooms, 152 bookings). It costs money (a few cents). Same model and effort. Run of 2027-01-02:
+
+| Hotel | Way                            | Correct | Median time | Input tokens | USD per 1,000 | Calls with guests' data |
+| ----- | ------------------------------ | ------- | ----------- | ------------ | ------------- | ----------------------- |
+| small | Direct, no data                | 5/24    | 1.8 s       | 69           | 0.15          | 0/24                    |
+| small | Direct, all data in the prompt | 24/24   | 1.4 s       | 786          | 0.16          | 24/24                   |
+| small | Harness                        | 24/24*  | 2.2 s       | 16,228       | 0.31          | 0/24                    |
+| busy  | Direct, no data                | 5/24    | 1.8 s       | 69           | 0.14          | 0/24                    |
+| busy  | Direct, all data in the prompt | 24/24   | 1.2 s       | 32,871       | 3.38          | 24/24                   |
+| busy  | Harness                        | 24/24   | 2.2 s       | 16,317       | 0.28          | 0/24                    |
+
+\* The grader counted 23: one correct French answer was not recognised as French.
+
+Input tokens include those read from the cache, which cost a tenth: most of the harness's are its
+instructions and tools. Only questions are measured: a direct call cannot open forms or propose
+changes (the evals cover those). "Guests' data" means their names or emails left for the model.
 
 ## Before real use
 
@@ -298,18 +379,21 @@ SES.Hospedajes is not built.
 Enforced on the server; the menu only follows. Administrators see the hotel's screens once inside a
 hotel, as support.
 
-| What                                                     | Administrator | Manager | Reception |
-| -------------------------------------------------------- | ------------- | ------- | --------- |
-| Home                                                     | Platform      | Hotel   | Hotel     |
-| Planning, bookings, guests, check-in and out, charges    | Support       | Yes     | Yes       |
-| Cancel before check-in, no-show, extend, change room     | Support       | Yes     | Yes       |
-| Take back a check-in, check-out, cancellation or no-show | Yes           | Yes     | No        |
-| Money given back, lines taken off an account             | Support       | Yes     | No        |
-| Hotel settings: details, rooms, categories, prices, team | Yes           | Yes     | No        |
-| Online check-in: arrivals, travellers, sending links     | Support       | Yes     | Yes       |
-| Online check-in: settings, logo, colour and API keys     | Yes           | Yes     | No        |
-| Activity                                                 | Everything    | Hotel   | Own       |
-| Add hotels and administrators                            | Yes           | No      | No        |
+| What                                                                               | Administrator | Manager | Reception |
+| ---------------------------------------------------------------------------------- | ------------- | ------- | --------- |
+| Home                                                                               | Platform      | Hotel   | Hotel     |
+| Planning, bookings, guests, check-in and out, charges                              | Support       | Yes     | Yes       |
+| Cancel before check-in, no-show, extend, change room                               | Support       | Yes     | Yes       |
+| Take back a check-in, check-out, cancellation or no-show                           | Yes           | Yes     | No        |
+| Money given back, lines taken off an account                                       | Support       | Yes     | No        |
+| Hotel settings: details, rooms, prices, team, documents                            | Yes           | Yes     | No        |
+| Online check-in: arrivals, travellers, sending links                               | Support       | Yes     | Yes       |
+| Online check-in: settings, logo, colour and API keys                               | Yes           | Yes     | No        |
+| hostar.ia: asking about the hotel,  within what one may see                        | Support       | Yes     | Yes       |
+| hostar.ia: one's own memory notes                                                  | Own           | Own     | Own       |
+| Activity                                                                           | Everything    | Hotel   | Own       |
+| Add hotels and administrators                                                      | Yes           | No      | No        |
+| AI usage: traces, costs and hotel limits: what the AI did to answer, across hotels | Yes           | No      | No        |
 
 A booking goes from confirmed to checked in and checked out. Before check-in it can instead be
 cancelled, or marked as a no-show from its arrival day; neither owes nights, only what is charged.

@@ -1,0 +1,39 @@
+"use client";
+
+import type { Memory } from "./memoryCard";
+
+/** Everything remembered about whoever is looking, each removable. */
+export const MemoryList = ({
+  memories,
+  disabled,
+  onRemove,
+}: {
+  memories: Memory[];
+  disabled: boolean;
+  onRemove: (memory: Memory) => void;
+}) => (
+  <section aria-label="Memory" className="flex flex-col gap-2 border-t border-line pt-4">
+    <h2 className="font-display font-semibold">Memory</h2>
+    {memories.length === 0 ? (
+      <p className="text-[13px] text-muted">Ask hostar.ia to remember how you like things.</p>
+    ) : null}
+    <ul className="flex flex-col gap-1">
+      {memories.map((memory) => (
+        <li key={memory.id} className="flex items-center gap-2 border-l-2 border-line pl-3">
+          <span className="min-w-0 flex-1 break-words py-1.5 text-[13px] text-subtle">
+            {memory.note}
+          </span>
+          <button
+            type="button"
+            aria-label={`Forget: ${memory.note}`}
+            disabled={disabled}
+            onClick={() => onRemove(memory)}
+            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-ground hover:text-ink disabled:opacity-50"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+);

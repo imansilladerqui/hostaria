@@ -13,7 +13,7 @@ const theme = (color: string | null) =>
       } as CSSProperties)
     : undefined;
 
-const OURS = { "--color-action": "#3b4cca" } as CSSProperties;
+const OURS = { "--color-action": "#5b46e0" } as CSSProperties;
 
 /** A page a guest sees: the hotel's logo, name and colour above, ours small below. */
 export const HotelPage = ({

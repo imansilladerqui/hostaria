@@ -2,9 +2,10 @@ import { HttpException, Inject, Injectable, type OnModuleInit } from "@nestjs/co
 import { z } from "zod";
 import type { Env } from "../../kernel/config/env.js";
 import { ENV } from "../../kernel/db/tokens.js";
-import { McpRegistry, mcpText } from "../../kernel/mcp/registry.js";
+import { McpRegistry, mcpJson, mcpText } from "../../kernel/mcp/registry.js";
 import { ActivityService } from "../activity/index.js";
 import { recordsSchema } from "./booking.js";
+import { BookingsService } from "./bookings.service.js";
 import { staffSchema } from "./hotel.js";
 import { HotelsService } from "./hotels.service.js";
 import { ADD_RECORDS, RecordsService, summary } from "./records.service.js";
@@ -20,6 +21,7 @@ export class HotelsMcpTools implements OnModuleInit {
     private readonly activity: ActivityService,
     private readonly rooms: RoomsService,
     private readonly records: RecordsService,
+    private readonly bookings: BookingsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -49,6 +51,52 @@ export class HotelsMcpTools implements OnModuleInit {
             throw error;
           }
         },
+      );
+      server.registerTool(
+        "find_bookings",
+        {
+          description:
+            "Returns the stays touching a range of days: guest name, room, dates, status and price per night. For arrivals, departures and who is in the house.",
+          inputSchema: {
+            hotelId: z.uuid().describe("From list_hotels"),
+            from: z.iso.date().describe("First day, YYYY-MM-DD"),
+            to: z.iso.date().describe("Last day, YYYY-MM-DD"),
+          },
+          annotations: { readOnlyHint: true },
+        },
+        async ({ hotelId, from, to }) =>
+          mcpJson(() => this.bookings.between(actor, hotelId, from, to)),
+      );
+      server.registerTool(
+        "find_free_rooms",
+        {
+          description: "Returns the rooms free on every night between two dates.",
+          inputSchema: {
+            hotelId: z.uuid().describe("From list_hotels"),
+            checkIn: z.iso.date().describe("Arrival, YYYY-MM-DD"),
+            checkOut: z.iso.date().describe("Departure, YYYY-MM-DD"),
+          },
+          annotations: { readOnlyHint: true },
+        },
+        async ({ hotelId, checkIn, checkOut }) =>
+          mcpJson(() => this.bookings.free(actor, hotelId, checkIn, checkOut)),
+      );
+      server.registerTool(
+        "check_in_guest",
+        {
+          description:
+            "Proposes checking in the guest of a booking at the desk. Call it as soon as asked, with whatever you have: it answers what is still missing, which you then ask for. It does NOT check them in until the user confirms on screen.",
+          inputSchema: {
+            hotelId: z.uuid().describe("From list_hotels"),
+            bookingId: z.uuid().describe("From find_bookings"),
+            email: z.string().optional(),
+            phone: z.string().optional(),
+            country: z.string().optional().describe("Country of residence"),
+            document: z.string().optional().describe("Identity document number"),
+          },
+        },
+        async ({ hotelId, bookingId, ...given }) =>
+          mcpJson(() => this.bookings.proposeCheckIn(actor, hotelId, bookingId, given)),
       );
       server.registerTool(
         "set_category_price",

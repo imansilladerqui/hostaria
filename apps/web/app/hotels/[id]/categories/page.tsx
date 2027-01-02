@@ -100,6 +100,11 @@ const Categories = ({ data: inventory, busy, run, ask }: Screen<Inventory>) => {
         rowKey={(row) => row.id}
         pageSize={20}
         empty="No categories yet."
+        emptyAction={
+          inventory.canManage ? (
+            <Button onClick={() => edit()}>Add your first category</Button>
+          ) : null
+        }
       />
       {removing ? (
         <ConfirmModal

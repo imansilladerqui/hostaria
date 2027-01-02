@@ -15,7 +15,7 @@ export type Settings = {
 
 /** The server's list, each dark enough for white text. Nothing chosen is ours, the first. */
 const COLORS = [
-  { value: null, name: "Indigo", swatch: "#3b4cca" },
+  { value: null, name: "Indigo", swatch: "#5b46e0" },
   { value: "#0f766e", name: "Teal", swatch: "#0f766e" },
   { value: "#166534", name: "Green", swatch: "#166534" },
   { value: "#9a3412", name: "Terracotta", swatch: "#9a3412" },
@@ -56,12 +56,12 @@ export const Appearance = ({
           // biome-ignore lint/performance/noImgElement: a data URL, there is nothing to optimise
           <img src={settings.logo} alt="Your logo" className="h-12 w-auto object-contain" />
         ) : null}
-        <Button disabled={busy} onClick={() => picker.current?.click()}>
+        <Button busy={busy} onClick={() => picker.current?.click()}>
           {settings.logo ? "Change logo" : "Upload logo"}
         </Button>
         {settings.logo ? (
           <Button
-            disabled={busy}
+            busy={busy}
             onClick={() => run({ path: "checkin/logo", method: "DELETE", done: "Logo removed" })}
           >
             Remove logo

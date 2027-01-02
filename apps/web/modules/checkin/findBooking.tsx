@@ -71,7 +71,7 @@ export const FindBooking = () => {
               autoComplete="email"
               spellCheck={false}
             />
-            <Button type="submit" variant="primary" className="self-end" disabled={busy}>
+            <Button type="submit" variant="primary" className="self-end" busy={busy}>
               {busy ? "Sending…" : "Send me the link"}
             </Button>
           </form>

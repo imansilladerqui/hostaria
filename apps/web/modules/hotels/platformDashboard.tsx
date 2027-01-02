@@ -32,7 +32,7 @@ const COLUMNS: Column<Hotel>[] = [
     header: "Hotel",
     value: (row) => row.name,
     render: (row) => (
-      <Link href={`/hotels/${row.id}`} className="font-semibold text-action hover:underline">
+      <Link href={`/hotels/${row.id}`} className="font-semibold text-action-ink hover:underline">
         {row.name}
       </Link>
     ),

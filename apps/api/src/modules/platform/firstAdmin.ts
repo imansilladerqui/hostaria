@@ -5,7 +5,7 @@ import { hashPassword } from "./password.js";
 import { platformAdmins, users } from "./schema.js";
 import { emailSchema, nameSchema, PASSWORD_MAX_LENGTH } from "./user.js";
 
-export const ADMIN_PASSWORD_MIN_LENGTH = 14;
+const ADMIN_PASSWORD_MIN_LENGTH = 14;
 
 export const parseAdmin = (input: { email: string; name: string }) => {
   const email = emailSchema.safeParse(input.email.trim());

@@ -50,7 +50,7 @@ const rejected = () =>
 const conflict = (code: string, message: string) =>
   new HttpException({ code, message }, HttpStatus.CONFLICT);
 
-export type Challenge = typeof challenges.$inferSelect;
+type Challenge = typeof challenges.$inferSelect;
 type NewFactor = Pick<
   typeof factors.$inferInsert,
   "kind" | "label" | "externalId" | "publicKey" | "counter"

@@ -34,9 +34,21 @@ export type GuestStay = {
   roomChoice: boolean;
   room: { id: string; number: string } | null;
   submitted: boolean;
+  chat: boolean;
   arrivalTime: string | null;
   travellers: SavedTraveller[];
 };
+
+/** What the chat prepared, as the form would send it. */
+export type Draft = {
+  travellers: (Omit<SavedTraveller, "id" | "documentEnding" | "hasSupport"> & {
+    documentNumber: string | null;
+    documentSupport: string | null;
+  })[];
+  arrivalTime: string | null;
+};
+
+export type Said = { role: "user" | "assistant"; text: string };
 
 export type Rooms = {
   current: string;

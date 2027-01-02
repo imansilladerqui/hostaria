@@ -1,5 +1,6 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable, type OnModuleInit } from "@nestjs/common";
 import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
 import type { Executor } from "../../kernel/db/client.js";
 import type { Actor } from "../../kernel/http/actor.js";
 import { ActivityService } from "../activity/index.js";
@@ -15,12 +16,14 @@ const fail = (status: HttpStatus, code: string, message: string) =>
   new HttpException({ code, message }, status);
 const notFound = () => fail(HttpStatus.NOT_FOUND, "notFound", "Not found");
 
+const SEND_LINK = "send_checkin_link";
+
 /**
  * The hotel's side of online check-in. Everyone at the hotel sees arrivals, sends links and reads
  * what guests filled in; turning it on is a manager's decision.
  */
 @Injectable()
-export class DeskService {
+export class DeskService implements OnModuleInit {
   constructor(
     private readonly db: CheckinDb,
     private readonly stays: StaysService,
@@ -147,8 +150,20 @@ export class DeskService {
     };
   }
 
-  /** A link for one booking: emailed, or handed to the desk to pass on however it likes. */
-  async share(actor: Actor, hotelId: string, bookingId: string, send: boolean) {
+  onModuleInit() {
+    // The email leaves after the confirmation is recorded.
+    this.activity.onConfirm(SEND_LINK, async (_tx, actor, payload) => {
+      const hotelId = String(payload.hotelId);
+      const bookingId = z.uuid().parse(payload.bookingId);
+      await this.stays.access(actor, hotelId);
+      return async () => {
+        await this.share(actor, hotelId, bookingId, true);
+      };
+    });
+  }
+
+  /** What `share` would refuse is said now, not after the person confirms. */
+  private async linkable(actor: Actor, hotelId: string, bookingId: string) {
     const { hotel } = await this.stays.access(actor, hotelId);
     if (!(await this.invitations.settingsOf(hotelId)).enabled) {
       throw fail(HttpStatus.CONFLICT, "notEnabled", "Online check-in is off for this hotel");
@@ -158,6 +173,36 @@ export class DeskService {
     if (stay.status !== "confirmed") {
       throw fail(HttpStatus.CONFLICT, "closed", "Online check-in is closed for this booking");
     }
+    return { hotel, stay };
+  }
+
+  /** Sending the link asked for by talking: it waits for a person to confirm it. */
+  async proposeLink(actor: Actor, hotelId: string, bookingId: string) {
+    const { hotel, stay } = await this.linkable(actor, hotelId, bookingId);
+    if (!stay.guest.email) {
+      throw fail(HttpStatus.UNPROCESSABLE_ENTITY, "noEmail", "This guest has no email");
+    }
+    const proposal = await this.activity.propose({
+      userId: actor.user.id,
+      clientName: actor.clientName ?? "Application",
+      kind: SEND_LINK,
+      payload: {
+        hotelId,
+        hotel: hotel.name,
+        bookingId,
+        guest: stay.guest.name,
+        room: stay.room.number,
+      },
+    });
+    if (!proposal) {
+      throw fail(HttpStatus.CONFLICT, "tooMany", "There are too many unconfirmed changes.");
+    }
+    return { proposed: "Waiting for a person to confirm it. Nothing was sent yet." };
+  }
+
+  /** A link for one booking: emailed, or handed to the desk to pass on however it likes. */
+  async share(actor: Actor, hotelId: string, bookingId: string, send: boolean) {
+    const { hotel, stay } = await this.linkable(actor, hotelId, bookingId);
     // A link opens the guest's details, so who took one is on record.
     const record = () =>
       this.db.transaction((tx) =>

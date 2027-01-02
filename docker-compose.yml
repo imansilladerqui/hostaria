@@ -24,6 +24,7 @@ services:
       DATABASE_URL: postgres://hostaria:hostaria@db:5432/hostaria
       PUBLIC_URL: http://hostaria.localhost:3100
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
     depends_on:
       db: { condition: service_healthy }

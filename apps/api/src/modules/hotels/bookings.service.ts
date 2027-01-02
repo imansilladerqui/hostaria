@@ -1,17 +1,19 @@
-import { HttpStatus, Injectable } from "@nestjs/common";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { HttpStatus, Injectable, type OnModuleInit } from "@nestjs/common";
+import { and, asc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { Executor } from "../../kernel/db/client.js";
 import type { Actor } from "../../kernel/http/actor.js";
 import { MailClient } from "../../kernel/mail/mailClient.js";
 import { ActivityService } from "../activity/index.js";
-import type {
-  BookingInput,
-  ChargeInput,
-  CheckInInput,
-  ExtendInput,
-  GuestInput,
-  MoveInput,
-  PaymentInput,
+import {
+  type BookingInput,
+  type ChargeInput,
+  type CheckInInput,
+  checkInSchema,
+  type ExtendInput,
+  type GuestInput,
+  type MoveInput,
+  type PaymentInput,
 } from "./booking.js";
 import { fail, HotelsService } from "./hotels.service.js";
 import { bookingConfirmationMail } from "./mails/bookingConfirmation.js";
@@ -39,6 +41,10 @@ const assertNotPast = (checkIn: string, timeZone: string) => {
   }
 };
 
+/** A longer list is cut, and says how many there were. */
+const MAX_ANSWERED = 60;
+const CHECK_IN = "check_in_guest";
+
 const closed = (message: string) => fail(HttpStatus.CONFLICT, "notAllowed", message);
 
 const taken = () =>
@@ -48,7 +54,7 @@ const taken = () =>
  * Guests and their stays. This is the work of the front desk: everyone at the hotel may do it.
  */
 @Injectable()
-export class BookingsService {
+export class BookingsService implements OnModuleInit {
   constructor(
     private readonly db: HotelsDb,
     private readonly hotels: HotelsService,
@@ -57,9 +63,85 @@ export class BookingsService {
     private readonly stays: StaysService,
   ) {}
 
+  onModuleInit() {
+    // Permission is checked again at this moment.
+    this.activity.onConfirm(CHECK_IN, async (tx, actor, payload) => {
+      const hotelId = String(payload.hotelId);
+      const { hotel } = await this.hotels.access(actor, hotelId);
+      const id = z.uuid().parse(payload.bookingId);
+      const input = checkInSchema.parse(JSON.parse(String(payload.records)));
+      const done = await this.db.run(
+        { hotelId },
+        (scoped) => this.writeCheckIn(scoped, hotel, id, input),
+        tx,
+      );
+      if (!done) throw notFound();
+      await logAction(this.activity, tx, actor, "booking.checkedIn", {
+        hotelId,
+        hotel: hotel.name,
+        item: done.item,
+      });
+    });
+  }
+
+  /** Stays touching those days, with no contact details: enough to answer a question. */
+  async between(actor: Actor, hotelId: string, from: string, to: string) {
+    const desk = await this.desk(actor, hotelId, { from, to });
+    const guestOf = new Map(desk.guests.map((guest) => [guest.id, guest.name]));
+    const roomOf = new Map(desk.rooms.map((room) => [room.id, room]));
+    const found = desk.bookings.filter(
+      (booking) => booking.checkIn <= to && booking.checkOut >= from,
+    );
+    return {
+      currency: desk.currency,
+      total: found.length,
+      bookings: found.slice(0, MAX_ANSWERED).map((booking) => ({
+        bookingId: booking.id,
+        guest: guestOf.get(booking.guestId),
+        room: roomOf.get(booking.roomId)?.number,
+        checkIn: booking.checkIn,
+        checkOut: booking.checkOut,
+        status: booking.status,
+        pricePerNight: booking.price,
+      })),
+    };
+  }
+
+  /** Rooms nobody holds on any of those nights. */
+  async free(actor: Actor, hotelId: string, checkIn: string, checkOut: string) {
+    const desk = await this.desk(actor, hotelId, { from: checkIn, to: checkOut });
+    const held = new Set(
+      desk.bookings
+        .filter(
+          (booking) =>
+            ["confirmed", "checked_in"].includes(booking.status) &&
+            booking.checkIn < checkOut &&
+            booking.checkOut > checkIn,
+        )
+        .map((booking) => booking.roomId),
+    );
+    const free = desk.rooms.filter((room) => !held.has(room.id));
+    return {
+      currency: desk.currency,
+      total: free.length,
+      rooms: free.slice(0, MAX_ANSWERED).map(({ number, floor, category, price }) => ({
+        number,
+        floor,
+        category,
+        pricePerNight: price,
+      })),
+    };
+  }
+
   /** What the desk works with. */
-  async desk(actor: Actor, hotelId: string) {
+  /** With a range, only the stays touching it and their guests: history grows without end. */
+  async desk(actor: Actor, hotelId: string, range?: { from: string; to: string }) {
     const { hotel } = await this.hotels.access(actor, hotelId);
+    const wanted = and(
+      eq(bookings.hotelId, hotelId),
+      range && lte(bookings.checkIn, range.to),
+      range && gte(bookings.checkOut, range.from),
+    );
     return this.db.run({ hotelId }, async (tx) => ({
       name: hotel.name,
       currency: hotel.currency,
@@ -74,7 +156,13 @@ export class BookingsService {
           document: guests.document,
         })
         .from(guests)
-        .where(eq(guests.hotelId, hotelId))
+        .where(
+          and(
+            eq(guests.hotelId, hotelId),
+            range &&
+              inArray(guests.id, tx.select({ id: bookings.guestId }).from(bookings).where(wanted)),
+          ),
+        )
         .orderBy(asc(guests.name)),
       // Each with what a night costs today: its own price, or its category's.
       rooms: await tx
@@ -100,7 +188,7 @@ export class BookingsService {
           status: bookings.status,
         })
         .from(bookings)
-        .where(eq(bookings.hotelId, hotelId))
+        .where(wanted)
         .orderBy(asc(bookings.checkIn)),
     }));
   }
@@ -236,19 +324,96 @@ export class BookingsService {
   /** The guest is at the desk: their details are completed and the stay starts, together. */
   async checkIn(actor: Actor, hotelId: string, id: string, input: CheckInInput) {
     const { hotel } = await this.hotels.access(actor, hotelId);
-    await this.change(actor, hotelId, "booking.checkedIn", async (tx) => {
-      const stay = await this.lock(tx, hotelId, id);
-      if (!stay) return undefined;
-      if (stay.status !== "confirmed") throw closed("Only a confirmed booking can check in");
-      if (stay.checkIn > todayIn(hotel.timezone)) throw closed("Their check-in day has not come");
-      if (stay.checkOut <= todayIn(hotel.timezone)) throw closed("Their stay is already over");
-      await tx
-        .update(guests)
-        .set(input)
-        .where(and(eq(guests.hotelId, hotelId), eq(guests.id, stay.guestId)));
-      await this.setStatus(tx, hotelId, id, "checked_in");
-      return { id, item: await this.describe(tx, hotelId, id) };
+    await this.change(actor, hotelId, "booking.checkedIn", (tx) =>
+      this.writeCheckIn(tx, hotel, id, input),
+    );
+  }
+
+  private async writeCheckIn(
+    tx: Executor,
+    hotel: { id: string; timezone: string },
+    id: string,
+    input: CheckInInput,
+  ) {
+    const stay = await this.lock(tx, hotel.id, id);
+    if (!stay) return undefined;
+    this.assertCanArrive(stay, todayIn(hotel.timezone));
+    await tx
+      .update(guests)
+      .set(input)
+      .where(and(eq(guests.hotelId, hotel.id), eq(guests.id, stay.guestId)));
+    await this.setStatus(tx, hotel.id, id, "checked_in");
+    return { id, item: await this.describe(tx, hotel.id, id) };
+  }
+
+  private assertCanArrive(
+    stay: { status: string; checkIn: string; checkOut: string },
+    today: string,
+  ) {
+    if (stay.status !== "confirmed") throw closed("Only a confirmed booking can check in");
+    if (stay.checkIn > today) throw closed("Their check-in day has not come");
+    if (stay.checkOut <= today) throw closed("Their stay is already over");
+  }
+
+  /**
+   * A check-in asked for by talking. Says everything the desk still has to ask, never the values
+   * already held; with nothing missing, it waits for a person to confirm it.
+   */
+  async proposeCheckIn(
+    actor: Actor,
+    hotelId: string,
+    id: string,
+    given: Partial<Record<"email" | "phone" | "country" | "document", string>>,
+  ) {
+    const { hotel } = await this.hotels.access(actor, hotelId);
+    const [stay] = await this.db.run({ hotelId }, (tx) =>
+      tx
+        .select({
+          status: bookings.status,
+          checkIn: bookings.checkIn,
+          checkOut: bookings.checkOut,
+          room: rooms.number,
+          name: guests.name,
+          email: guests.email,
+          phone: guests.phone,
+          country: guests.country,
+          document: guests.document,
+        })
+        .from(bookings)
+        .innerJoin(guests, eq(guests.id, bookings.guestId))
+        .innerJoin(rooms, eq(rooms.id, bookings.roomId))
+        .where(and(eq(bookings.hotelId, hotelId), eq(bookings.id, id))),
+    );
+    if (!stay) throw notFound();
+    this.assertCanArrive(stay, todayIn(hotel.timezone));
+    const parsed = checkInSchema.safeParse({
+      name: stay.name,
+      email: given.email ?? stay.email ?? undefined,
+      phone: given.phone ?? stay.phone ?? undefined,
+      country: given.country ?? stay.country ?? undefined,
+      document: given.document ?? stay.document ?? undefined,
     });
+    if (!parsed.success) {
+      return { missing: [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))] };
+    }
+    const proposal = await this.activity.propose({
+      userId: actor.user.id,
+      clientName: actor.clientName ?? "Application",
+      kind: CHECK_IN,
+      payload: {
+        hotelId,
+        hotel: hotel.name,
+        bookingId: id,
+        guest: stay.name,
+        room: stay.room,
+        // The guest's data: dropped once the proposal is decided.
+        records: JSON.stringify(parsed.data),
+      },
+    });
+    if (!proposal) {
+      throw fail(HttpStatus.CONFLICT, "tooMany", "There are too many unconfirmed changes.");
+    }
+    return { proposed: "Waiting for a person to confirm it. Nothing has changed yet." };
   }
 
   /** Another room for the same stay, at the price already agreed. Also with the guest in house. */

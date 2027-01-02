@@ -24,7 +24,7 @@ export const FieldsForm = ({
       {children}
       {/* In a modal taller than the screen, the button stays in view with its space under it. */}
       <div className="flex justify-end pt-3 sm:col-span-2 [dialog_&]:sticky [dialog_&]:bottom-0 [dialog_&]:-mb-5 [dialog_&]:bg-surface [dialog_&]:pb-5">
-        <Button type="submit" variant="primary" disabled={busy}>
+        <Button type="submit" variant="primary" busy={busy}>
           {submit}
         </Button>
       </div>

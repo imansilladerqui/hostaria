@@ -193,7 +193,7 @@ const AdminsPage = () => {
             onCopy={() => success("Link copied")}
           />
           <span className="flex gap-2">
-            <Button variant="primary" disabled={busy} onClick={() => send(link)}>
+            <Button variant="primary" busy={busy} onClick={() => send(link)}>
               Send by email
             </Button>
             <Button onClick={() => setLink(undefined)}>Done</Button>
@@ -306,7 +306,7 @@ const AdminsPage = () => {
             <Button
               type="submit"
               variant="primary"
-              disabled={busy}
+              busy={busy}
               className="mt-3 justify-self-end sm:col-span-2"
             >
               Create invitation link
