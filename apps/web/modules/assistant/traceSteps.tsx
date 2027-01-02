@@ -16,7 +16,7 @@ export const TraceSteps = ({ trace }: { trace: Trace }) => (
       {trace.steps.map((step, index) => (
         // The steps of a stored answer never move.
         // biome-ignore lint/suspicious/noArrayIndexKey: their place is what tells them apart
-        <li key={index} className="grid gap-tight rounded-control border border-line p-item">
+        <li key={index} className="grid gap-tight rounded-field border border-line p-item">
           <span className="flex flex-wrap items-center gap-near font-semibold">
             {step.kind === "tool" ? step.name : "Model"}
             {(step.kind === "tool" ? step.failed : step.stop === "error") ? (

@@ -183,7 +183,7 @@ export const Planning = ({
                   return (
                     <li
                       key={stay.id}
-                      className="flex flex-col gap-near rounded-control bg-ground p-item"
+                      className="flex flex-col gap-near rounded-field bg-ground p-item"
                     >
                       <span className="flex flex-wrap items-center justify-between gap-near">
                         <span className="font-semibold">{who}</span>

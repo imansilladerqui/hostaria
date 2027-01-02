@@ -21,4 +21,11 @@ describe("spacing and type tokens", () => {
     );
     expect(loose).toEqual([]);
   });
+
+  it("are not named like a CSS size, which they would silently replace", () => {
+    const theme = readFileSync(join(ROOT, "packages/design-system/theme.css"), "utf8");
+    const names = [...theme.matchAll(/--spacing-([\w-]+):/g)].map(([, name]) => name);
+    const taken = ["screen", "full", "auto", "min", "max", "fit", "px", "dvh", "svh", "lvh"];
+    expect(names.filter((name) => taken.includes(name as string))).toEqual([]);
+  });
 });
