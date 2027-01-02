@@ -53,10 +53,20 @@ export class RecordsService implements OnModuleInit {
     });
   }
 
-  async add(actor: Actor, hotelId: string, input: RecordsInput) {
+  /** `keep` writes in the same transaction: both happen or neither does. */
+  async add(
+    actor: Actor,
+    hotelId: string,
+    input: RecordsInput,
+    keep?: (tx: Executor, added: Added) => Promise<unknown>,
+  ) {
     const hotel = await this.allowed(actor, hotelId, input);
     try {
-      return await this.db.transaction((tx) => this.addIn(tx, actor, hotel, input));
+      return await this.db.transaction(async (tx) => {
+        const added = await this.addIn(tx, actor, hotel, input);
+        await keep?.(tx, added);
+        return added;
+      });
     } catch (error) {
       // Someone else added one of them in the meantime.
       if (brokenRule(error) !== UNIQUE) throw error;

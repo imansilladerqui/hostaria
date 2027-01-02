@@ -10,6 +10,7 @@ import { ActivityModule } from "./modules/activity/index.js";
 import { AssistantModule } from "./modules/assistant/index.js";
 import { CheckinModule } from "./modules/checkin/index.js";
 import { HotelsModule } from "./modules/hotels/index.js";
+import { ImportsModule } from "./modules/imports/index.js";
 import { PlatformModule } from "./modules/platform/index.js";
 
 /** What every module can count on: configuration, the database and the MCP tool registry. */
@@ -40,6 +41,7 @@ class KernelModule implements OnApplicationShutdown {
     HotelsModule,
     CheckinModule,
     AssistantModule,
+    ImportsModule,
   ],
   controllers: [HealthController],
 })

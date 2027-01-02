@@ -57,7 +57,8 @@ export class AnthropicModelClient extends ModelClient {
         cache_control: { type: "ephemeral" },
         system: [
           { type: "text", text: system.fixed, cache_control: { type: "ephemeral" } },
-          { type: "text", text: system.context },
+          // An empty block is refused.
+          ...(system.context ? [{ type: "text" as const, text: system.context }] : []),
         ],
         tools: tools.map(({ name, description, inputSchema }) => ({
           name,

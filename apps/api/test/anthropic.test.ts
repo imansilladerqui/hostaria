@@ -34,6 +34,15 @@ const request = {
 };
 
 describe("the Claude client", () => {
+  it("leaves out an empty context, which the API refuses", async () => {
+    reply = {
+      status: 200,
+      body: { id: "m0", type: "message", model: MODEL, content: [], usage: {} },
+    };
+    await client.complete({ ...request, system: { fixed: "Rules", context: "" } });
+    expect(received.system).toHaveLength(1);
+  });
+
   it("sends the talk, caches what repeats and reads tools and tokens back", async () => {
     const content = [
       { type: "thinking", thinking: "", signature: "s" },

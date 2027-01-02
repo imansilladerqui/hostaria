@@ -8,6 +8,10 @@ split into modules that could each leave on their own.
 
 Press ⌘K (Ctrl+K) on any screen to jump to another screen or to a guest.
 
+Managers can bring rooms, guests and bookings from a CSV file (Hotel → Import): the AI suggests
+what each column is from the headers alone, a person checks what would be added, and every import
+is kept on record. The files are emptied after three years, as the guest registry is.
+
 ## Status
 
 In development, not yet deployed. The first version of this repository is kept under the `v0` tag.
@@ -180,6 +184,7 @@ automatic fixes and posts a quality report.
 | `apps/api/src/modules/hotels`    | Hotels and their teams. Uses `platform` and `activity`.                                 |
 | `apps/api/src/modules/checkin`   | Online check-in. Uses `hotels` and `activity`.                                          |
 | `apps/api/src/modules/assistant` | The chat with the assistant. Uses `hotels`, and other modules only through their tools. |
+| `apps/api/src/modules/imports`   | Bringing data in from files, and the record of each. Uses `hotels`.                     |
 | `apps/web`                       | Screens; each module's pieces in `modules/`. The only public port.                      |
 | `apps/cli`                       | Terminal tool; each module's commands in `modules/`.                                    |
 
