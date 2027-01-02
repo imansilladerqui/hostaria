@@ -99,7 +99,7 @@ const Palette = ({ links, hotelId, close }: Props & { close: () => void }) => {
       aria-label="Search"
       onClose={close}
       onCancel={close}
-      className="mx-auto mt-[12dvh] overscroll-contain w-[min(34rem,calc(100vw-2rem))] rounded-panel border border-line bg-surface p-2 text-ink shadow-xl backdrop:bg-black/50"
+      className="mx-auto mt-[12dvh] overscroll-contain w-[min(34rem,calc(100vw-2rem))] rounded-panel border border-line bg-surface p-2 text-ink shadow-xl backdrop:bg-sidebar/60"
     >
       <input
         // The dialog exists to type in it: it was opened by a key.

@@ -7,11 +7,11 @@ export const contentType = "image/png";
 /* The picture a shared link shows: the building's rooms, in the brand's colors. */
 const ROOMS = [
   "#5b46e0",
-  "#e8eaf0",
-  "#e8eaf0",
+  "#e0ddf2",
+  "#e0ddf2",
   "#ffffff",
-  "#e8eaf0",
-  "#c2410c",
+  "#e0ddf2",
+  "#a8500f",
   "#ffffff",
   "#5b46e0",
 ];
